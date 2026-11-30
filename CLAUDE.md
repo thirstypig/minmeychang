@@ -4,6 +4,10 @@
 
 STATUS.md is read by Jimmy's claude.ai assistant as the source of truth. Whenever a change affects scope, stack, hosting, URLs, shipped features, open bugs, or next phases, update STATUS.md and its Last updated date in the SAME commit.
 
+## Status handoff
+
+At the end of every session where anything changed (code, decisions, or plans), update STATUS.md: bump Last updated, rewrite the TL;DR, move finished items to Shipped recently, and refresh In progress / Next up / Needs Jimmy. Commit it with the session's other changes, on the session's branch, and ship it through the normal pull request (see "Merging" below). Never push to `main` directly: a push to `main` deploys. Never put secrets, API keys, env values, passwords, or client/patient personal details in STATUS.md. Assume this file is public.
+
 ## Conventions and traps
 
 - **Archive categories with their own page:** add one line to `categoryPages` in `src/data/archive.ts`. That removes the section from the archive, filters it out of "Recently added", and redirects old `/archive#…` links (items, the category id and `<category>-<decade>s` anchors). Pages render with `src/components/ArchivePage.astro` and `itemsForPage()`. Keep the category in `archiveCategoryOrder`, or the admin editor stops listing it.

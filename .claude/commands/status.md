@@ -1,0 +1,1 @@
+Update STATUS.md per the Status handoff rule in CLAUDE.md, using this session's work and the git log since the last update. Commit with message 'docs(status): update YYYY-MM-DD' on a branch (never on `main`), push the branch, and open a pull request; merge only after CI passes on its head commit, per CLAUDE.md.
