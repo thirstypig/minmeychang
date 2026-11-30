@@ -40,6 +40,7 @@ describe('route coverage', () => {
       calligraphy: 'calligraphy.astro',
       school: 'school.astro',
       temple: 'hsi-lai.astro',
+      numerology: 'numerology.astro',
     }
     for (const route of routes) {
       const file = files[route.id]

@@ -1,0 +1,12 @@
+---
+import Page from '../../layouts/Page.astro'
+import Numerology from '../../components/Numerology.astro'
+import { getTranslation } from '../../i18n/ui'
+
+const locale = 'zh-hant' as const
+const t = (key: Parameters<typeof getTranslation>[1]) => getTranslation(locale, key)
+---
+
+<Page locale={locale} current="numerology" heading={t('numerologyHeading')} lede={t('numerologyIntro')}>
+  <Numerology locale={locale} />
+</Page>

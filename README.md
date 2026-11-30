@@ -8,8 +8,8 @@ to GitHub Pages at **minmeychang.com**.
 
 ## Status
 
-Live and indexed. Nine pages per locale — home, story, timeline, service,
-talks, school, Hsi Lai, calligraphy, archive — in English and Traditional
+Live and indexed. Ten pages per locale — home, story, timeline, service,
+talks, numerology, school, Hsi Lai, calligraphy, archive — in English and Traditional
 Chinese. A **Share**
 button at the top of every page opens the phone's own share sheet (Messages,
 LINE, WhatsApp…) or, where there is none, copies the link.

@@ -21,6 +21,7 @@ export type RouteId =
   | 'school'
   | 'temple'
   | 'calligraphy'
+  | 'numerology'
 
 export type Route = {
   id: RouteId
@@ -76,6 +77,14 @@ export const routes: Route[] = [
     segment: '/talks',
     labelKey: 'talksHeading',
     navLabelKey: 'navTalks',
+    inReadingOrder: true,
+  },
+  {
+    id: 'numerology',
+    descKey: 'descNumerology',
+    segment: '/numerology',
+    labelKey: 'numerologyHeading',
+    navLabelKey: 'navNumerology',
     inReadingOrder: true,
   },
   {

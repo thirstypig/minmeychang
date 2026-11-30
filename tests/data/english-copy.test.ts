@@ -6,6 +6,7 @@ import { figures } from '../../src/data/figures'
 import { mediaAccounts } from '../../src/data/media'
 import { press } from '../../src/data/press'
 import { timeline } from '../../src/data/timeline'
+import { allMeanings, customs } from '../../src/data/numerology'
 import { ui } from '../../src/i18n/ui'
 
 // She lived her whole American life in Arcadia, California, and this site is
@@ -43,6 +44,7 @@ const SOURCES = [
   'media',
   'press',
   'timeline',
+  'numerology',
   'ui',
 ] as const
 
@@ -67,6 +69,7 @@ const READERS = [
   'press',
   'timeline',
   'timeline year',
+  'numerology',
   'ui',
 ] as const
 
@@ -96,6 +99,12 @@ function renderedEnglish(): Str[] {
     add('timeline', `timeline '${e.id}'`, e.en)
     add('timeline', `timeline '${e.id}' year`, e.yearDisplay?.en)
   }
+  // One reader for both the meaning cards and the customs background: the
+  // customs' English quotes the Chinese characters it explains.
+  for (const m of allMeanings) {
+    for (const [i, p] of m.points.entries()) add('numerology', `numerology '${m.id}.${i}'`, p.en)
+  }
+  for (const c of customs) add('numerology', `numerology 'custom-${c.digit}'`, c.text.en)
   for (const [key, value] of Object.entries(ui.en)) {
     if (typeof value === 'string') add('ui', `ui '${key}'`, value)
   }
