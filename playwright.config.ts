@@ -1,0 +1,28 @@
+import { defineConfig, devices } from '@playwright/test'
+
+// End-to-end tests run against the BUILT site (`astro preview`), the same
+// files GitHub Pages serves. Build first: `npm run build && npm run test:e2e`.
+// Specs are *.spec.ts under tests/e2e; Vitest only picks up *.test.ts, so the
+// two runners never collect each other's files.
+const PORT = 3170
+
+export default defineConfig({
+  testDir: 'tests/e2e',
+  fullyParallel: true,
+  forbidOnly: !!process.env.CI,
+  retries: process.env.CI ? 1 : 0,
+  reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
+  use: {
+    baseURL: `http://localhost:${PORT}`,
+    trace: 'retain-on-failure',
+  },
+  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  webServer: {
+    // The preview script already passes --port 3170. Passing it again makes
+    // Astro fall back to its default port (4321), and the wait times out.
+    command: "npm run preview",
+    url: `http://localhost:${PORT}/`,
+    reuseExistingServer: !process.env.CI,
+    timeout: 60_000,
+  },
+})

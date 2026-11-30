@@ -43,3 +43,7 @@ MASTER-PORTS.md
 
 # Screenshots and logs from Playwright browser checks — local only.
 .playwright-mcp/
+
+# Playwright test output
+playwright-report/
+test-results/

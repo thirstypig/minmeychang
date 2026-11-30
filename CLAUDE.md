@@ -8,7 +8,7 @@ STATUS.md is read by Jimmy's claude.ai assistant as the source of truth. Wheneve
 
 - **Archive categories with their own page:** add one line to `categoryPages` in `src/data/archive.ts`. That removes the section from the archive, filters it out of "Recently added", and redirects old `/archive#…` links (items, the category id and `<category>-<decade>s` anchors). Pages render with `src/components/ArchivePage.astro` and `itemsForPage()`. Keep the category in `archiveCategoryOrder`, or the admin editor stops listing it.
 - **One photo on two pages:** list the id in `alsoShownOn`. Never add a per-entry field for this, because the admin editor writes back only `EDITABLE_KEYS` (`scripts/admin/archive-io.mjs`), so the field would vanish on the next save.
-- **Large text:** readers use enlarged text on 320–360px phones. After any layout change, run the gitignored `.playwright-mcp/page-overflow-check.js` (every page × 4 widths × 3 text sizes), plus `share-check.js` and `toprow-check.js`. The phone menu (`.nav-grid`) and header controls (`.control-button`) are capped at 16px text on purpose, so they stay 3 columns and fit at 1.6×. Sizing them in rem lets them grow with `--type-scale` and overflow at 320–360px.
+- **Large text:** readers use enlarged text on 320–360px phones. After any layout change, run `npm run build && npm run test:e2e`: `tests/e2e/large-text.spec.ts` covers every page × 4 widths × 3 text sizes, and the navigation and share specs cover the top row and sharing (these replaced the gitignored `.playwright-mcp/*-check.js` scripts on 2026-11-30). The phone menu (`.nav-grid`) and header controls (`.control-button`) are capped at 16px text on purpose, so they stay 3 columns and fit at 1.6×. Sizing them in rem lets them grow with `--type-scale` and overflow at 320–360px.
 - **CSS cascade:** `src/styles/global.css` is unlayered, so it beats Tailwind v4's utilities (which live in a layer) whatever the specificity. A Tailwind class on an element `global.css` also styles, such as `justify-end` on a `.page-nav-button`, silently loses; put that rule in `global.css`. A modifier class such as `.share-button--quiet` has the same specificity as its base rule, so it must come after the base rule and after the base rule's `:hover`.
 - **Sharing a photo:** share buttons send `/photo/<id>/`, built by `photoSharePath()` in `src/data/photo-links.ts`, never `/<page>#<id>`. Messaging apps drop the `#…` part, so every preview would fall back to the generic site card. Those pages forward to the photo and stay noindex and out of the sitemap.
 - **Facts and sources:** a `confirmed` fact's `source` must lead with a document. The press test fails any confirmed source that attributes the claim to a family member ("confirmed by … (son)"); that is the `family` tier. Facts may differ from the family's first account when the family adopts a document instead (as in #70): record the old wording and why in `note`.
@@ -21,7 +21,7 @@ STATUS.md is read by Jimmy's claude.ai assistant as the source of truth. Wheneve
 - **Stack:** Astro 7 static site, Tailwind v4, TypeScript, Vitest. Bilingual (English and Traditional Chinese, `/zh-hant/…`). Hosted on GitHub Pages at https://minmeychang.com; `deploy.yml` deploys on push to `main`, and `ci.yml` runs typecheck, tests and build on every PR.
 - **Run the app:** `npm run dev` (port 3170). Built preview: `npm run build && npm run preview`.
 - **Run the tests:** `npx vitest run` (see the trap above about `--root`). Typecheck: `npm run typecheck`. The build runs the postbuild guards (`verify-css`, `verify-no-notes`).
-- **Browser checks:** Playwright is NOT a project dependency yet. The layout and share checks are gitignored scripts in `.playwright-mcp/`, run through the Playwright MCP (see "Large text" above). The plan to promote them into real tests is in `docs/setup-plan.md`.
+- **Browser tests:** `npm run build && npm run test:e2e` (Playwright, Chromium, `tests/e2e/*.spec.ts`, config in `playwright.config.ts`). It starts the preview server itself. CI runs it on every PR. Vitest picks up only `*.test.ts`, so the two runners stay separate.
 - **Where things live:** pages in `src/pages` (and `src/pages/zh-hant`), the page list in `src/i18n/routes.ts`, UI strings in `src/i18n/ui.ts`, content data in `src/data/*.ts`, components in `src/components`, tests in `tests/`.
 
 ## Communication rules
@@ -37,7 +37,7 @@ STATUS.md is read by Jimmy's claude.ai assistant as the source of truth. Wheneve
 - Before building a feature, turn each acceptance criterion in the spec into a test, and show me the test list first.
 - Tests must fail before the feature exists and pass after it's built.
 - Never edit a test just to make it pass without telling me why.
-- Every feature needs a Playwright end-to-end test for its main user flow. *In this repo, until `@playwright/test` is installed (see `docs/setup-plan.md`), that means a check script in `.playwright-mcp/` run through the Playwright MCP, and its result reported.*
+- Every feature needs a Playwright end-to-end test for its main user flow. *Specs go in `tests/e2e/`. For anything that waits on scrolling, poll the condition (`expect.poll`); fixed waits and `toBeInViewport` were both flaky here.*
 - Run the full test suite and show me the results before saying a task is done.
 
 ## Architecture rules
