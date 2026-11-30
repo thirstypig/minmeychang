@@ -1,6 +1,6 @@
 # STATUS — minmeychang
 Last updated: 2026-11-30
-TL;DR: The family's bilingual site for Min Mey Chang is live with ten pages; browser tests now run on every pull request in Chrome's and Safari's engines, and Numerology has moved into its own feature folder. Next is having the family confirm the Numerology reader's combining rules.
+TL;DR: The family's bilingual site for Min Mey Chang is live with ten pages. Numerology is now a public reference page (what it is, her view that it must be taught in person, background, further reading), and her full method and reader moved to a private, unlinked page. Next: James confirms the wording of her view and the four combining rules.
 
 ## What it is
 A static bilingual (English / Traditional Chinese) site honoring Min Mey Chang, an educator, community leader and cultural advocate in Arcadia, California, published by her family.
@@ -11,7 +11,7 @@ A static bilingual (English / Traditional Chinese) site honoring Min Mey Chang, 
 ## Stack & hosting
 - Astro 7 + Tailwind v4, `@astrojs/sitemap` (en / zh-hant i18n), TypeScript, Vitest, Playwright (Chromium and WebKit).
 - Postbuild guards: `verify-css.mjs`, `verify-no-notes.mjs`. Asset scripts for fonts, thumbnails, icons, scans. Local archive editor (`npm run admin`); dev port 3170.
-- GitHub Pages via `deploy.yml` (typecheck, test, build, deploy on push to `main`); `ci.yml` runs the same checks on pull requests, plus 50 Playwright end-to-end tests, each run in Chromium and WebKit (`npm run test:e2e`).
+- GitHub Pages via `deploy.yml` (typecheck, test, build, deploy on push to `main`); `ci.yml` runs the same checks on pull requests, plus 69 Playwright end-to-end tests, each run in Chromium and WebKit (`npm run test:e2e`).
 - DNS at Squarespace, apex A records. Search indexing ON (`ALLOW_INDEXING: 'true'`).
 
 ## URLs
@@ -19,6 +19,7 @@ A static bilingual (English / Traditional Chinese) site honoring Min Mey Chang, 
 - Repo: https://github.com/thirstypig/minmeychang
 
 ## Shipped recently
+- 2026-11-30: Numerology split (this PR). The public Numerology page now explains what her number reading is, her view that it has to be talked through in person (drafted from James's description, marked as the family's account), its background in Chinese culture and further reading, and shows none of the method. The full method, examples and reader moved to a private page: unlinked, noindex, out of the sitemap, behind a soft passphrase (the repo is public, so it is not secret). Three design fixes there: a jump to the reader, a summary at the top of each reading with the full cards folded away, and lining figures. A three-track research pass (English and Chinese) found no published source for her method and supplied the reading list.
 - 2026-11-30: STATUS handoff (PR #77): this file's layout, a CLAUDE.md rule to update it every session through a PR, and a `/status` command. Playwright traps written up in `docs/solutions/test-failures/playwright-e2e-traps.md`.
 - 2026-11-30: Browser tests in Safari's engine too (PR #78): the 50 browser tests also run in WebKit, the engine behind Safari on iPhones and iPads, on every PR. All pass.
 - 2026-11-30: Numerology as the first feature folder (PR #76): its rules, page component, unit tests and browser tests now live together in `src/features/numerology`, used only through its `index.ts`, with a test enforcing that boundary. The Chinese font's scan list is now one shared file that covers feature folders. Nothing visible changed.
@@ -43,12 +44,13 @@ A static bilingual (English / Traditional Chinese) site honoring Min Mey Chang, 
 - The 1995 school board line states the run, not the result (she was not elected). Saying so is the family's call.
 
 ## Next up
-1. Numerology: the family confirms the four combining rules (in the Numerology data file) against how she actually reads numbers; each rule is one test case.
-2. Numerology design review (2026-11-30), James's pick. Top three: a "Read your own number" button under the intro, since the reader sits about 13 phone screens down; a short summary at the top of each reading instead of repeated full cards; and lining figures, so 0 can't be mistaken for the letter o.
+1. Numerology: James confirms the public page's wording of her view, and the family confirms the four combining rules against how she actually reads numbers; each rule is one test case.
+2. Numerology design review (2026-11-30): the top three are done; the other seven were never written down.
 3. Design-review suggestions from the 2026-11-23 handoff, James's pick: a labeled Close button in the photo viewer, and capping "Share this page" at 16px like the other header buttons.
 4. A native speaker's read of the Chinese copy (declined for now by James, 2026-11-23).
 
 ## Recent decisions
+- 2026-11-30: Numerology's public page shows no method; the method lives on a private page behind a soft passphrase. Why: she believed it has to be talked through in person. The gate keeps casual visitors out but is not secrecy, since the repo is public.
 - 2026-11-30: Numerology page shows her method only, with general number customs in a separate background section. Why: no published source matches her method. The combining rules were set by James because her slides don't give them.
 - 2026-11-30: Migrate only Numerology to a feature folder, as a pilot. Why: a full migration costs more than it returns on a 10-page, one-maintainer site.
 - 2026-11-23: Arcadia Chinese School founded 1981, not 1982. Why: a language-center directory gave 1981 and James ruled on it.
@@ -60,6 +62,7 @@ A static bilingual (English / Traditional Chinese) site honoring Min Mey Chang, 
 - 2026-09-12: `PORTS.md` retired; `MASTER-PORTS.md` no longer published. Why: the port registry names private projects, and this repo is public (`.gitignore`).
 
 ## Needs Jimmy
+- Confirm the public Numerology page's wording of her view ("Why the method isn't written here"), in both languages.
 - Confirm (with the family) the Numerology reader's four combining rules.
 - Decide whether the 1995 school board line should say she was not elected.
 - Answer the six open questions in the pending-facts file, including the consent question.
