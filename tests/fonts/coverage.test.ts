@@ -11,7 +11,11 @@ import { join, extname } from 'node:path'
 // content is missing from the committed subset.
 
 const MANIFEST = 'public/fonts/subset-manifest.json'
-const SCAN = ['src/content', 'src/i18n', 'src/data', 'src/pages', 'src/components']
+// One list, shared with scripts/build-font.mjs, so the subset and this test
+// can never scan different folders. Feature folders are included: moving
+// Chinese text into a folder neither scans would ship empty boxes while
+// every test stayed green.
+import { SCAN } from '../../scripts/font-scan.mjs'
 const EXT = new Set(['.md', '.ts', '.astro'])
 
 const isCjk = (cp: number) =>
@@ -50,6 +54,19 @@ function sourceCjk(): Set<number> {
   }
   return found
 }
+
+describe('font scan list', () => {
+  it('includes the feature and shared folders', () => {
+    expect(SCAN).toContain('src/features')
+    expect(SCAN).toContain('src/shared')
+  })
+
+  it('is the same list the font build uses', () => {
+    const build = readFileSync('scripts/build-font.mjs', 'utf8')
+    expect(build).toMatch(/import \{ SCAN \} from '\.\/font-scan\.mjs'/)
+    expect(build).not.toMatch(/const SCAN = /)
+  })
+})
 
 describe('font subset coverage', () => {
   const manifest = JSON.parse(readFileSync(MANIFEST, 'utf8')) as {
