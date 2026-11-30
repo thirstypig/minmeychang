@@ -7,7 +7,9 @@ import { defineConfig, devices } from '@playwright/test'
 const PORT = 3170
 
 export default defineConfig({
-  testDir: 'tests/e2e',
+  // tests/e2e for cross-page flows; feature folders keep their own specs.
+  testDir: '.',
+  testMatch: ['tests/e2e/**/*.spec.ts', 'src/features/**/*.spec.ts'],
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,

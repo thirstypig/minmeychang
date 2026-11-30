@@ -27,6 +27,8 @@ These are plans only; none of this has been carried out yet. Each plan says what
 
 ## 2. Module isolation plan
 
+**Pilot done 2026-11-30:** Numerology now lives in `src/features/numerology` (index-only imports, enforced by a test; the font scan list is shared and includes `src/features`). The rest of the table below stays as it is until a page is reworked.
+
 **Recommendation first [Likely]:** this is a 10-page static site with one maintainer. A full move to `src/features/<name>` costs more than it returns. Migrate **Numerology only**, as a pilot. Use the feature-folder layout for new features from now on, and leave the rest unless a page is being reworked anyway.
 
 **How the current code maps to features:**

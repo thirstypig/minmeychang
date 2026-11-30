@@ -11,6 +11,7 @@ import { getViteConfig } from 'astro/config'
 // augmentation `astro check` rejects this file.
 export default getViteConfig({
   test: {
-    include: ['tests/**/*.test.ts'],
+    // Feature folders keep their own tests (docs/decisions.md, 2026-11-30).
+    include: ['tests/**/*.test.ts', 'src/features/**/*.test.ts'],
   },
 })

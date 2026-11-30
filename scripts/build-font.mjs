@@ -17,14 +17,13 @@
 import { readFileSync, writeFileSync, readdirSync, statSync, mkdirSync } from 'node:fs'
 import { join, extname } from 'node:path'
 import subsetFont from 'subset-font'
+import { SCAN } from './font-scan.mjs'
 
 const SOURCE = 'src-fonts/NotoSerifTC-Regular.otf'
 const OUT_DIR = 'public/fonts'
 const OUT_FONT = join(OUT_DIR, 'noto-serif-tc-subset.woff2')
 const OUT_MANIFEST = join(OUT_DIR, 'subset-manifest.json')
 
-// Directories whose text can reach a page carrying lang="zh-*".
-const SCAN = ['src/content', 'src/i18n', 'src/data', 'src/pages', 'src/components']
 const EXT = new Set(['.md', '.ts', '.astro'])
 
 function walk(dir) {

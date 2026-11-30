@@ -1,6 +1,6 @@
 # STATUS — minmeychang
 Last updated: 2026-11-30
-TL;DR: The family's bilingual site for Min Mey Chang is live with ten pages, and browser tests now run on every pull request. Next is the open refactor of the Numerology page into its own feature folder, then having the family confirm the Numerology reader's combining rules.
+TL;DR: The family's bilingual site for Min Mey Chang is live with ten pages; browser tests now run on every pull request, and Numerology has moved into its own feature folder. Next is having the family confirm the Numerology reader's combining rules.
 
 ## What it is
 A static bilingual (English / Traditional Chinese) site honoring Min Mey Chang, an educator, community leader and cultural advocate in Arcadia, California, published by her family.
@@ -19,6 +19,7 @@ A static bilingual (English / Traditional Chinese) site honoring Min Mey Chang, 
 - Repo: https://github.com/thirstypig/minmeychang
 
 ## Shipped recently
+- 2026-11-30: Numerology as the first feature folder (PR #76): its rules, page component, unit tests and browser tests now live together in `src/features/numerology`, used only through its `index.ts`, with a test enforcing that boundary. The Chinese font's scan list is now one shared file that covers feature folders. Nothing visible changed.
 - 2026-11-30: Browser tests in CI (PR #75): 50 Playwright tests on every PR covering no sideways scroll at large text on phones, the menu, previous/next and language switch, sharing and photo preview links, the photo viewer and old archive links, and the Numerology reader. They replace three hand-run scripts; each was proven to fail by breaking the site on purpose.
 - 2026-11-30: Project playbook (PR #74): CLAUDE.md gained communication, testing, architecture and workflow rules; `docs/decisions.md`, `docs/specs/_template.md` and `docs/setup-plan.md` added.
 - 2026-11-30: Numerology worked examples (PR #73): a license plate (33700) and a house number (1405), each read digit by digit by the reader's own rules, plus Chinese wording fixes. A second search again found no published source or video matching her method, so none is cited.
@@ -28,10 +29,9 @@ A static bilingual (English / Traditional Chinese) site honoring Min Mey Chang, 
 - 2026-11-23: Photo share links get their own preview page (`/photo/<id>/`, noindex, out of the sitemap), since messaging apps drop the `#` part. WeChat largely ignores preview tags.
 - 2026-11-23: Design-review fixes: smaller phone menu, bigger bordered header buttons, previous/next page buttons, decade jumps, lightbox fixes.
 - 2026-11-23: Arcadia Chinese School and Hsi Lai Temple & Buddha's Light pages split out of the archive; four more photos moved to the School page; one photo shown on two pages (`alsoShownOn`). Old links redirect.
-- 2026-11-22: Calligraphy page; share button moved to the top bar; no sideways scroll at the largest text size on 320–360px phones.
 
 ## In progress
-- PR #76: Numerology moved into the first feature folder, `src/features/numerology`, with index-only imports enforced by a test. Open; another session is working on it.
+- None open besides this STATUS handoff PR.
 - `docs/setup-plan.md`: testing plan and module-isolation pilot done; the rest of the feature-folder migration waits until a page is reworked.
 
 ## Open issues / blockers
@@ -41,10 +41,9 @@ A static bilingual (English / Traditional Chinese) site honoring Min Mey Chang, 
 - The 1995 school board line states the run, not the result (she was not elected). Saying so is the family's call.
 
 ## Next up
-1. Review and merge PR #76.
-2. Numerology: the family confirms the four combining rules (in the Numerology data file) against how she actually reads numbers; each rule is one test case.
-3. Design-review suggestions from the 2026-11-23 handoff, James's pick: a labeled Close button in the photo viewer, and capping "Share this page" at 16px like the other header buttons.
-4. A native speaker's read of the Chinese copy (declined for now by James, 2026-11-23).
+1. Numerology: the family confirms the four combining rules (in the Numerology data file) against how she actually reads numbers; each rule is one test case.
+2. Design-review suggestions from the 2026-11-23 handoff, James's pick: a labeled Close button in the photo viewer, and capping "Share this page" at 16px like the other header buttons.
+3. A native speaker's read of the Chinese copy (declined for now by James, 2026-11-23).
 
 ## Recent decisions
 - 2026-11-30: Numerology page shows her method only, with general number customs in a separate background section. Why: no published source matches her method. The combining rules were set by James because her slides don't give them.
@@ -58,7 +57,7 @@ A static bilingual (English / Traditional Chinese) site honoring Min Mey Chang, 
 - 2026-09-12: `PORTS.md` retired; `MASTER-PORTS.md` no longer published. Why: unknown.
 
 ## Needs Jimmy
-- Review and merge PR #76 and this STATUS handoff PR.
+- Review and merge this STATUS handoff PR.
 - Confirm (with the family) the Numerology reader's four combining rules.
 - Decide whether the 1995 school board line should say she was not elected.
 - Answer the six open questions in the pending-facts file, including the consent question.
