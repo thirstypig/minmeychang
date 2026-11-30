@@ -1,0 +1,318 @@
+---
+import {
+  meanings,
+  startingMeanings,
+  pairMeanings,
+  handLayout,
+  customs,
+  type Meaning,
+} from '../data/numerology'
+import { getTranslation, type Locale } from '../i18n/ui'
+
+interface Props {
+  locale: Locale
+}
+
+const { locale } = Astro.props
+const t = (key: Parameters<typeof getTranslation>[1]) => getTranslation(locale, key)
+const pick = (v: { en: string; zhHant: string }) => (locale === 'en' ? v.en : v.zhHant)
+
+const digitCards: Meaning[] = [
+  meanings.one,
+  meanings.two,
+  meanings.three,
+  meanings.four,
+  meanings.five,
+  meanings.six,
+  meanings.zero,
+]
+const startingCards: Meaning[] = Object.values(startingMeanings)
+const pairCards: Meaning[] = Object.values(pairMeanings)
+
+// The hand, drawn rather than reusing the slide's stock photo. A right hand,
+// palm toward the reader, as on her English slide. Each finger is a rounded
+// rect; all shapes are stroked first, then filled on top, so the overlaps
+// merge into one outline.
+const fingers = {
+  index: { x: 70, y: 74, w: 52 },
+  middle: { x: 128, y: 40, w: 52 },
+  ring: { x: 186, y: 62, w: 52 },
+  pinky: { x: 244, y: 118, w: 46 },
+} as const
+const FINGER_BOTTOM = 240
+const shapes = [
+  ...Object.values(fingers).map((f) => ({
+    x: f.x,
+    y: f.y,
+    w: f.w,
+    h: FINGER_BOTTOM - f.y,
+    rx: f.w / 2,
+    transform: undefined as string | undefined,
+  })),
+  { x: 64, y: 200, w: 232, h: 170, rx: 48, transform: undefined },
+  // Thumb, angled out to the left.
+  { x: 95, y: 196, w: 50, h: 134, rx: 25, transform: 'rotate(-34 120 330)' },
+]
+const markers = handLayout.map((spot) => {
+  const f = fingers[spot.finger]
+  const [main, sub] = spot.label.split(' ')
+  return {
+    ...spot,
+    main: main!,
+    sub,
+    cx: f.x + f.w / 2,
+    cy: spot.at === 'tip' ? f.y + 30 : FINGER_BOTTOM - 34,
+  }
+})
+
+// Strings the reader script needs, in this page's language only.
+const readerStrings = {
+  locale,
+  empty: t('numerologyReaderEmpty'),
+  first: t('numerologyReaderFirst'),
+  readsAs: t('numerologyReadsAs'),
+  strengthens: t('numerologyStrengthens'),
+  pairs: t('numerologyReaderPairs'),
+  colon: locale === 'en' ? ': ' : '：',
+}
+---
+
+<div class="numerology">
+  <section class="mt-12" aria-labelledby="hand-heading">
+    <h2 id="hand-heading" class="text-2xl sm:text-3xl" style="color: var(--text-strong)">
+      {t('numerologyHandHeading')}
+    </h2>
+    <p class="mt-3 leading-relaxed" style="color: var(--text-soft)">{t('numerologyHandNote')}</p>
+    <figure class="numerology-hand mt-6">
+      <svg viewBox="0 0 340 380" role="img" aria-labelledby="hand-alt">
+        <title id="hand-alt">{t('numerologyHandAlt')}</title>
+        <g transform="translate(28 0)">
+        <g class="hand-stroke">
+          {shapes.map((s) => <rect x={s.x} y={s.y} width={s.w} height={s.h} rx={s.rx} transform={s.transform} />)}
+        </g>
+        <g class="hand-fill">
+          {shapes.map((s) => <rect x={s.x} y={s.y} width={s.w} height={s.h} rx={s.rx} transform={s.transform} />)}
+        </g>
+        {
+          markers.map((m) => (
+            <a href={`#${m.card}`} class="hand-marker">
+              <circle cx={m.cx} cy={m.cy} r="22" />
+              <text x={m.cx} y={m.sub ? m.cy - 2 : m.cy + 7} text-anchor="middle" class="hand-main">
+                {m.main}
+              </text>
+              {m.sub && (
+                <text x={m.cx} y={m.cy + 14} text-anchor="middle" class="hand-sub">
+                  {m.sub}
+                </text>
+              )}
+            </a>
+          ))
+        }
+        </g>
+      </svg>
+    </figure>
+  </section>
+
+  <section class="mt-14" aria-labelledby="meanings-heading">
+    <h2 id="meanings-heading" class="text-2xl sm:text-3xl" style="color: var(--text-strong)">
+      {t('numerologyMeaningsHeading')}
+    </h2>
+    <div class="numerology-cards mt-6">
+      {
+        digitCards.map((m) => (
+          <article id={m.id} class="numerology-card">
+            <h3 class="numerology-card-label">{pick(m.label)}</h3>
+            <ul>
+              {m.points.map((p) => (
+                <li>{pick(p)}</li>
+              ))}
+            </ul>
+          </article>
+        ))
+      }
+    </div>
+
+    <h3 class="mt-10 text-xl sm:text-2xl" style="color: var(--text-strong)">
+      {t('numerologyStartingHeading')}
+    </h3>
+    <div class="numerology-cards mt-4">
+      {
+        startingCards.map((m) => (
+          <article id={m.id} class="numerology-card">
+            <h4 class="numerology-card-label">{pick(m.label)}</h4>
+            <ul>
+              {m.points.map((p) => (
+                <li>{pick(p)}</li>
+              ))}
+            </ul>
+          </article>
+        ))
+      }
+    </div>
+
+    <h3 class="mt-10 text-xl sm:text-2xl" style="color: var(--text-strong)">
+      {t('numerologyPairsHeading')}
+    </h3>
+    <div class="numerology-cards mt-4">
+      {
+        pairCards.map((m) => (
+          <article id={m.id} class="numerology-card">
+            <h4 class="numerology-card-label">{pick(m.label)}</h4>
+            <ul>
+              {m.points.map((p) => (
+                <li>{pick(p)}</li>
+              ))}
+            </ul>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="mt-14" aria-labelledby="rules-heading">
+    <h2 id="rules-heading" class="text-2xl sm:text-3xl" style="color: var(--text-strong)">
+      {t('numerologyRulesHeading')}
+    </h2>
+    <ol class="numerology-rules mt-5">
+      <li>{t('numerologyRule1')}</li>
+      <li>{t('numerologyRule2')}</li>
+      <li>{t('numerologyRule3')}</li>
+      <li>{t('numerologyRule4')}</li>
+    </ol>
+    <p class="mt-4 text-base leading-relaxed" style="color: var(--text-soft)">{t('numerologyRulesNote')}</p>
+  </section>
+
+  <section class="mt-14" aria-labelledby="reader-heading">
+    <h2 id="reader-heading" class="text-2xl sm:text-3xl" style="color: var(--text-strong)">
+      {t('numerologyReaderHeading')}
+    </h2>
+    <form class="numerology-reader mt-5" data-strings={JSON.stringify(readerStrings)}>
+      <label for="numerology-input" class="block">{t('numerologyReaderLabel')}</label>
+      <div class="numerology-reader-row mt-2">
+        <input
+          id="numerology-input"
+          name="number"
+          type="text"
+          autocomplete="off"
+          autocapitalize="characters"
+          spellcheck="false"
+          maxlength="40"
+        />
+        <button type="submit" class="numerology-reader-button">{t('numerologyReaderButton')}</button>
+      </div>
+      <p class="mt-2 text-base" style="color: var(--text-soft)">{t('numerologyReaderPrivacy')}</p>
+      <div class="numerology-result mt-6" aria-live="polite"></div>
+    </form>
+  </section>
+
+  {
+    customs.length > 0 && (
+      <section class="numerology-customs mt-16" aria-labelledby="customs-heading">
+        <h2 id="customs-heading" class="text-2xl sm:text-3xl" style="color: var(--text-strong)">
+          {t('numerologyCustomsHeading')}
+        </h2>
+        <p class="mt-3 leading-relaxed" style="color: var(--text-soft)">
+          {t('numerologyCustomsIntro')}
+        </p>
+        <ul class="numerology-customs-list mt-6">
+          {customs.map((c) => (
+            <li>
+              <span class="numerology-customs-digit">{c.digit}</span>
+              <span>
+                {pick(c.text)}{' '}
+                {c.sources.map((s, i) => (
+                  <>
+                    {i > 0 && ' · '}
+                    <a href={s.url} rel="noopener" class="numerology-source">
+                      {s.title}
+                    </a>
+                  </>
+                ))}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+</div>
+
+<script>
+  import { readNumber, meanings, type Meaning } from '../data/numerology'
+
+  type Strings = {
+    locale: 'en' | 'zh-hant'
+    empty: string
+    first: string
+    readsAs: string
+    strengthens: string
+    pairs: string
+    colon: string
+  }
+
+  const form = document.querySelector<HTMLFormElement>('.numerology-reader')
+  if (form) {
+    const s = JSON.parse(form.dataset.strings!) as Strings
+    const pick = (v: { en: string; zhHant: string }) => (s.locale === 'en' ? v.en : v.zhHant)
+    const input = form.querySelector<HTMLInputElement>('input')!
+    const out = form.querySelector<HTMLElement>('.numerology-result')!
+
+    const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string) => {
+      const node = document.createElement(tag)
+      if (cls) node.className = cls
+      if (text !== undefined) node.textContent = text
+      return node
+    }
+    const list = (lines: string[]) => {
+      const ul = el('ul')
+      for (const line of lines) ul.append(el('li', undefined, line))
+      return ul
+    }
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault()
+      const reading = readNumber(input.value)
+      out.replaceChildren()
+      if (reading.steps.length === 0) {
+        out.append(el('p', 'numerology-result-empty', s.empty))
+        return
+      }
+
+      const steps = el('ol', 'numerology-steps')
+      for (const step of reading.steps) {
+        const li = el('li', 'numerology-step')
+        li.append(el('span', 'numerology-step-digit', String(step.digit)))
+        const body = el('div', 'numerology-step-body')
+        const tags: string[] = []
+        if (step.position === 0) tags.push(s.first)
+        if (step.readsAs !== step.digit) tags.push(s.readsAs.replace('{n}', String(step.readsAs)))
+        if (tags.length) body.append(el('p', 'numerology-step-tag', tags.join(' · ')))
+
+        let lines: string[]
+        if (step.digit === 0) {
+          lines = [
+            step.strengthens !== undefined
+              ? s.strengthens.replace('{n}', String(step.strengthens))
+              : pick(meanings.zero.points[0]!),
+          ]
+          if (step.pause) lines.push(pick(meanings.zero.points[1]!))
+        } else {
+          lines = step.meanings.flatMap((m: Meaning) => m.points.map(pick))
+        }
+        body.append(list(lines))
+        li.append(body)
+        steps.append(li)
+      }
+      out.append(steps)
+
+      if (reading.pairs.length) {
+        const box = el('div', 'numerology-pairs')
+        box.append(el('h3', 'numerology-pairs-heading', s.pairs))
+        box.append(
+          list(reading.pairs.map((p) => pick(p.meaning.label) + s.colon + p.meaning.points.map(pick).join(' '))),
+        )
+        out.append(box)
+      }
+    })
+  }
+</script>

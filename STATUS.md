@@ -1,12 +1,12 @@
 # STATUS — minmeychang
 
-**Last updated:** 2026-11-23
+**Last updated:** 2026-11-30
 
 ## One-line description
 Static bilingual (English / Traditional Chinese) site honoring Min Mey Chang, an educator, community leader and cultural advocate in Arcadia, California, published by her family.
 
 ## Scope / positioning
-- Nine pages per locale: home, story, timeline, service, talks, school, Hsi Lai, calligraphy, archive. English and Traditional Chinese at full parity.
+- Ten pages per locale: home, story, timeline, service, talks, numerology, school, Hsi Lai, calligraphy, archive. English and Traditional Chinese at full parity.
 - Chinese held to Taiwan usage (正體字, formal written register).
 - Every fact must come from a family-provided source, never from memory; unconfirmed facts stay in a gitignored pending file.
 - Archive: 144 entries in `archive.ts`. The archive page shows 108 (95 photos, 13 documents) in three categories, grouped by decade. The Arcadia Chinese School (23 items, plus the Lunar New Year 福 photo shown there too), Hsi Lai Temple & Buddha's Light (10 photos) and Calligraphy (3 photos) have their own pages instead.
@@ -22,6 +22,7 @@ Static bilingual (English / Traditional Chinese) site honoring Min Mey Chang, an
 - https://minmeychang.com
 
 ## Shipped (last 60 days)
+- **Numerology page (2026-11-30):** tenth page, /numerology, 號碼學, from the slides of her talk "Numerology 號碼學" (English and Chinese versions supplied by James). It shows the digits on a drawn hand (her slide used a stock photo), the meaning of each digit (1/7, 2/8, 3/9, 4, 5, 6, 0), the first-digit meanings (5, 7, 8, 9), the double 3 and double 6, and a reader: type a phone number, address or plate and it applies her rules on the page, sending nothing. The Chinese follows her slides line for line. The English follows her English slides and adds the lines only her Chinese has. James set the rules for combining digits (her slides don't give them): every digit counts, left to right; 7/8/9 have their own meaning only in first place, and elsewhere read as 1/2/3; doubles count only side by side; a 0 strengthens the digit before it and marks a pause between two digits. Below that, a separately labeled background section covers common Chinese number customs (8 = 發, 4 = 死, and so on), with news and government sources, and notes where her reading differs. A web search found no published source for her method. Menu: 3+3+3+1 on phones, 5+5 wider.
 - **James's rulings on the search findings (2026-11-23):**
   - Council: per its own roster, vice president and treasurer 1984–85, president 1985–86 (was "1986, two years").
   - The Arcadia Chinese School was founded in **1981** (was 1982). The home figure now reads "1981 — Founded the Arcadia Chinese School".
@@ -65,10 +66,12 @@ Static bilingual (English / Traditional Chinese) site honoring Min Mey Chang, an
 - The 1995 school board line states the run, not the result (she was not elected). Saying so is the family's call.
 
 ## Next phases (in order)
+- Numerology: have the family confirm the four combining rules (in `src/data/numerology.ts`) against how she actually reads numbers; each rule is one test case in `tests/data/numerology.test.ts`.
 - The design-review suggestions in the 2026-11-23 handoff. James picks; the leading candidates are a labeled Close button in the photo viewer and capping "Share this page" at 16px like the other header buttons.
 - A native speaker's read of the Chinese copy (declined for now by James, 2026-11-23).
 
 ## Decisions changed recently
+- 2026-11-30: Numerology page added from her talk slides. Her method only; general number customs kept in a separately labeled background section. The reader's combining rules were set by James.
 - 2026-11-23: the Arcadia Chinese School's founding year is 1981, not 1982 (James, after a language-center directory gave 1981). Council of Chinese Schools: VP/treasurer 1984–85, president 1985–86, from its own roster, replacing "1986, two years".
 - 2026-11-23: the 16px cap on the phone menu and header buttons stays (James).
 - 2026-11-23: on phones the menu and header controls no longer grow past 16px text (page content still does), so the menu can't fill the first screen. James asked for smaller phone menu buttons.
