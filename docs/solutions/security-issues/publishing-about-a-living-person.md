@@ -151,8 +151,8 @@ Every one of these fired on real material.
 Two award certificates were photographed on an iPhone **at the house**:
 
 ```
-kMDItemLatitude  = 34.15xxxxxxxxxxxx      <- redacted; the real values
-kMDItemLongitude = -118.06xxxxxxx            resolve to the family's home
+kMDItemLatitude  = <redacted>             <- redacted; the real values
+kMDItemLongitude = <redacted>                resolve to the family's home
 ```
 
 *(Those digits are redacted here for the same reason the photographs were

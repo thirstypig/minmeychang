@@ -4,7 +4,7 @@
 // THREE THINGS MUST HAPPEN, AND ALL THREE ARE NON-NEGOTIABLE:
 //
 // 1. GPS. The originals are iPhone HEICs shot at the house and carry
-//    kMDItemLatitude 34.15418 / kMDItemLongitude -118.06572. Publishing them
+//    the GPS coordinates of where they were taken. Publishing them
 //    unprocessed would publish the family's home coordinates. sharp re-encodes
 //    without metadata by default — but this script does NOT trust that. It
 //    asserts on the output.

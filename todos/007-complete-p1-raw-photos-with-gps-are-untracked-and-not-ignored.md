@@ -21,8 +21,8 @@ This repo is public.
 
 GPS swept across every dropped file:
 
-    IMG_3187.JPG   -> 34.08010833333334, -118.084825
-    IMG_0308.HEIC  -> 34.06939716666667, -118.0636833333333
+    IMG_3187.JPG   -> <coordinates redacted>
+    IMG_0308.HEIC  -> <coordinates redacted>
 
 Both coordinates fall in Arcadia, California. The remaining files carry no
 location data. `git check-ignore` confirms they are not ignored.
