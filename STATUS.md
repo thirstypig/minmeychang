@@ -15,13 +15,14 @@ Static bilingual (English / Traditional Chinese) site honoring Min Mey Chang, an
 - Astro 7 + Tailwind v4, `@astrojs/sitemap` (en / zh-hant i18n); TypeScript; Vitest.
 - Postbuild guards: `verify-css.mjs`, `verify-no-notes.mjs`. Asset scripts for fonts, thumbnails, icons, scans.
 - Local archive editor (`npm run admin`); dev port 3170.
-- GitHub Pages via `deploy.yml` (typecheck → test → build → deploy on push to `main`); `ci.yml` runs the same checks on pull requests, plus 50 Playwright end-to-end tests (`npm run test:e2e`, Chromium).
+- GitHub Pages via `deploy.yml` (typecheck → test → build → deploy on push to `main`); `ci.yml` runs the same checks on pull requests, plus 50 Playwright end-to-end tests, each run in Chromium and WebKit (`npm run test:e2e`).
 - DNS at Squarespace, apex A records. Search indexing ON (`ALLOW_INDEXING: 'true'`).
 
 ## URLs
 - https://minmeychang.com
 
 ## Shipped (last 60 days)
+- **Browser tests in Safari's engine too (2026-11-30):** the 50 browser tests now also run in WebKit, the engine behind Safari on iPhones and iPads, on every PR. All pass. The clipboard test now records what the site copies instead of reading the real clipboard, which WebKit's test harness can't do.
 - **Numerology as the first feature folder (2026-11-30):** its rules, page component, unit tests and browser tests now live together in `src/features/numerology`, used only through its `index.ts`. A test enforces that boundary. The Chinese font's scan list is now one shared file that covers feature folders. Nothing visible changed: both pages' text is identical before and after.
 - **Browser tests in CI (2026-11-30):** 50 Playwright tests run on every PR. They cover: no sideways scroll on any page at large text on phones, the menu, previous/next and the language switch, sharing and photo preview links, the photo viewer and old archive links, and the Numerology reader. They replace three hand-run check scripts. Each was proven to fail by breaking the site on purpose.
 - **Project playbook (2026-11-30):** CLAUDE.md gained communication, testing, architecture and workflow rules; `docs/decisions.md`, `docs/specs/_template.md` and `docs/setup-plan.md` added.
