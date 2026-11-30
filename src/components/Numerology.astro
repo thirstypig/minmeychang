@@ -5,6 +5,8 @@ import {
   pairMeanings,
   handLayout,
   customs,
+  examples,
+  readNumber,
   type Meaning,
 } from '../data/numerology'
 import { getTranslation, type Locale } from '../i18n/ui'
@@ -62,6 +64,35 @@ const markers = handLayout.map((spot) => {
     sub,
     cx: f.x + f.w / 2,
     cy: spot.at === 'tip' ? f.y + 30 : FINGER_BOTTOM - 34,
+  }
+})
+
+// The examples' digit-by-digit readings, from the same function as the
+// reader, so the page and the reader can never disagree.
+const fill = (key: Parameters<typeof getTranslation>[1], n: number) => t(key).replace('{n}', String(n))
+const colon = locale === 'en' ? ': ' : '：'
+const worked = examples.map((ex) => {
+  const reading = readNumber(ex.number)
+  return {
+    ...ex,
+    steps: reading.steps.map((step) => {
+      const tags: string[] = []
+      if (step.position === 0) tags.push(t('numerologyReaderFirst'))
+      if (step.readsAs !== step.digit) tags.push(fill('numerologyReadsAs', step.readsAs))
+      let lines: string[]
+      if (step.digit === 0) {
+        lines = [
+          step.strengthens !== undefined
+            ? fill('numerologyStrengthens', step.strengthens)
+            : pick(meanings.zero.points[0]!),
+        ]
+        if (step.pause) lines.push(pick(meanings.zero.points[1]!))
+      } else {
+        lines = step.meanings.flatMap((m) => m.points.map(pick))
+      }
+      return { digit: step.digit, tag: tags.join(' · '), lines }
+    }),
+    pairs: reading.pairs.map((p) => pick(p.meaning.label) + colon + p.meaning.points.map(pick).join(' ')),
   }
 })
 
@@ -180,6 +211,47 @@ const readerStrings = {
       <li>{t('numerologyRule4')}</li>
     </ol>
     <p class="mt-4 text-base leading-relaxed" style="color: var(--text-soft)">{t('numerologyRulesNote')}</p>
+  </section>
+
+  <section class="mt-14" aria-labelledby="examples-heading">
+    <h2 id="examples-heading" class="text-2xl sm:text-3xl" style="color: var(--text-strong)">
+      {t('numerologyExamplesHeading')}
+    </h2>
+    <p class="mt-3 leading-relaxed" style="color: var(--text-soft)">{t('numerologyExamplesIntro')}</p>
+    {
+      worked.map((ex) => (
+        <article id={ex.id} class="numerology-example mt-8">
+          <h3 class="text-xl sm:text-2xl" style="color: var(--text-strong)">{pick(ex.title)}</h3>
+          <p class={`numerology-number numerology-number--${ex.kind} mt-4`} aria-hidden="true">{ex.number}</p>
+          <p class="mt-4 leading-relaxed">{pick(ex.summary)}</p>
+          <ol class="numerology-steps mt-5">
+            {ex.steps.map((step) => (
+              <li class="numerology-step">
+                <span class="numerology-step-digit">{step.digit}</span>
+                <div class="numerology-step-body">
+                  {step.tag && <p class="numerology-step-tag">{step.tag}</p>}
+                  <ul>
+                    {step.lines.map((line) => (
+                      <li>{line}</li>
+                    ))}
+                  </ul>
+                </div>
+              </li>
+            ))}
+          </ol>
+          {ex.pairs.length > 0 && (
+            <div class="numerology-pairs">
+              <h4 class="numerology-pairs-heading">{t('numerologyPairsHeading')}</h4>
+              <ul>
+                {ex.pairs.map((line) => (
+                  <li>{line}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </article>
+      ))
+    }
   </section>
 
   <section class="mt-14" aria-labelledby="reader-heading">

@@ -6,7 +6,7 @@ import { figures } from '../../src/data/figures'
 import { mediaAccounts } from '../../src/data/media'
 import { press } from '../../src/data/press'
 import { timeline } from '../../src/data/timeline'
-import { allMeanings, customs } from '../../src/data/numerology'
+import { allMeanings, customs, examples } from '../../src/data/numerology'
 import { ui } from '../../src/i18n/ui'
 
 // She lived her whole American life in Arcadia, California, and this site is
@@ -105,6 +105,10 @@ function renderedEnglish(): Str[] {
     for (const [i, p] of m.points.entries()) add('numerology', `numerology '${m.id}.${i}'`, p.en)
   }
   for (const c of customs) add('numerology', `numerology 'custom-${c.digit}'`, c.text.en)
+  for (const e of examples) {
+    add('numerology', `numerology '${e.id}.title'`, e.title.en)
+    add('numerology', `numerology '${e.id}'`, e.summary.en)
+  }
   for (const [key, value] of Object.entries(ui.en)) {
     if (typeof value === 'string') add('ui', `ui '${key}'`, value)
   }
