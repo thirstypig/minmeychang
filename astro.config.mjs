@@ -18,8 +18,10 @@ export default defineConfig({
     sitemap({
       // og-card exists only as the source for public/og.png, and /photo/<id>
       // pages only forward a shared link on (src/data/photo-links.ts). Neither
-      // is a page anyone should land on from search.
-      filter: (page) => !page.includes('/og-card') && !page.includes('/photo/'),
+      // is a page anyone should land on from search. /numbers is the hidden
+      // Numerology page: reachable only by its address (see Base.astro `hidden`).
+      filter: (page) =>
+        !page.includes('/og-card') && !page.includes('/photo/') && !/\/numbers\/?$/.test(page),
 
       // Tells search engines the two locales are translations of one another
       // rather than duplicate content competing for the same queries.

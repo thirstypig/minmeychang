@@ -642,3 +642,146 @@ html {
   background: var(--text-strong);
   color: var(--surface);
 }
+
+/* Lining figures for every digit the reader looks at (design review,
+ * 2026-11-30). Georgia, the body font, has old-style figures, so its 0 is a
+ * small circle the height of the letter o. Times has lining figures by default;
+ * `lining-nums` covers fonts that offer both. Tested in numerology-pages.spec.ts
+ * by measuring the rendered 0 against the 8. */
+.numerology-number,
+.numerology-step-digit,
+.numerology-summary-digit,
+.numerology-customs-digit,
+.numerology-reader input,
+.hand-marker text {
+  font-family: 'Times New Roman', Times, 'Liberation Serif', serif;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* "Read your own number": the reader sits about 13 phone screens down. */
+.numerology-jump {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  margin-top: 1.25rem;
+  padding: 0 1.25rem;
+  border: 2px solid var(--brand);
+  border-radius: 0.375rem;
+  color: var(--brand);
+  font-weight: 700;
+}
+.numerology-jump:hover,
+.numerology-jump:focus-visible {
+  background: var(--brand);
+  color: var(--brand-contrast);
+}
+#reader-heading {
+  scroll-margin-top: 1rem;
+}
+
+/* A reading's summary: one row per digit, her first line for it. The full
+ * cards fold into <details> below it. */
+.numerology-summary {
+  border: 1px solid var(--rule);
+  border-left: 4px solid var(--brand);
+  border-radius: 0.375rem;
+  padding: 0.75rem 1rem;
+}
+.numerology-summary-heading {
+  font-weight: 700;
+  color: var(--text-soft);
+  font-size: 0.9375rem;
+}
+.numerology-summary ol {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.375rem;
+  margin-top: 0.5rem;
+  list-style: none;
+  padding: 0;
+  line-height: 1.5;
+}
+.numerology-summary li {
+  display: flex;
+  gap: 0.75rem;
+  align-items: baseline;
+  overflow-wrap: anywhere;
+}
+.numerology-summary-digit {
+  flex: none;
+  width: 1.25em;
+  font-size: 1.375rem;
+  font-weight: 700;
+  color: var(--brand);
+  text-align: center;
+}
+.numerology-full {
+  margin-top: 1rem;
+}
+.numerology-full > summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  cursor: pointer;
+  color: var(--brand);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.numerology-full[open] > summary {
+  margin-bottom: 0.75rem;
+}
+
+/* The hidden page's passphrase screen. A soft gate: see Gate.astro. */
+.gate {
+  margin-top: 2rem;
+  border: 1px solid var(--rule);
+  border-radius: 0.5rem;
+  padding: 1.25rem;
+}
+.gate-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+.gate-row input {
+  flex: 1 1 10em;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0.5rem 0.75rem;
+  border: 2px solid var(--text-soft);
+  border-radius: 0.375rem;
+  background: var(--surface);
+  color: var(--text-strong);
+  font-size: 1.25rem;
+}
+.gate-button {
+  min-height: 48px;
+  padding: 0 1.25rem;
+  border-radius: 0.375rem;
+  background: var(--brand);
+  color: var(--brand-contrast);
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+.gate-error {
+  margin-top: 0.5rem;
+  color: var(--brand);
+  font-weight: 700;
+}
+
+/* Public Numerology page: further reading. */
+.numerology-links {
+  display: grid;
+  gap: 1rem;
+  list-style: none;
+  padding: 0;
+  line-height: 1.6;
+}
+.numerology-links a {
+  color: var(--brand);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  overflow-wrap: anywhere;
+}

@@ -1,12 +1,14 @@
 ---
+// Public Numerology page: what her number reading is, why she taught it in
+// person, its background and further reading. No method; see Reference.astro.
 import Page from '../../layouts/Page.astro'
-import { Numerology } from '../../features/numerology'
+import { NumerologyReference } from '../../features/numerology'
 import { getTranslation } from '../../i18n/ui'
 
 const locale = 'zh-hant' as const
 const t = (key: Parameters<typeof getTranslation>[1]) => getTranslation(locale, key)
 ---
 
-<Page locale={locale} current="numerology" heading={t('numerologyHeading')} lede={t('numerologyIntro')}>
-  <Numerology locale={locale} />
+<Page locale={locale} current="numerology" heading={t('numerologyHeading')} lede={t('numerologyReferenceIntro')}>
+  <NumerologyReference locale={locale} />
 </Page>

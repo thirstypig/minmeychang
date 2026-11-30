@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test'
+import { expect, type Page } from '@playwright/test'
 import { routes, routePath, type RouteId } from '../../src/i18n/routes'
 import { locales, type Locale } from '../../src/i18n/ui'
 
@@ -29,4 +29,16 @@ export async function sharedData(page: Page) {
 export const pagePath = (locale: Locale, id: RouteId) => {
   const p = routePath(locale, id)
   return p.endsWith('/') ? p : `${p}/`
+}
+
+/** The hidden Numerology page's passphrase. A soft gate only: see
+ *  src/features/numerology/Gate.astro. */
+export const PASSPHRASE = 'Jimmy'
+
+/** Open the hidden Numerology page and get past its passphrase screen. */
+export async function unlock(page: Page, path = '/numbers/') {
+  await page.goto(path)
+  await page.locator('#gate-input').fill(PASSPHRASE)
+  await page.locator('.gate-button').click()
+  await expect(page.locator('.numerology')).toBeVisible()
 }

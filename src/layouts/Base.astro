@@ -46,9 +46,12 @@ interface Props {
   current: RouteId
   title?: string
   description?: string
+  /** Never indexed, whatever ALLOW_INDEXING says: the hidden Numerology page
+   *  (/numbers), which nothing links to and the sitemap leaves out. */
+  hidden?: boolean
 }
 
-const { locale, current, title, description } = Astro.props
+const { locale, current, title, description, hidden = false } = Astro.props
 
 const t = (key: Parameters<typeof getTranslation>[1]) => getTranslation(locale, key)
 
@@ -67,7 +70,7 @@ const ogImage = new URL('/og.png', Astro.site)
 // Crawlers are blocked unless explicitly allowed AND this locale's copy has
 // been reviewed by a fluent reader. Both conditions, not either.
 const allowIndexing = process.env.ALLOW_INDEXING === 'true'
-const indexable = allowIndexing && reviewed[locale]
+const indexable = allowIndexing && reviewed[locale] && !hidden
 ---
 
 <!doctype html>

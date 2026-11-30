@@ -1,0 +1,89 @@
+---
+// The PUBLIC Numerology page (/numerology): what her number reading is, why
+// she taught it in person, its background, and further reading. It must carry
+// none of the method: no digit meanings, no hand, no reader. Those live on the
+// hidden /numbers page (Numerology.astro behind Gate.astro). James's decision,
+// 2026-11-30; tests/e2e/numerology-pages.spec.ts holds the line.
+import { customs, readingLinks } from './numerology'
+import { getTranslation, type Locale } from '../../i18n/ui'
+import { routePath } from '../../i18n/routes'
+
+interface Props {
+  locale: Locale
+}
+
+const { locale } = Astro.props
+const t = (key: Parameters<typeof getTranslation>[1]) => getTranslation(locale, key)
+const pick = (v: { en: string; zhHant: string }) => (locale === 'en' ? v.en : v.zhHant)
+const h2 = 'text-2xl sm:text-3xl'
+---
+
+<div class="numerology-reference">
+  <section class="mt-12" aria-labelledby="numerology-about">
+    <h2 id="numerology-about" class={h2} style="color: var(--text-strong)">{t('numerologyAboutHeading')}</h2>
+    <p class="mt-4 leading-relaxed">{t('numerologyAboutText')}</p>
+  </section>
+
+  <section class="mt-12" aria-labelledby="numerology-philosophy">
+    <h2 id="numerology-philosophy" class={h2} style="color: var(--text-strong)">
+      {t('numerologyPhilosophyHeading')}
+    </h2>
+    <p class="mt-4 leading-relaxed">{t('numerologyPhilosophyText')}</p>
+    <p class="mt-3 text-base" style="color: var(--text-soft)">{t('numerologyPhilosophyNote')}</p>
+  </section>
+
+  <section class="mt-12" aria-labelledby="numerology-history">
+    <h2 id="numerology-history" class={h2} style="color: var(--text-strong)">{t('numerologyHistoryHeading')}</h2>
+    <p class="mt-4 leading-relaxed">{t('numerologyHistory1')}</p>
+    <p class="mt-4 leading-relaxed">{t('numerologyHistory2')}</p>
+    <p class="mt-4 leading-relaxed">{t('numerologyHistory3')}</p>
+  </section>
+
+  <section class="numerology-customs mt-14" aria-labelledby="customs-heading">
+    <h2 id="customs-heading" class={h2} style="color: var(--text-strong)">{t('numerologyCustomsHeading')}</h2>
+    <p class="mt-3 leading-relaxed" style="color: var(--text-soft)">{t('numerologyCustomsPublicIntro')}</p>
+    <ul class="numerology-customs-list mt-6">
+      {
+        customs.map((c) => (
+          <li>
+            <span class="numerology-customs-digit">{c.digit}</span>
+            <span>
+              {pick(c.text)}{' '}
+              {c.sources.map((s, i) => (
+                <>
+                  {i > 0 && ' · '}
+                  <a href={s.url} rel="noopener" class="numerology-source">
+                    {s.title}
+                  </a>
+                </>
+              ))}
+            </span>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="mt-14" aria-labelledby="numerology-links">
+    <h2 id="numerology-links" class={h2} style="color: var(--text-strong)">{t('numerologyLinksHeading')}</h2>
+    <p class="mt-3 leading-relaxed" style="color: var(--text-soft)">{t('numerologyLinksIntro')}</p>
+    <ul class="numerology-links mt-6">
+      <li>
+        <a href={routePath(locale, 'talks')}>{t('numerologyTalksLink')}</a>
+        <br />
+        <span style="color: var(--text-soft)">{t('numerologyTalksAbout')}</span>
+      </li>
+      {
+        readingLinks.map((link) => (
+          <li>
+            <a href={link.url} rel="noopener">
+              {pick(link.title)}
+            </a>
+            <br />
+            <span style="color: var(--text-soft)">{pick(link.about)}</span>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</div>
