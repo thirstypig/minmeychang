@@ -19,6 +19,7 @@ A static bilingual (English / Traditional Chinese) site honoring Min Mey Chang, 
 - Repo: https://github.com/thirstypig/minmeychang
 
 ## Shipped recently
+- 2026-11-30: STATUS handoff (PR #77): this file's layout, a CLAUDE.md rule to update it every session through a PR, and a `/status` command. Playwright traps written up in `docs/solutions/test-failures/playwright-e2e-traps.md`.
 - 2026-11-30: Browser tests in Safari's engine too (PR #78): the 50 browser tests also run in WebKit, the engine behind Safari on iPhones and iPads, on every PR. All pass.
 - 2026-11-30: Numerology as the first feature folder (PR #76): its rules, page component, unit tests and browser tests now live together in `src/features/numerology`, used only through its `index.ts`, with a test enforcing that boundary. The Chinese font's scan list is now one shared file that covers feature folders. Nothing visible changed.
 - 2026-11-30: Browser tests in CI (PR #75): 50 Playwright tests on every PR covering no sideways scroll at large text on phones, the menu, previous/next and language switch, sharing and photo preview links, the photo viewer and old archive links, and the Numerology reader. They replace three hand-run scripts; each was proven to fail by breaking the site on purpose.
@@ -43,8 +44,9 @@ A static bilingual (English / Traditional Chinese) site honoring Min Mey Chang, 
 
 ## Next up
 1. Numerology: the family confirms the four combining rules (in the Numerology data file) against how she actually reads numbers; each rule is one test case.
-2. Design-review suggestions from the 2026-11-23 handoff, James's pick: a labeled Close button in the photo viewer, and capping "Share this page" at 16px like the other header buttons.
-3. A native speaker's read of the Chinese copy (declined for now by James, 2026-11-23).
+2. Numerology design review (2026-11-30), James's pick. Top three: a "Read your own number" button under the intro, since the reader sits about 13 phone screens down; a short summary at the top of each reading instead of repeated full cards; and lining figures, so 0 can't be mistaken for the letter o.
+3. Design-review suggestions from the 2026-11-23 handoff, James's pick: a labeled Close button in the photo viewer, and capping "Share this page" at 16px like the other header buttons.
+4. A native speaker's read of the Chinese copy (declined for now by James, 2026-11-23).
 
 ## Recent decisions
 - 2026-11-30: Numerology page shows her method only, with general number customs in a separate background section. Why: no published source matches her method. The combining rules were set by James because her slides don't give them.
@@ -61,4 +63,4 @@ A static bilingual (English / Traditional Chinese) site honoring Min Mey Chang, 
 - Confirm (with the family) the Numerology reader's four combining rules.
 - Decide whether the 1995 school board line should say she was not elected.
 - Answer the six open questions in the pending-facts file, including the consent question.
-- Pick which 2026-11-23 design-review suggestions to do.
+- Pick which design-review suggestions to do: Numerology (2026-11-30, 10 items) and the 2026-11-23 handoff.
