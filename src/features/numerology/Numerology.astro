@@ -8,8 +8,8 @@ import {
   examples,
   readNumber,
   type Meaning,
-} from '../data/numerology'
-import { getTranslation, type Locale } from '../i18n/ui'
+} from './numerology'
+import { getTranslation, type Locale } from '../../i18n/ui'
 
 interface Props {
   locale: Locale
@@ -310,7 +310,7 @@ const readerStrings = {
 </div>
 
 <script>
-  import { readNumber, meanings, type Meaning } from '../data/numerology'
+  import { readNumber, meanings, type Meaning } from './numerology'
 
   type Strings = {
     locale: 'en' | 'zh-hant'

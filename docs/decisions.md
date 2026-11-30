@@ -13,6 +13,6 @@ One line per decision: date, the decision, and why. Read this before changing th
 - **2026-11-22/23 — An archive category becomes its own page through one line in `categoryPages` (#57–#61).** Old `/archive#…` links redirect. `alsoShownOn` shows one photo on two pages without duplicating the entry.
 - **2026-11-23 — `src/styles/global.css` stays unlayered.** It overrides Tailwind v4 utilities whatever their specificity, so styling that conflicts goes in `global.css`.
 - **2026-11-23 — Photo share links go to `/photo/<id>/` pages (#68).** Messaging apps drop `#…`, so each photo gets its own preview page that forwards to it.
-- **2026-11-30 — The Numerology reader runs entirely in the browser (#72).** The number a visitor types is never sent or stored. Her rules live in one pure function (`readNumber` in `src/data/numerology.ts`), shared by the reader, the worked examples and the tests.
+- **2026-11-30 — The Numerology reader runs entirely in the browser (#72).** The number a visitor types is never sent or stored. Her rules live in one pure function (`readNumber` in `src/features/numerology/numerology.ts`), shared by the reader, the worked examples and the tests.
 - **2026-11-30 — The Vibe Coding Playbook rules were added to CLAUDE.md, adapted to this repo.** Moving to feature folders is planned, not done (`docs/setup-plan.md`).
 - **2026-11-30 — Browser behavior is tested with Playwright in CI (Chromium only).** It replaced three hand-run scripts that CI never saw. Specs run against the built site (`astro preview`), the same files GitHub Pages serves.
