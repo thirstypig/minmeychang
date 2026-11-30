@@ -15,3 +15,4 @@ One line per decision: date, the decision, and why. Read this before changing th
 - **2026-11-23 — Photo share links go to `/photo/<id>/` pages (#68).** Messaging apps drop `#…`, so each photo gets its own preview page that forwards to it.
 - **2026-11-30 — The Numerology reader runs entirely in the browser (#72).** The number a visitor types is never sent or stored. Her rules live in one pure function (`readNumber` in `src/data/numerology.ts`), shared by the reader, the worked examples and the tests.
 - **2026-11-30 — The Vibe Coding Playbook rules were added to CLAUDE.md, adapted to this repo.** Moving to feature folders is planned, not done (`docs/setup-plan.md`).
+- **2026-11-30 — Browser behavior is tested with Playwright in CI (Chromium only).** It replaced three hand-run scripts that CI never saw. Specs run against the built site (`astro preview`), the same files GitHub Pages serves.

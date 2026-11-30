@@ -1,5 +1,4 @@
 import { test, expect } from '@playwright/test'
-import { waitForScrollToSettle } from './helpers'
 
 test.beforeEach(async ({ page }) => page.setViewportSize({ width: 390, height: 844 }))
 
@@ -44,11 +43,22 @@ for (const P of ['', '/zh-hant']) {
       await page.goto('about:blank') // a shared link is a fresh load, not a hash change
       await page.goto(`${P}/archive/#${id}`)
       await page.waitForURL(new RegExp(`${P}/${to}/?#${id}$`))
-      await waitForScrollToSettle(page)
-      const top = await page.evaluate((i) => document.getElementById(i)?.getBoundingClientRect().top ?? null, id)
-      expect(top, `${id} not found on ${to}`).not.toBeNull()
-      expect(top!, `${id} not in view`).toBeGreaterThanOrEqual(-5)
-      expect(top!, `${id} not in view`).toBeLessThan(844)
+      // Polled, so it waits for the smooth scroll to land. Not toBeInViewport:
+      // it failed 1 in 30 runs on a tall decade section whose top was at
+      // 503px of an 844px window, i.e. plainly on screen. The fixed settle
+      // loop this replaced was flaky too (3 in 20) under four workers.
+      await expect
+        .poll(
+          () =>
+            page.evaluate((i) => {
+              const el = document.getElementById(i)
+              if (!el) return 'missing'
+              const top = el.getBoundingClientRect().top
+              return top >= -5 && top < innerHeight ? 'in view' : `top ${Math.round(top)}`
+            }, id),
+          { message: `${id} not in view on ${to}`, timeout: 10_000 },
+        )
+        .toBe('in view')
     }
   })
 }

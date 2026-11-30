@@ -25,18 +25,6 @@ export async function sharedData(page: Page) {
   return page.evaluate(() => (window as unknown as { __shared: ShareData | null }).__shared)
 }
 
-/** The site smooth-scrolls to a fragment, and a long page takes ~1.5s. Wait
- *  until scrollY stops changing instead of sleeping a fixed time. */
-export async function waitForScrollToSettle(page: Page) {
-  await page.waitForTimeout(300)
-  for (let last = -1, i = 0; i < 30; i++) {
-    const y = await page.evaluate(() => scrollY)
-    if (y === last) return
-    last = y
-    await page.waitForTimeout(150)
-  }
-}
-
 /** Trailing slash, as GitHub Pages and astro preview serve directories. */
 export const pagePath = (locale: Locale, id: RouteId) => {
   const p = routePath(locale, id)
