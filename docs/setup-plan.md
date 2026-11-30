@@ -4,7 +4,7 @@ These are plans only; none of this has been carried out yet. Each plan says what
 
 ## 1. Testing plan
 
-**Done 2026-11-30:** `@playwright/test` with 50 specs in `tests/e2e/` (all five flows below), run in CI on every PR. Each was shown to fail by deliberately breaking the layout fix, the 7→1 rule and the photo share path.
+**Done 2026-11-30:** `@playwright/test` with 50 specs in `tests/e2e/` (all five flows below), run in CI on every PR. Each was shown to fail by deliberately breaking the layout fix, the 7→1 rule and the photo share path. WebKit (Safari's engine) added the same day; all 50 pass in both.
 
 **Today:**
 - 27 Vitest files (about 195 tests) cover data, copy (spelling, simplified characters, punctuation), routes, font coverage, doc links and the admin editor's file I/O.
