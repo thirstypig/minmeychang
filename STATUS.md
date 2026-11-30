@@ -1,6 +1,6 @@
 # STATUS — minmeychang
 Last updated: 2026-11-30
-TL;DR: The family's bilingual site for Min Mey Chang is live with ten pages; browser tests now run on every pull request, and Numerology has moved into its own feature folder. Next is having the family confirm the Numerology reader's combining rules.
+TL;DR: The family's bilingual site for Min Mey Chang is live with ten pages; browser tests now run on every pull request in Chrome's and Safari's engines, and Numerology has moved into its own feature folder. Next is having the family confirm the Numerology reader's combining rules.
 
 ## What it is
 A static bilingual (English / Traditional Chinese) site honoring Min Mey Chang, an educator, community leader and cultural advocate in Arcadia, California, published by her family.
@@ -9,9 +9,9 @@ A static bilingual (English / Traditional Chinese) site honoring Min Mey Chang, 
 - Archive: 144 entries in `archive.ts`. The archive page shows 108 (95 photos, 13 documents) in three categories, by decade. The Arcadia Chinese School (23 items, plus the Lunar New Year 福 photo shown there too), Hsi Lai Temple & Buddha's Light (10 photos) and Calligraphy (3 photos) have their own pages.
 
 ## Stack & hosting
-- Astro 7 + Tailwind v4, `@astrojs/sitemap` (en / zh-hant i18n), TypeScript, Vitest, Playwright (Chromium).
+- Astro 7 + Tailwind v4, `@astrojs/sitemap` (en / zh-hant i18n), TypeScript, Vitest, Playwright (Chromium and WebKit).
 - Postbuild guards: `verify-css.mjs`, `verify-no-notes.mjs`. Asset scripts for fonts, thumbnails, icons, scans. Local archive editor (`npm run admin`); dev port 3170.
-- GitHub Pages via `deploy.yml` (typecheck, test, build, deploy on push to `main`); `ci.yml` runs the same checks on pull requests, plus 50 Playwright end-to-end tests (`npm run test:e2e`).
+- GitHub Pages via `deploy.yml` (typecheck, test, build, deploy on push to `main`); `ci.yml` runs the same checks on pull requests, plus 50 Playwright end-to-end tests, each run in Chromium and WebKit (`npm run test:e2e`).
 - DNS at Squarespace, apex A records. Search indexing ON (`ALLOW_INDEXING: 'true'`).
 
 ## URLs
@@ -19,6 +19,7 @@ A static bilingual (English / Traditional Chinese) site honoring Min Mey Chang, 
 - Repo: https://github.com/thirstypig/minmeychang
 
 ## Shipped recently
+- 2026-11-30: Browser tests in Safari's engine too (PR #78): the 50 browser tests also run in WebKit, the engine behind Safari on iPhones and iPads, on every PR. All pass.
 - 2026-11-30: Numerology as the first feature folder (PR #76): its rules, page component, unit tests and browser tests now live together in `src/features/numerology`, used only through its `index.ts`, with a test enforcing that boundary. The Chinese font's scan list is now one shared file that covers feature folders. Nothing visible changed.
 - 2026-11-30: Browser tests in CI (PR #75): 50 Playwright tests on every PR covering no sideways scroll at large text on phones, the menu, previous/next and language switch, sharing and photo preview links, the photo viewer and old archive links, and the Numerology reader. They replace three hand-run scripts; each was proven to fail by breaking the site on purpose.
 - 2026-11-30: Project playbook (PR #74): CLAUDE.md gained communication, testing, architecture and workflow rules; `docs/decisions.md`, `docs/specs/_template.md` and `docs/setup-plan.md` added.
@@ -31,7 +32,7 @@ A static bilingual (English / Traditional Chinese) site honoring Min Mey Chang, 
 - 2026-11-23: Arcadia Chinese School and Hsi Lai Temple & Buddha's Light pages split out of the archive; four more photos moved to the School page; one photo shown on two pages (`alsoShownOn`). Old links redirect.
 
 ## In progress
-- None open besides this STATUS handoff PR.
+- Nothing open.
 - `docs/setup-plan.md`: testing plan and module-isolation pilot done; the rest of the feature-folder migration waits until a page is reworked.
 
 ## Open issues / blockers
@@ -53,11 +54,10 @@ A static bilingual (English / Traditional Chinese) site honoring Min Mey Chang, 
 - 2026-11-23: Story pages say supervisor for the Los Angeles association (洛杉磯協會督導). Why: matches the sourced fact.
 - 2026-11-23: Archive's School and Buddha's Light sections became their own pages. Why: James's call; "Temple Supporters" confirmed to mean BLIA's Arcadia chapter.
 - 2026-11-22: The two calligraphy exhibition photos stay in the archive. Why: James says they are not from her calligraphy sessions.
-- 2026-11-08: CI gates every pull request, not just the deploy. Why: unknown.
-- 2026-09-12: `PORTS.md` retired; `MASTER-PORTS.md` no longer published. Why: unknown.
+- 2026-11-08: CI gates every pull request, not just the deploy. Why: so a regression shows on the PR that caused it instead of breaking the deploy after merge (`ci.yml`, #46).
+- 2026-09-12: `PORTS.md` retired; `MASTER-PORTS.md` no longer published. Why: the port registry names private projects, and this repo is public (`.gitignore`).
 
 ## Needs Jimmy
-- Review and merge this STATUS handoff PR.
 - Confirm (with the family) the Numerology reader's four combining rules.
 - Decide whether the 1995 school board line should say she was not elected.
 - Answer the six open questions in the pending-facts file, including the consent question.

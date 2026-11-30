@@ -6,7 +6,7 @@ STATUS.md is read by Jimmy's claude.ai assistant as the source of truth. Wheneve
 
 ## Status handoff
 
-At the end of every session where anything changed (code, decisions, or plans), update STATUS.md: bump Last updated, rewrite the TL;DR, move finished items to Shipped recently, and refresh In progress / Next up / Needs Jimmy. Commit it with the session's other changes and push. Never put secrets, API keys, env values, passwords, or client/patient personal details in STATUS.md. Assume this file is public.
+At the end of every session where anything changed (code, decisions, or plans), update STATUS.md: bump Last updated, rewrite the TL;DR, move finished items to Shipped recently, and refresh In progress / Next up / Needs Jimmy. Commit it with the session's other changes, on the session's branch, and ship it through the normal pull request (see "Merging" below). Never push to `main` directly: a push to `main` deploys. Never put secrets, API keys, env values, passwords, or client/patient personal details in STATUS.md. Assume this file is public.
 
 ## Conventions and traps
 
@@ -25,7 +25,7 @@ At the end of every session where anything changed (code, decisions, or plans), 
 - **Stack:** Astro 7 static site, Tailwind v4, TypeScript, Vitest. Bilingual (English and Traditional Chinese, `/zh-hant/…`). Hosted on GitHub Pages at https://minmeychang.com; `deploy.yml` deploys on push to `main`, and `ci.yml` runs typecheck, tests and build on every PR.
 - **Run the app:** `npm run dev` (port 3170). Built preview: `npm run build && npm run preview`.
 - **Run the tests:** `npx vitest run` (see the trap above about `--root`). Typecheck: `npm run typecheck`. The build runs the postbuild guards (`verify-css`, `verify-no-notes`).
-- **Browser tests:** `npm run build && npm run test:e2e` (Playwright, Chromium, `tests/e2e/*.spec.ts`, config in `playwright.config.ts`). It starts the preview server itself. CI runs it on every PR. Vitest picks up only `*.test.ts`, so the two runners stay separate.
+- **Browser tests:** `npm run build && npm run test:e2e` (Playwright, Chromium and WebKit, `tests/e2e/*.spec.ts` plus `src/features/**/*.spec.ts`, config in `playwright.config.ts`). It starts the preview server itself. CI runs it on every PR. Vitest picks up only `*.test.ts`, so the two runners stay separate.
 - **Where things live:** pages in `src/pages` (and `src/pages/zh-hant`), the page list in `src/i18n/routes.ts`, UI strings in `src/i18n/ui.ts`, content data in `src/data/*.ts`, components in `src/components`, tests in `tests/`. Feature folders (`src/features/<name>/`, so far only `numerology`) hold their own logic, component, `*.test.ts` and `*.spec.ts`; import them only through their `index.ts`.
 
 ## Communication rules

@@ -41,16 +41,25 @@ for (const { tag, P, PRE, copied } of LOCALES) {
       expect(new Set(names).size, JSON.stringify(names)).toBe(names.length)
     })
 
-    test('without the share sheet, only the link is copied', async ({ page, context }) => {
-      await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+    // Records what the site writes instead of reading the real clipboard:
+    // Playwright's WebKit has no clipboard permissions, and this checks the
+    // same thing in both engines.
+    test('without the share sheet, only the link is copied', async ({ page }) => {
       await page.goto(P + '/calligraphy/')
       await page.evaluate(() => {
         delete (Navigator.prototype as { share?: unknown }).share
         delete (navigator as { share?: unknown }).share
+        const w = window as unknown as { __copied: string | null }
+        w.__copied = null
+        Object.defineProperty(navigator, 'clipboard', {
+          configurable: true,
+          value: { writeText: (t: string) => ((w.__copied = t), Promise.resolve()) },
+        })
       })
       await page.locator('#calligraphy [data-share]').click()
       await expect(page.locator('#calligraphy [data-share-label]')).toHaveText(copied)
-      expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(new RegExp(`${P}/photo/calligraphy/$`))
+      const copiedText = await page.evaluate(() => (window as unknown as { __copied: string | null }).__copied)
+      expect(copiedText).toMatch(new RegExp(`${P}/photo/calligraphy/$`))
     })
 
     test("the photo viewer's share follows Next", async ({ page }) => {

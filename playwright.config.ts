@@ -18,7 +18,11 @@ export default defineConfig({
     baseURL: `http://localhost:${PORT}`,
     trace: 'retain-on-failure',
   },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  // WebKit is Safari's engine: many of her readers use iPhones and iPads.
+  projects: [
+    { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
+    { name: 'webkit', use: { ...devices['Desktop Safari'] } },
+  ],
   webServer: {
     // The preview script already passes --port 3170. Passing it again makes
     // Astro fall back to its default port (4321), and the wait times out.
