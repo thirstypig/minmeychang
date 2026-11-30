@@ -106,6 +106,8 @@ export const ui = {
     numerologyStrengthens: 'Multiplies the {n} before it',
     numerologyReaderPairs: 'Side by side in the number you typed',
     numerologyReaderPrivacy: 'The reading happens on this page. The number is not sent or saved anywhere.',
+    numerologyExamplesHeading: 'Two examples',
+    numerologyExamplesIntro: 'Each one is read with the rules above, digit by digit, the same way the reader below works.',
     numerologyCustomsHeading: 'Background: common Chinese number customs',
     numerologyCustomsIntro:
       'This section is not part of her teaching. It sums up widely held customs about digits, with sources, so you can see where her reading agrees with them and where it differs.',
@@ -195,7 +197,7 @@ export const ui = {
     numerologyIntro:
       '她自己解讀電話號碼、門牌號碼與車牌數字的方法，出自她的講座「號碼學」。每個數字各有含義，作為開頭的數字另有說法。',
     numerologyHandHeading: '手上的數字',
-    numerologyHandNote: '她的投影片將數字標在張開的手的三根手指上。點選數字即可查看含義。',
+    numerologyHandNote: '她的投影片將數字標示在一隻張開手掌的三根手指上。點選數字即可查看含義。',
     numerologyHandAlt:
       '一隻張開的手。食指：根部為 1（或 7），指尖為 2（或 8）。中指：指尖為 3（或 9），根部為 6。無名指：指尖為 4，根部為 5。',
     numerologyMeaningsHeading: '各數字的含義',
@@ -216,6 +218,8 @@ export const ui = {
     numerologyStrengthens: '加強前一個數字 {n}',
     numerologyReaderPairs: '您輸入的號碼中相鄰的數字',
     numerologyReaderPrivacy: '解讀只在本頁進行，號碼不會傳送或儲存到任何地方。',
+    numerologyExamplesHeading: '兩個例子',
+    numerologyExamplesIntro: '以下兩例均依上述規則逐一解讀每個數字，與下方解讀工具的做法相同。',
     numerologyCustomsHeading: '背景：常見的華人數字習俗',
     numerologyCustomsIntro: '本節並非她的講授內容，而是整理一般常見的數字習俗並附出處，方便對照她的解讀與習俗的異同。',
     themeToggle: '切換深淺色',

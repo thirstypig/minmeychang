@@ -87,3 +87,28 @@ describe('numerology copy', () => {
     expect(pairMeanings[66].points[0]!.zhHant).toBe('兩個六會容易分開')
   })
 })
+
+describe('worked examples', () => {
+  // The summaries are hand-written; these pin the reading they describe, so a
+  // rule change that alters an example fails here and the summary gets rewritten.
+  it('plate 33700: a double 3, the 7 reads as 1, both 0s strengthen the 7, no pause', () => {
+    const r = readNumber('33700')
+    expect(r.pairs.map((p) => p.meaning.id)).toEqual([pairMeanings[33].id])
+    expect(r.steps[2]!.readsAs).toBe(1)
+    expect(r.steps.slice(3).map((s) => s.strengthens)).toEqual([7, 7])
+    expect(r.steps.slice(3).some((s) => s.pause)).toBe(false)
+  })
+
+  it('address 1405: the 0 strengthens the 4 and marks a pause; the 5 has no first-place meaning', () => {
+    const r = readNumber('1405')
+    expect(r.steps[2]!.strengthens).toBe(4)
+    expect(r.steps[2]!.pause).toBe(true)
+    expect(r.steps[3]!.meanings.map((m) => m.id)).toEqual([meanings.five.id])
+    expect(r.pairs).toEqual([])
+  })
+
+  it('shows exactly the two numbers James chose', async () => {
+    const { examples } = await import('../../src/data/numerology')
+    expect(examples.map((e) => e.number)).toEqual(['33700', '1405'])
+  })
+})

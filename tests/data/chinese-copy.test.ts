@@ -7,7 +7,7 @@ import { figures } from '../../src/data/figures'
 import { mediaAccounts } from '../../src/data/media'
 import { press } from '../../src/data/press'
 import { timeline } from '../../src/data/timeline'
-import { allMeanings, customs } from '../../src/data/numerology'
+import { allMeanings, customs, examples } from '../../src/data/numerology'
 import { ui } from '../../src/i18n/ui'
 
 // The existing per-module tests assert that Chinese copy EXISTS and DIFFERS
@@ -99,6 +99,10 @@ function renderedChinese(): Str[] {
     for (const [i, p] of m.points.entries()) add('numerology', `numerology '${m.id}.${i}'`, p.zhHant)
   }
   for (const c of customs) add('numerology', `numerology 'custom-${c.digit}'`, c.text.zhHant)
+  for (const e of examples) {
+    add('numerology', `numerology '${e.id}.title'`, e.title.zhHant)
+    add('numerology', `numerology '${e.id}'`, e.summary.zhHant)
+  }
   for (const [key, value] of Object.entries(ui['zh-hant'])) {
     if (typeof value === 'string') add('ui', `ui '${key}'`, value)
   }
