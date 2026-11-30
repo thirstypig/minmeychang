@@ -7,7 +7,7 @@ import { figures } from '../../src/data/figures'
 import { mediaAccounts } from '../../src/data/media'
 import { press } from '../../src/data/press'
 import { timeline } from '../../src/data/timeline'
-import { allMeanings, customs, examples } from '../../src/data/numerology'
+import { allMeanings, customs, examples } from '../../src/features/numerology'
 import { ui } from '../../src/i18n/ui'
 
 // The existing per-module tests assert that Chinese copy EXISTS and DIFFERS

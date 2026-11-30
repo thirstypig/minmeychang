@@ -6,7 +6,7 @@ import {
   pairMeanings,
   allMeanings,
   handLayout,
-} from '../../src/data/numerology'
+} from './numerology'
 
 // The rules James settled on 2026-11-30 (see the header of numerology.ts).
 // Each case is one rule; if a family member corrects a rule, change the case
@@ -108,7 +108,7 @@ describe('worked examples', () => {
   })
 
   it('shows exactly the two numbers James chose', async () => {
-    const { examples } = await import('../../src/data/numerology')
+    const { examples } = await import('./numerology')
     expect(examples.map((e) => e.number)).toEqual(['33700', '1405'])
   })
 })

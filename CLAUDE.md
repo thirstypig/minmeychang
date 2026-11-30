@@ -22,7 +22,7 @@ STATUS.md is read by Jimmy's claude.ai assistant as the source of truth. Wheneve
 - **Run the app:** `npm run dev` (port 3170). Built preview: `npm run build && npm run preview`.
 - **Run the tests:** `npx vitest run` (see the trap above about `--root`). Typecheck: `npm run typecheck`. The build runs the postbuild guards (`verify-css`, `verify-no-notes`).
 - **Browser tests:** `npm run build && npm run test:e2e` (Playwright, Chromium, `tests/e2e/*.spec.ts`, config in `playwright.config.ts`). It starts the preview server itself. CI runs it on every PR. Vitest picks up only `*.test.ts`, so the two runners stay separate.
-- **Where things live:** pages in `src/pages` (and `src/pages/zh-hant`), the page list in `src/i18n/routes.ts`, UI strings in `src/i18n/ui.ts`, content data in `src/data/*.ts`, components in `src/components`, tests in `tests/`.
+- **Where things live:** pages in `src/pages` (and `src/pages/zh-hant`), the page list in `src/i18n/routes.ts`, UI strings in `src/i18n/ui.ts`, content data in `src/data/*.ts`, components in `src/components`, tests in `tests/`. Feature folders (`src/features/<name>/`, so far only `numerology`) hold their own logic, component, `*.test.ts` and `*.spec.ts`; import them only through their `index.ts`.
 
 ## Communication rules
 
@@ -50,7 +50,7 @@ STATUS.md is read by Jimmy's claude.ai assistant as the source of truth. Wheneve
 
 *How these apply here (2026-11-30). The existing code is NOT organized this way yet, and the migration is only a plan (`docs/setup-plan.md`). Three things in this repo constrain it:*
 - *Astro routes must stay in `src/pages/`. A feature's page files stay there as thin wrappers that import from the feature folder.*
-- *`scripts/build-font.mjs` and `tests/fonts/coverage.test.ts` scan a fixed list of folders for Chinese characters. Add any new source folder (such as `src/features`) to BOTH lists before moving Chinese text into it. Otherwise the text renders as empty boxes while every test still passes.*
+- *The font build and its coverage test share one list of folders to scan for Chinese characters (`scripts/font-scan.mjs`, which already includes `src/features` and `src/shared`). Any other new source folder must be added there, or its Chinese text renders as empty boxes while every test still passes.*
 - *Updating `STATUS.md`, `routes.ts` and `ui.ts` for a new page is expected, not "outside the feature". Say so in the summary rather than asking each time.*
 
 ## Workflow rules
