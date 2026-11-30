@@ -1,0 +1,87 @@
+import { test, expect } from '@playwright/test'
+import { stubShare, sharedData } from './helpers'
+
+// Promoted from .playwright-mcp/share-check.js. Share buttons send
+// /photo/<id>/, never /<page>#<id>: messaging apps drop the #… part, and
+// every preview would fall back to the generic site card (CLAUDE.md).
+
+const LOCALES = [
+  { tag: 'en', P: '', PRE: 'Min Mey Chang: ', copied: 'Link copied' },
+  { tag: 'zh', P: '/zh-hant', PRE: '張馬敏妹：', copied: '已複製連結' },
+] as const
+
+for (const { tag, P, PRE, copied } of LOCALES) {
+  test.describe(tag, () => {
+    test.beforeEach(async ({ page }) => page.setViewportSize({ width: 390, height: 844 }))
+
+    test('the top share button sends the page link and no text', async ({ page }) => {
+      await page.goto(P + '/story/')
+      await stubShare(page)
+      await expect(page.locator('footer [data-share]')).toHaveCount(0)
+      const top = page.locator('nav [data-share]')
+      await expect(top).toHaveCount(1)
+      expect((await top.boundingBox())!.y).toBeLessThan(100)
+      await top.click()
+      const d = await sharedData(page)
+      expect(d?.url).toMatch(new RegExp(`${P}/story/?$`))
+      expect(d && 'text' in d).toBe(false)
+    })
+
+    test('a photo shares its /photo/ page and her name with the caption', async ({ page }) => {
+      await page.goto(P + '/calligraphy/')
+      await stubShare(page)
+      const caption = (await page.locator('#calligraphy-costume-party figcaption p').nth(1).textContent())!.trim()
+      await page.locator('#calligraphy-costume-party [data-share]').click()
+      const d = await sharedData(page)
+      expect(d?.url).toMatch(new RegExp(`${P}/photo/calligraphy-costume-party/$`))
+      expect(d?.text).toBe(PRE + caption)
+      const names = await page
+        .locator('.archive-page-item [data-share]')
+        .evaluateAll((bs) => bs.map((b) => b.getAttribute('aria-label') || b.textContent!.trim()))
+      expect(new Set(names).size, JSON.stringify(names)).toBe(names.length)
+    })
+
+    test('without the share sheet, only the link is copied', async ({ page, context }) => {
+      await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+      await page.goto(P + '/calligraphy/')
+      await page.evaluate(() => {
+        delete (Navigator.prototype as { share?: unknown }).share
+        delete (navigator as { share?: unknown }).share
+      })
+      await page.locator('#calligraphy [data-share]').click()
+      await expect(page.locator('#calligraphy [data-share-label]')).toHaveText(copied)
+      expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(new RegExp(`${P}/photo/calligraphy/$`))
+    })
+
+    test("the photo viewer's share follows Next", async ({ page }) => {
+      await page.goto(P + '/archive/#calligraphy-exhibition')
+      await expect(page.locator('dialog.lightbox')).toBeVisible()
+      await stubShare(page)
+      const lbCaption = (await page.locator('.lb-caption').textContent())!.trim()
+      await page.locator('dialog.lightbox [data-share]').click()
+      let d = await sharedData(page)
+      expect(d?.text).toBe(PRE + lbCaption)
+      expect(d?.url).toMatch(new RegExp(`${P}/photo/calligraphy-exhibition/$`))
+      await page.locator('dialog.lightbox .lb-next').click()
+      await expect(page).not.toHaveURL(/#calligraphy-exhibition$/)
+      const nextId = page.url().split('#')[1]!
+      await page.locator('dialog.lightbox [data-share]').click()
+      d = await sharedData(page)
+      expect(d?.url).toMatch(new RegExp(`${P}/photo/${nextId}/$`))
+    })
+
+    for (const [id, home] of [
+      ['calligraphy-exhibition', 'archive'],
+      ['school-founding', 'school'],
+      ['chinese-new-year-2025', 'hsi-lai'],
+    ] as const) {
+      test(`/photo/${id}/ has its own preview image and forwards to ${home}`, async ({ page, request }) => {
+        const html = await (await request.get(`${P}/photo/${id}/`)).text()
+        expect(html).toMatch(/og:image" content="[^"]+\/archive\/[^"]+\.jpg"/)
+        expect(html).not.toContain('/og.png')
+        await page.goto(`${P}/photo/${id}/`)
+        await page.waitForURL(new RegExp(`${P}/${home}/?#${id}$`))
+      })
+    }
+  })
+}
