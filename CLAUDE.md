@@ -15,3 +15,57 @@ STATUS.md is read by Jimmy's claude.ai assistant as the source of truth. Wheneve
 - **New Chinese characters** need `npm run fonts`, or they render as empty boxes. The font coverage test catches this.
 - Run `npx vitest run` from the repo root, never with `--root /`. When reading results, grep `Test Files` as well as `Tests`, because an import-time failure only shows up in the first line.
 - **Merging:** a bare `gh pr merge N --squash --delete-branch --admin`. Wait for CI on the PR's head SHA before you merge.
+
+## Project
+
+- **Stack:** Astro 7 static site, Tailwind v4, TypeScript, Vitest. Bilingual (English and Traditional Chinese, `/zh-hant/…`). Hosted on GitHub Pages at https://minmeychang.com; `deploy.yml` deploys on push to `main`, and `ci.yml` runs typecheck, tests and build on every PR.
+- **Run the app:** `npm run dev` (port 3170). Built preview: `npm run build && npm run preview`.
+- **Run the tests:** `npx vitest run` (see the trap above about `--root`). Typecheck: `npm run typecheck`. The build runs the postbuild guards (`verify-css`, `verify-no-notes`).
+- **Browser checks:** Playwright is NOT a project dependency yet. The layout and share checks are gitignored scripts in `.playwright-mcp/`, run through the Playwright MCP (see "Large text" above). The plan to promote them into real tests is in `docs/setup-plan.md`.
+- **Where things live:** pages in `src/pages` (and `src/pages/zh-hant`), the page list in `src/i18n/routes.ts`, UI strings in `src/i18n/ui.ts`, content data in `src/data/*.ts`, components in `src/components`, tests in `tests/`.
+
+## Communication rules
+
+- End every task with a summary of 5 lines or fewer: what changed, what was tested and how, what is NOT tested, risks, and decisions needed from me.
+- Don't dump long logs or full files unless I ask.
+- When you need my input, ALWAYS use the AskUserQuestion tool. Never ask open-ended questions in chat.
+- Before any non-trivial change, state your assumptions in one line. Ask first if a wrong guess would waste real time.
+- Start bigger tasks in plan mode.
+
+## Testing rules
+
+- Before building a feature, turn each acceptance criterion in the spec into a test, and show me the test list first.
+- Tests must fail before the feature exists and pass after it's built.
+- Never edit a test just to make it pass without telling me why.
+- Every feature needs a Playwright end-to-end test for its main user flow. *In this repo, until `@playwright/test` is installed (see `docs/setup-plan.md`), that means a check script in `.playwright-mcp/` run through the Playwright MCP, and its result reported.*
+- Run the full test suite and show me the results before saying a task is done.
+
+## Architecture rules
+
+- Each feature lives in its own folder (e.g. /features/<name>) with its own UI, logic, data access, and tests.
+- Never import from another feature's internals, only from its public index file.
+- Shared code goes in /shared.
+- Ask me before changing anything outside the current feature.
+- New features get a new module, not more code added to an existing one.
+
+*How these apply here (2026-11-30). The existing code is NOT organized this way yet, and the migration is only a plan (`docs/setup-plan.md`). Three things in this repo constrain it:*
+- *Astro routes must stay in `src/pages/`. A feature's page files stay there as thin wrappers that import from the feature folder.*
+- *`scripts/build-font.mjs` and `tests/fonts/coverage.test.ts` scan a fixed list of folders for Chinese characters. Add any new source folder (such as `src/features`) to BOTH lists before moving Chinese text into it. Otherwise the text renders as empty boxes while every test still passes.*
+- *Updating `STATUS.md`, `routes.ts` and `ui.ts` for a new page is expected, not "outside the feature". Say so in the summary rather than asking each time.*
+
+## Workflow rules
+
+- Commit after every working step with a clear message.
+- Before finishing, list the files you touched and what else could be affected.
+- Never put secrets in code. Use .env, and make sure it's in .gitignore.
+- Add logging to new features. *This is a static site with no server: logging means clear messages from build scripts, plus the CI logs. No third-party tracking on the page without asking me (see `docs/setup-plan.md`).*
+- Read /docs/decisions.md before changing architecture, and add a line for each new decision.
+
+## Second-opinion review
+
+- When I ask for a review, review as if you didn't write the code. Report only bugs, security holes, or data-loss risks, each tied to a spec requirement or a failing test. No style nitpicks.
+- External reviewers (like Codex) are read-only. Only Claude Code edits code.
+
+## Lessons learned
+
+- (add one line each time you make a mistake I have to correct)
