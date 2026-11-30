@@ -1,6 +1,6 @@
 # STATUS — minmeychang
 Last updated: 2026-11-30
-TL;DR: The family's bilingual site for Min Mey Chang is live with ten pages. Numerology is now a public reference page (what it is, her view that it must be taught in person, background, further reading), and her full method and reader moved to a private, unlinked page. Next: James confirms the wording of her view and the four combining rules.
+TL;DR: The family's bilingual site for Min Mey Chang is live with ten pages. Numerology is now a public reference page (what it is, her view that it must be taught in person, background, further reading), and her full method and reader moved to a private, unlinked page. Next: the family confirms the four combining rules.
 
 ## What it is
 A static bilingual (English / Traditional Chinese) site honoring Min Mey Chang, an educator, community leader and cultural advocate in Arcadia, California, published by her family.
@@ -19,7 +19,7 @@ A static bilingual (English / Traditional Chinese) site honoring Min Mey Chang, 
 - Repo: https://github.com/thirstypig/minmeychang
 
 ## Shipped recently
-- 2026-11-30: Numerology split (this PR). The public Numerology page now explains what her number reading is, her view that it has to be talked through in person (drafted from James's description, marked as the family's account), its background in Chinese culture and further reading, and shows none of the method. The full method, examples and reader moved to a private page: unlinked, noindex, out of the sitemap, behind a soft passphrase (the repo is public, so it is not secret). Three design fixes there: a jump to the reader, a summary at the top of each reading with the full cards folded away, and lining figures. A three-track research pass (English and Chinese) found no published source for her method and supplied the reading list.
+- 2026-11-30: Numerology split (PR #80); James approved the wording of her view the same day. The public Numerology page now explains what her number reading is, her view that it has to be talked through in person (drafted from James's description, marked as the family's account), its background in Chinese culture and further reading, and shows none of the method. The full method, examples and reader moved to a private page: unlinked, noindex, out of the sitemap, behind a soft passphrase (the repo is public, so it is not secret). Three design fixes there: a jump to the reader, a summary at the top of each reading with the full cards folded away, and lining figures. A three-track research pass (English and Chinese) found no published source for her method and supplied the reading list.
 - 2026-11-30: STATUS handoff (PR #77): this file's layout, a CLAUDE.md rule to update it every session through a PR, and a `/status` command. Playwright traps written up in `docs/solutions/test-failures/playwright-e2e-traps.md`.
 - 2026-11-30: Browser tests in Safari's engine too (PR #78): the 50 browser tests also run in WebKit, the engine behind Safari on iPhones and iPads, on every PR. All pass.
 - 2026-11-30: Numerology as the first feature folder (PR #76): its rules, page component, unit tests and browser tests now live together in `src/features/numerology`, used only through its `index.ts`, with a test enforcing that boundary. The Chinese font's scan list is now one shared file that covers feature folders. Nothing visible changed.
@@ -44,7 +44,7 @@ A static bilingual (English / Traditional Chinese) site honoring Min Mey Chang, 
 - The 1995 school board line states the run, not the result (she was not elected). Saying so is the family's call.
 
 ## Next up
-1. Numerology: James confirms the public page's wording of her view, and the family confirms the four combining rules against how she actually reads numbers; each rule is one test case.
+1. Numerology: the family confirms the four combining rules against how she actually reads numbers; each rule is one test case.
 2. Numerology design review (2026-11-30): the top three are done; the other seven were never written down.
 3. Design-review suggestions from the 2026-11-23 handoff, James's pick: a labeled Close button in the photo viewer, and capping "Share this page" at 16px like the other header buttons.
 4. A native speaker's read of the Chinese copy (declined for now by James, 2026-11-23).
@@ -62,7 +62,6 @@ A static bilingual (English / Traditional Chinese) site honoring Min Mey Chang, 
 - 2026-09-12: `PORTS.md` retired; `MASTER-PORTS.md` no longer published. Why: the port registry names private projects, and this repo is public (`.gitignore`).
 
 ## Needs Jimmy
-- Confirm the public Numerology page's wording of her view ("Why the method isn't written here"), in both languages.
 - Confirm (with the family) the Numerology reader's four combining rules.
 - Decide whether the 1995 school board line should say she was not elected.
 - Answer the six open questions in the pending-facts file, including the consent question.
