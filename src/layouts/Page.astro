@@ -10,9 +10,11 @@ interface Props {
   /** Page heading. Omit on home, which supplies its own hero. */
   heading?: string
   lede?: string
+  /** Passed to Base: never indexed. See Base.astro. */
+  hidden?: boolean
 }
 
-const { locale, current, heading, lede } = Astro.props
+const { locale, current, heading, lede, hidden = false } = Astro.props
 const t = (key: Parameters<typeof getTranslation>[1]) => getTranslation(locale, key)
 
 // Chinese uses `em`, not `ch`. The `ch` unit is the advance width of "0" in
@@ -38,6 +40,7 @@ const pageDescription = route ? t(route.descKey) : t('siteTagline')
   current={current}
   title={pageTitle}
   description={pageDescription}
+  hidden={hidden}
 >
   <div class={`mx-auto ${measure} px-6 pb-20 pt-10 sm:pt-14`}>
     {

@@ -111,6 +111,39 @@ export const ui = {
     numerologyCustomsHeading: 'Background: common Chinese number customs',
     numerologyCustomsIntro:
       'This section is not part of her teaching. It sums up widely held customs about digits, with sources, so you can see where her reading agrees with them and where it differs.',
+    // Public reference page (/numerology). None of the method: see
+    // src/features/numerology/Reference.astro.
+    numerologyReferenceIntro:
+      "Min Mey Chang's way of reading meaning in everyday numbers, which she shared in free talks.",
+    numerologyAboutHeading: 'What it is',
+    numerologyAboutText:
+      'Numerology (號碼學) was her way of reading the digits people live with every day: a phone number, a house number, a license plate. In her reading, each digit carries a meaning, and where it falls in the number matters too. She gave talks on it, free of charge, with slides in Chinese and in English.',
+    numerologyPhilosophyHeading: "Why the method isn't written here",
+    numerologyPhilosophyText:
+      'She did not think a page of rules was the right way to pass it on. A reading depends on the person and the number in front of you, so she believed it had to be talked through, one person to another, with room for questions. This page describes her number reading without setting out how it works.',
+    numerologyPhilosophyNote: 'This is how her family describes her view.',
+    numerologyHistoryHeading: 'Number reading in Chinese culture',
+    numerologyHistory1:
+      'Reading meaning into numbers has a long history in Chinese culture. Much everyday number lore comes from sound: four (四, sì) sounds like death (死, sǐ), and eight (八, bā) sounds like prosper (發, fā). Economists have measured the effect on house prices where many buyers are Chinese.',
+    numerologyHistory2:
+      'Older traditions used the hand itself as a counting board: diviners step a thumb across the finger joints to count out a reading, a practice historians call hand mnemonics. Today there are also systems for reading phone numbers and license plates, mostly sold as paid readings; we found no independent history of them.',
+    numerologyHistory3:
+      'Her number reading shares some features with these traditions, but it matches none of them, and we have no evidence she learned from any of them. We have found no published source for her method.',
+    numerologyCustomsPublicIntro:
+      'Widely held customs about digits, with sources. These are general Chinese customs, not her teaching.',
+    numerologyLinksHeading: 'Further reading',
+    numerologyLinksIntro:
+      'Background on number reading in Chinese culture. None of these is a source for her method.',
+    numerologyTalksLink: 'Her talks',
+    numerologyTalksAbout: 'Her talks, and the coverage that names her.',
+    // Hidden page (/numbers): passphrase screen and design fixes.
+    numerologyJump: 'Read your own number',
+    numerologySummaryHeading: 'At a glance',
+    numerologyFullToggle: 'Every digit in full',
+    gatePrompt: 'Her family shares this page privately. Enter the passphrase to continue.',
+    gateLabel: 'Passphrase',
+    gateButton: 'Open',
+    gateError: "That isn't the passphrase. Please try again.",
     themeToggle: 'Switch between light and dark',
     homeIntro:
       'Educator, community leader and cultural advocate in Arcadia, California. Published by her family.',
@@ -137,7 +170,7 @@ export const ui = {
     descCalligraphy:
       'Min Mey Chang\'s Chinese calligraphy: each Lunar New Year she writes it for visitors at the Huntington Library, the Los Angeles County Arboretum and Hsi Lai Temple, and gives the pieces away.',
     descNumerology:
-      'Min Mey Chang\'s number reading (號碼學): what each digit in a phone number, house number or license plate means in her teaching, with a reader that applies her rules.',
+      'Min Mey Chang\'s number reading (號碼學): what it is, why she taught it in person, and its background in Chinese culture.',
     pressHeading: 'Coverage and records',
     pressIntro:
       'Independent accounts of her work, in community media and in organizations\' own records. Many of them are also sources for facts on this site.',
@@ -222,6 +255,33 @@ export const ui = {
     numerologyExamplesIntro: '以下兩例均依上述規則逐一解讀每個數字，與下方解讀工具的做法相同。',
     numerologyCustomsHeading: '背景：常見的華人數字習俗',
     numerologyCustomsIntro: '本節並非她的講授內容，而是整理一般常見的數字習俗並附出處，方便對照她的解讀與習俗的異同。',
+    numerologyReferenceIntro: '張馬敏妹解讀日常數字含義的方法，她曾以免費講座與大家分享。',
+    numerologyAboutHeading: '號碼學是什麼',
+    numerologyAboutText:
+      '號碼學是張馬敏妹解讀日常數字的方法，例如電話號碼、門牌號碼與車牌。在她的解讀中，每個數字各有含義，數字所在的位置也有講究。她曾舉辦免費講座介紹號碼學，投影片備有中文與英文兩種版本。',
+    numerologyPhilosophyHeading: '為何本頁不寫出方法',
+    numerologyPhilosophyText:
+      '張馬敏妹認為，號碼學不宜只靠一頁規則傳授。解讀要看眼前的人與號碼，因此必須面對面逐步講解，並讓對方隨時提問。本頁只介紹她的號碼學，不說明解讀方法。',
+    numerologyPhilosophyNote: '以上是家人對她想法的說明。',
+    numerologyHistoryHeading: '華人文化中的數字解讀',
+    numerologyHistory1:
+      '為數字賦予含義，在華人文化中由來已久。許多日常的數字習俗源自讀音：「四」音近「死」，「八」音近「發」。經濟學者也曾在華人買家眾多的地區，量測到這些數字對房價的影響。',
+    numerologyHistory2:
+      '較古老的傳統以手掌本身作為計算盤：命理師以拇指在手指關節間依序點算，史學者稱之為「掌訣」。如今也有解讀電話號碼與車牌的各種系統，多半以收費解讀的形式販售；我們未找到關於這些系統的獨立史料。',
+    numerologyHistory3:
+      '張馬敏妹的號碼學與這些傳統有若干相似之處，但與其中任何一種都不相符，也沒有證據顯示她曾師承其中任何一種。我們未找到她這套方法的任何出版來源。',
+    numerologyCustomsPublicIntro: '以下整理一般常見的數字習俗並附出處。這些是華人普遍的習俗，並非她的講授內容。',
+    numerologyLinksHeading: '延伸閱讀',
+    numerologyLinksIntro: '以下為華人數字解讀的背景資料，均非她這套方法的出處。',
+    numerologyTalksLink: '她的講座',
+    numerologyTalksAbout: '她的講座，以及提及她的報導。',
+    numerologyJump: '解讀您自己的號碼',
+    numerologySummaryHeading: '摘要',
+    numerologyFullToggle: '每個數字的完整含義',
+    gatePrompt: '本頁由家人私下分享，請輸入密碼後繼續。',
+    gateLabel: '密碼',
+    gateButton: '開啟',
+    gateError: '密碼不正確，請再試一次。',
     themeToggle: '切換深淺色',
     homeIntro: '加州亞凱迪亞的教育家、社區領袖與文化推廣者。本網站由家人建置。',
     husbandLead: '夫婿',
@@ -246,7 +306,7 @@ export const ui = {
     descCalligraphy:
       '張馬敏妹的書法：每逢農曆新年，她皆於杭廷頓圖書館、洛杉磯郡植物園及西來寺為來訪民眾當場揮毫，並將作品贈送給他們。',
     descNumerology:
-      '張馬敏妹的號碼學：依她的講授，電話號碼、門牌號碼與車牌中每個數字的含義，並附依其規則解讀號碼的工具。',
+      '張馬敏妹的號碼學：它是什麼、她為何堅持當面講解，以及它在華人文化中的背景。',
     pressHeading: '報導與紀錄',
     pressIntro: '社區媒體與相關機構自身紀錄中，對她工作的獨立記載。其中多則同時也是本網站事實的出處。',
     affiliationsHeading: '所屬機構',

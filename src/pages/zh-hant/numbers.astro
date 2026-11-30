@@ -1,0 +1,18 @@
+---
+// HIDDEN page: her full number reading and the reader, behind a passphrase.
+// Not in routes.ts, the menu, previous/next or the sitemap, and noindex
+// (`hidden`). Never link to it from anywhere on the site, and never name it in
+// STATUS.md. A soft gate only; see Gate.astro.
+import Page from '../../layouts/Page.astro'
+import { Numerology, NumerologyGate } from '../../features/numerology'
+import { getTranslation } from '../../i18n/ui'
+
+const locale = 'zh-hant' as const
+const t = (key: Parameters<typeof getTranslation>[1]) => getTranslation(locale, key)
+---
+
+<Page locale={locale} current="numerology" heading={t('numerologyHeading')} hidden>
+  <NumerologyGate locale={locale}>
+    <Numerology locale={locale} />
+  </NumerologyGate>
+</Page>

@@ -7,6 +7,7 @@ import {
   customs,
   examples,
   readNumber,
+  stepGist,
   type Meaning,
 } from './numerology'
 import { getTranslation, type Locale } from '../../i18n/ui'
@@ -92,6 +93,11 @@ const worked = examples.map((ex) => {
       }
       return { digit: step.digit, tag: tags.join(' · '), lines }
     }),
+    // The summary row for each digit: her first line for it (stepGist).
+    summaryRows: reading.steps.map((step) => {
+      const gist = stepGist(step)
+      return { digit: step.digit, text: gist ? pick(gist) : fill('numerologyStrengthens', step.strengthens!) }
+    }),
     pairs: reading.pairs.map((p) => pick(p.meaning.label) + colon + p.meaning.points.map(pick).join(' ')),
   }
 })
@@ -104,11 +110,16 @@ const readerStrings = {
   readsAs: t('numerologyReadsAs'),
   strengthens: t('numerologyStrengthens'),
   pairs: t('numerologyReaderPairs'),
+  summary: t('numerologySummaryHeading'),
+  full: t('numerologyFullToggle'),
   colon: locale === 'en' ? ': ' : '：',
 }
 ---
 
 <div class="numerology">
+  <p class="mt-5 text-lg leading-relaxed" style="color: var(--text-soft)">{t('numerologyIntro')}</p>
+  <a href="#reader-heading" class="numerology-jump">{t('numerologyJump')}</a>
+
   <section class="mt-12" aria-labelledby="hand-heading">
     <h2 id="hand-heading" class="text-2xl sm:text-3xl" style="color: var(--text-strong)">
       {t('numerologyHandHeading')}
@@ -224,7 +235,20 @@ const readerStrings = {
           <h3 class="text-xl sm:text-2xl" style="color: var(--text-strong)">{pick(ex.title)}</h3>
           <p class={`numerology-number numerology-number--${ex.kind} mt-4`} aria-hidden="true">{ex.number}</p>
           <p class="mt-4 leading-relaxed">{pick(ex.summary)}</p>
-          <ol class="numerology-steps mt-5">
+          <div class="numerology-summary mt-5">
+            <p class="numerology-summary-heading">{t('numerologySummaryHeading')}</p>
+            <ol>
+              {ex.summaryRows.map((row) => (
+                <li>
+                  <span class="numerology-summary-digit">{row.digit}</span>
+                  <span>{row.text}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
+          <details class="numerology-full">
+          <summary>{t('numerologyFullToggle')}</summary>
+          <ol class="numerology-steps">
             {ex.steps.map((step) => (
               <li class="numerology-step">
                 <span class="numerology-step-digit">{step.digit}</span>
@@ -239,6 +263,7 @@ const readerStrings = {
               </li>
             ))}
           </ol>
+          </details>
           {ex.pairs.length > 0 && (
             <div class="numerology-pairs">
               <h4 class="numerology-pairs-heading">{t('numerologyPairsHeading')}</h4>
@@ -291,7 +316,7 @@ const readerStrings = {
             <li>
               <span class="numerology-customs-digit">{c.digit}</span>
               <span>
-                {pick(c.text)}{' '}
+                {pick(c.text)}{locale === 'en' ? ' ' : ''}{pick(c.hers)}{' '}
                 {c.sources.map((s, i) => (
                   <>
                     {i > 0 && ' · '}
@@ -310,7 +335,7 @@ const readerStrings = {
 </div>
 
 <script>
-  import { readNumber, meanings, type Meaning } from './numerology'
+  import { readNumber, meanings, stepGist, type Meaning } from './numerology'
 
   type Strings = {
     locale: 'en' | 'zh-hant'
@@ -319,6 +344,8 @@ const readerStrings = {
     readsAs: string
     strengthens: string
     pairs: string
+    summary: string
+    full: string
     colon: string
   }
 
@@ -350,6 +377,23 @@ const readerStrings = {
         return
       }
 
+      // Summary first (her first line for each digit), then the full cards
+      // folded away: the same order as the worked examples above.
+      const summary = el('div', 'numerology-summary')
+      summary.append(el('p', 'numerology-summary-heading', s.summary))
+      const rows = el('ol')
+      for (const step of reading.steps) {
+        const row = el('li')
+        row.append(el('span', 'numerology-summary-digit', String(step.digit)))
+        const gist = stepGist(step)
+        row.append(
+          el('span', undefined, gist ? pick(gist) : s.strengthens.replace('{n}', String(step.strengthens))),
+        )
+        rows.append(row)
+      }
+      summary.append(rows)
+      out.append(summary)
+
       const steps = el('ol', 'numerology-steps')
       for (const step of reading.steps) {
         const li = el('li', 'numerology-step')
@@ -375,7 +419,10 @@ const readerStrings = {
         li.append(body)
         steps.append(li)
       }
-      out.append(steps)
+      const full = el('details', 'numerology-full')
+      full.append(el('summary', undefined, s.full))
+      full.append(steps)
+      out.append(full)
 
       if (reading.pairs.length) {
         const box = el('div', 'numerology-pairs')

@@ -266,7 +266,10 @@ export const allMeanings: Meaning[] = [
  *  series dropped 4 (weak sources only), and 0 = 良 (one line, one source). */
 export type Custom = {
   digit: string
+  /** The general custom. Shown on the public page too. */
   text: Bi
+  /** How her reading compares. Her method, so hidden page only. */
+  hers: Bi
   sources: { title: string; url: string }[]
 }
 
@@ -274,9 +277,13 @@ export const customs: Custom[] = [
   {
     digit: '8',
     text: {
-      en: 'Widely seen as the luckiest digit, because 八 (bā) sounds like 發 (fā), "to prosper." Beijing opened the 2008 Olympics on 8/8/08, and in 2003 Sichuan Airlines paid ¥2.33 million for the phone number 8888-8888. Her reading differs: 8 is busy.',
+      en: 'Widely seen as the luckiest digit, because 八 (bā) sounds like 發 (fā), "to prosper." Beijing opened the 2008 Olympics on 8/8/08, and in 2003 Sichuan Airlines paid ¥2.33 million for the phone number 8888-8888.',
       zhHant:
-        '一般視為最吉利的數字，因為「八」與「發」音近。北京奧運於 2008 年 8 月 8 日開幕；四川航空於 2003 年以人民幣 233 萬元購得電話號碼 8888-8888。她的解讀不同：8 代表勞碌。',
+        '一般視為最吉利的數字，因為「八」與「發」音近。北京奧運於 2008 年 8 月 8 日開幕；四川航空於 2003 年以人民幣 233 萬元購得電話號碼 8888-8888。',
+    },
+    hers: {
+      en: 'Her reading differs: 8 is busy.',
+      zhHant: '她的解讀不同：8 代表勞碌。',
     },
     sources: [
       { title: 'NPR', url: 'https://www.nhpr.org/2008-08-08/olympics-open-with-spotlight-on-chinese-culture' },
@@ -286,9 +293,13 @@ export const customs: Custom[] = [
   {
     digit: '4',
     text: {
-      en: 'Widely avoided, because 四 (sì) sounds like 死 (sǐ), "death." Taiwan\'s new-format license plates, issued since 2012, leave out the digit 4, and a person in Taiwan whose national ID number ends in 4 may ask for a new one. Her reading is milder: 4 brings many matters, gossip and lawsuits.',
+      en: 'Widely avoided, because 四 (sì) sounds like 死 (sǐ), "death." Taiwan\'s new-format license plates, issued since 2012, leave out the digit 4, and a person in Taiwan whose national ID number ends in 4 may ask for a new one.',
       zhHant:
-        '一般多會避開，因為「四」與「死」音近。臺灣自 2012 年起發放的新式車牌不使用數字 4；身分證字號末碼為 4 者，也可申請更換。她的解讀較為和緩：4 代表事情多、是非多與官司。',
+        '一般多會避開，因為「四」與「死」音近。臺灣自 2012 年起發放的新式車牌不使用數字 4；身分證字號末碼為 4 者，也可申請更換。',
+    },
+    hers: {
+      en: 'Her reading is milder: 4 brings many matters, gossip and lawsuits.',
+      zhHant: '她的解讀較為和緩：4 代表事情多、是非多與官司。',
     },
     sources: [
       { title: 'Mirror Media', url: 'https://www.mirrormedia.mg/story/20261104edi034' },
@@ -298,34 +309,50 @@ export const customs: Custom[] = [
   {
     digit: '6',
     text: {
-      en: 'Commonly seen as lucky, for things going smoothly: 六 (liù) sounds like 溜 (liū), "to flow." Her reading differs: 6 means independence and a woman in charge, and two 6s side by side can mean separation.',
+      en: 'Commonly seen as lucky, for things going smoothly: 六 (liù) sounds like 溜 (liū), "to flow."',
       zhHant:
-        '一般視為吉利，象徵順利，因為「六」與「溜」音近。她的解讀不同：6 代表自由、女人當家，兩個六相鄰則容易分開。',
+        '一般視為吉利，象徵順利，因為「六」與「溜」音近。',
+    },
+    hers: {
+      en: 'Her reading differs: 6 means independence and a woman in charge, and two 6s side by side can mean separation.',
+      zhHant: '她的解讀不同：6 代表自由、女人當家，兩個六相鄰則容易分開。',
     },
     sources: [{ title: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Numbers_in_Chinese_culture' }],
   },
   {
     digit: '9',
     text: {
-      en: 'Commonly seen as lucky, and popular for weddings, because 九 (jiǔ) sounds like 久 (jiǔ), "long-lasting." In her reading 9 reads as 3, happiness, except in first place, where it means great highs and great lows.',
+      en: 'Commonly seen as lucky, and popular for weddings, because 九 (jiǔ) sounds like 久 (jiǔ), "long-lasting."',
       zhHant:
-        '一般視為吉利，婚禮尤其喜用，因為「九」與「久」同音。在她的解讀中，9 同 3，代表開心；唯有作為開頭時，代表大好大壞。',
+        '一般視為吉利，婚禮尤其喜用，因為「九」與「久」同音。',
+    },
+    hers: {
+      en: 'In her reading 9 reads as 3, happiness, except in first place, where it means great highs and great lows.',
+      zhHant: '在她的解讀中，9 同 3，代表開心；唯有作為開頭時，代表大好大壞。',
     },
     sources: [{ title: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Numbers_in_Chinese_culture' }],
   },
   {
     digit: '2',
     text: {
-      en: 'Commonly seen as good, from the saying 好事成雙, "good things come in pairs." In her reading 2 means busy, though good for children\'s growth.',
-      zhHant: '一般視為吉利，取「好事成雙」之意。在她的解讀中，2 代表勞碌，但益於子女成長。',
+      en: 'Commonly seen as good, from the saying 好事成雙, "good things come in pairs."',
+      zhHant: '一般視為吉利，取「好事成雙」之意。',
+    },
+    hers: {
+      en: 'In her reading 2 means busy, though good for children\'s growth.',
+      zhHant: '在她的解讀中，2 代表勞碌，但益於子女成長。',
     },
     sources: [{ title: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Numbers_in_Chinese_culture' }],
   },
   {
     digit: '3',
     text: {
-      en: 'Mixed: in Cantonese 三 sounds like 生, "life," but it can also suggest 散, "to scatter." In her reading 3 is happiness, and a double 3 means happy occasions.',
-      zhHant: '說法不一：粵語中「三」與「生」音近，但也可能令人聯想到「散」。在她的解讀中，3 代表開心，兩個三則有喜事。',
+      en: 'Mixed: in Cantonese 三 sounds like 生, "life," but it can also suggest 散, "to scatter."',
+      zhHant: '說法不一：粵語中「三」與「生」音近，但也可能令人聯想到「散」。',
+    },
+    hers: {
+      en: 'In her reading 3 is happiness, and a double 3 means happy occasions.',
+      zhHant: '在她的解讀中，3 代表開心，兩個三則有喜事。',
     },
     sources: [{ title: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Numbers_in_Chinese_culture' }],
   },
@@ -365,5 +392,98 @@ export const examples: Example[] = [
       zhHant:
         '以 1 開頭：起步，剛開始或退休，平平、普通。接著是 4：事情多、是非多、官司，有能力解決問題的人要經常幫助人。0 為倍數，加強了 4；它夾在兩個數字之間，也表示停頓。最後是 5：賺錢、財富。',
     },
+  },
+]
+
+/** The one line a reading's summary shows for a digit: the first line of its
+ *  card, in her words. A 0 returns null, because what it says depends on the
+ *  digit it strengthens (the page fills in "Multiplies the {n} before it"). */
+export function stepGist(step: ReadStep): Bi | null {
+  if (step.digit === 0) return step.strengthens === undefined ? meanings.zero.points[0]! : null
+  return step.meanings[0]!.points[0]!
+}
+
+/** Further reading on the PUBLIC Numerology page. Background on number reading
+ *  in Chinese culture, NOT sources for her method, which has no published
+ *  source we could find. From the 2026-11-30 research (three searches, English
+ *  and Chinese; report kept outside the repo). Every URL was checked to load on
+ *  2026-11-30. Left out on purpose: pages selling readings, and anything only
+ *  seen as a search snippet. The Hong Kong plate-auction page returned 404. */
+export type ReadingLink = { title: Bi; about: Bi; url: string }
+
+export const readingLinks: ReadingLink[] = [
+  {
+    title: {
+      en: 'Stéphanie Homola, The Art of Fate Calculation (introduction, PDF)',
+      zhHant: 'Stéphanie Homola《The Art of Fate Calculation》導論（英文，PDF）',
+    },
+    about: {
+      en: 'A historian on fate calculation in Taiwan today, and where it comes from.',
+      zhHant: '一位史學者研究當今臺灣的命理推算及其淵源。',
+    },
+    url: 'https://www.berghahnbooks.com/downloads/intros/HomolaArt_intro.pdf',
+  },
+  {
+    title: {
+      en: 'Max Planck Institute for the History of Science: hand mnemonics',
+      zhHant: '馬克斯・普朗克科學史研究所：掌訣研究（英文）',
+    },
+    about: {
+      en: 'How diviners use the finger joints as a counting board.',
+      zhHant: '命理師如何以手指關節作為計算盤。',
+    },
+    url: 'https://www.mpiwg-berlin.mpg.de/research/projects/hand-mnemonics-and-counting-skills-reducing-uncertainty-through-fate-computation',
+  },
+  {
+    title: {
+      en: 'Richard J. Smith, Fortune-tellers and Philosophers',
+      zhHant: 'Richard J. Smith《Fortune-tellers and Philosophers》（英文）',
+    },
+    about: {
+      en: 'A standard history of divination in traditional Chinese society (book).',
+      zhHant: '中國傳統社會占卜史的經典著作（書籍）。',
+    },
+    url: 'https://www.routledge.com/Fortune-tellers-and-Philosophers-Divination-In-Traditional-Chinese-Society/Smith/p/book/9780367159801',
+  },
+  {
+    title: {
+      en: 'Fortin, Hill and Huang, "Superstition in the Housing Market" (PDF)',
+      zhHant: 'Fortin、Hill、Huang〈房市中的迷信〉（英文，PDF）',
+    },
+    about: {
+      en: 'Economists find house numbers with 4 and 8 change prices in Vancouver.',
+      zhHant: '經濟學者發現，溫哥華門牌中的 4 與 8 會影響房價。',
+    },
+    url: 'https://econ.cms.arts.ubc.ca/wp-content/uploads/sites/38/2013/05/pdf_paper_nicole-fortin-supersitition-housing-market.pdf',
+  },
+  {
+    title: {
+      en: 'Shum, Sun and Ye, lucky numbers in phone numbers and homes',
+      zhHant: 'Shum、Sun、Ye：電話號碼與住家樓層中的吉利數字（英文）',
+    },
+    about: {
+      en: 'People who prefer 8 in their phone numbers choose floors with 8 too.',
+      zhHant: '電話號碼偏好 8 的人，選擇樓層時也偏好 8。',
+    },
+    url: 'https://authors.library.caltech.edu/records/30sbc-4n849',
+  },
+  {
+    title: { en: 'Wikipedia (Chinese): Xiao Liu Ren (小六壬)', zhHant: '維基百科：小六壬' },
+    about: {
+      en: 'A traditional method of divination counted on the fingers.',
+      zhHant: '一種以手指推算的傳統占卜法。',
+    },
+    url: 'https://zh.wikipedia.org/zh-tw/%E5%B0%8F%E5%85%AD%E5%A3%AC',
+  },
+  {
+    title: {
+      en: 'yam News: a warning about paid "number energy" courses (Chinese)',
+      zhHant: '蕃新聞：提醒留意收費的「數字易經」課程',
+    },
+    about: {
+      en: 'A skeptical look at the commercial side of number reading.',
+      zhHant: '以審慎眼光看數字解讀的商業面。',
+    },
+    url: 'https://n.yam.com/Article/20260731323907',
   },
 ]

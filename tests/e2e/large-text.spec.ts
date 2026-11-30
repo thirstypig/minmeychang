@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test'
-import { routes, locales, pagePath, setTextScale } from './helpers'
+import { routes, locales, pagePath, setTextScale, unlock } from './helpers'
 
 // Readers use enlarged text on 320–360px phones. Every page, both languages,
 // four phone widths, three text sizes: nothing may scroll sideways. Promoted
@@ -35,10 +35,6 @@ for (const locale of locales) {
         await page.goto(pagePath(locale, route.id))
         for (const scale of SCALES) {
           await setTextScale(page, scale)
-          if (route.id === 'numerology') {
-            await page.locator('#numerology-input').fill(LONG_NUMBER)
-            await page.locator('.numerology-reader-button').click()
-          }
           const r = await overflow(page)
           if (r) failures.push(`${width}px ${scale}x: scrollWidth ${r.scrollWidth}, widest ${JSON.stringify(r.worst)}`)
         }
@@ -46,4 +42,25 @@ for (const locale of locales) {
       expect(failures, failures.join('\n')).toEqual([])
     })
   }
+}
+
+// The hidden Numerology page (/numbers, not in routes.ts), unlocked, with a long
+// number read and the full cards unfolded.
+for (const path of ['/numbers/', '/zh-hant/numbers/']) {
+  test(`hidden ${path}: no sideways scroll at large text`, async ({ page }) => {
+    const failures: string[] = []
+    await unlock(page, path)
+    for (const width of WIDTHS) {
+      await page.setViewportSize({ width, height: 800 })
+      for (const scale of SCALES) {
+        await setTextScale(page, scale)
+        await page.locator('#numerology-input').fill(LONG_NUMBER)
+        await page.locator('.numerology-reader-button').click()
+        await page.locator('.numerology-result details.numerology-full summary').click()
+        const r = await overflow(page)
+        if (r) failures.push(`${width}px ${scale}x: scrollWidth ${r.scrollWidth}, widest ${JSON.stringify(r.worst)}`)
+      }
+    }
+    expect(failures, failures.join('\n')).toEqual([])
+  })
 }
