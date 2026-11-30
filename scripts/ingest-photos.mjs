@@ -9,7 +9,7 @@
 // Instagram export, the Arcadia Chinese School group, and physical boxes — and
 // every one of those routes carries the same hazard. The two award
 // certificates already proved it: both were iPhone HEICs shot at the house,
-// both carried lat 34.15418 / lon -118.06572. Publishing a phone photo
+// both carried the GPS coordinates of where they were taken. Publishing a phone photo
 // unprocessed publishes wherever it was taken.
 //
 // WHAT THIS DOES NOT DO. It cannot see a home address printed on a certificate,
