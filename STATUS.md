@@ -67,4 +67,5 @@ A static bilingual (English / Traditional Chinese) site honoring Min Mey Chang, 
 - Confirm (with the family) the Numerology reader's four combining rules.
 - Decide whether the 1995 school board line should say she was not elected.
 - Answer the six open questions in the pending-facts file, including the consent question.
-- Pick which design-review suggestions to do from the 2026-11-23 handoff (Numerology's review is done).
+- Pick which design-review suggestions to do from the 2026-11-23 handoff.
+- Pick from the independent numerology review (2026-11-30, after #84), none applied: (1) explain "1 / 7, 2 / 8, 3 / 9" above the digit cards, since the rule that explains them sits much lower; (2) show the conversion in "At a glance" rows ("7 → 1 A starting point"); (3) repeat the entered number as a plate above the reader's result, with a "read another" step; (4) a "Back to the reader" link after each worked example; (5) make the whole "Every digit in full" row tappable; (6) a "Don't have it? Ask the family." line on the passphrase screen; (7) group Further reading into "Her talks" and "Scholarship".
