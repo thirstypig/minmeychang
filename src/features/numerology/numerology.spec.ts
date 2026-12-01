@@ -39,11 +39,14 @@ test('1405: the 0 multiplies the 4 and marks a pause; no pairs', async ({ page }
   await expect(result.locator('.numerology-pairs')).toHaveCount(0)
 })
 
-test('input with no digits shows the empty message', async ({ page }) => {
+test('input with no digits, or only zeros, shows the empty message', async ({ page }) => {
   await unlock(page)
-  const result = await read(page, 'ABC-')
-  await expect(result.locator('.numerology-result-empty')).toHaveText('Type a number with at least one digit.')
-  await expect(result.locator('.numerology-step')).toHaveCount(0)
+  // Only zeros counts as empty too: leading zeros are skipped (2026-11-30).
+  for (const input of ['ABC-', '000']) {
+    const result = await read(page, input)
+    await expect(result.locator('.numerology-result-empty')).toHaveText('Type a number with at least one digit from 1 to 9.')
+    await expect(result.locator('.numerology-step')).toHaveCount(0)
+  }
 })
 
 test('the reader works in Chinese', async ({ page }) => {

@@ -160,3 +160,106 @@ test.describe('hidden page design fixes', () => {
     }
   })
 })
+
+// Second design pass (2026-11-30): the items James picked from the full review.
+test.describe('numerology design pass 2', () => {
+  // Measures a 0 against an 8 in the element's own font stack, after the
+  // digit-only font face (if any) has loaded. Old-style figures give ~0.65.
+  const zeroToEight = (el: Element) =>
+    (async () => {
+      const cs = getComputedStyle(el)
+      const font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`
+      await document.fonts.load(font, '08')
+      const ctx = document.createElement('canvas').getContext('2d')!
+      ctx.font = font
+      const [zero, eight] = ['0', '8'].map((d) => ctx.measureText(d).actualBoundingBoxAscent)
+      return zero! / eight!
+    })()
+
+  test('digits inside sentences use lining figures, on both pages', async ({ page }) => {
+    await page.goto('/numerology/')
+    const customs = page.locator('.numerology-customs-list li > span:not(.numerology-customs-digit)').first()
+    expect(await customs.evaluate(zeroToEight), 'public customs text').toBeGreaterThan(0.9)
+    await unlock(page)
+    const prose = page.locator('.numerology-example > p.leading-relaxed').first()
+    expect(await prose.evaluate(zeroToEight), 'worked-example text').toBeGreaterThan(0.9)
+  })
+
+  test('"Every digit in full" shows an arrow that turns when opened', async ({ page }) => {
+    await unlock(page)
+    const summary = page.locator('.numerology-full > summary').first()
+    const closed = await summary.evaluate((el) => {
+      const b = getComputedStyle(el, '::before')
+      return { content: b.content, width: parseFloat(b.width), transform: b.transform }
+    })
+    expect(closed.content).not.toBe('none')
+    expect(closed.width).toBeGreaterThan(4)
+    await summary.click()
+    // The arrow turns with a short transition, so poll rather than read once.
+    await expect
+      .poll(() => summary.evaluate((el) => getComputedStyle(el, '::before').transform))
+      .not.toBe(closed.transform)
+  })
+
+  test('"Side by side" sits with the summary, before the fold', async ({ page }) => {
+    await unlock(page)
+    const before = (scope: string) =>
+      page.locator(scope).evaluate((root) => {
+        const pairs = root.querySelector('.numerology-pairs')
+        const fold = root.querySelector('.numerology-full')
+        return !!pairs && !!fold && !!(pairs.compareDocumentPosition(fold) & Node.DOCUMENT_POSITION_FOLLOWING)
+      })
+    expect(await before('.numerology-example >> nth=0')).toBe(true)
+    await page.locator('#numerology-input').fill('336')
+    await page.locator('.numerology-reader-button').click()
+    expect(await before('.numerology-result')).toBe(true)
+  })
+
+  test('a leading 0 is skipped: 0912345678 reads from the 9', async ({ page }) => {
+    await unlock(page)
+    await page.locator('#numerology-input').fill('0912345678')
+    await page.locator('.numerology-reader-button').click()
+    const digits = page.locator('.numerology-result .numerology-summary-digit')
+    await expect(digits).toHaveCount(9)
+    await expect(digits.first()).toHaveText('9')
+    await expect(page.locator('.numerology-result .numerology-summary li').first()).toContainText('Happiness and joy')
+  })
+
+  test('the public page: source links are easy to tap, and both lower sections are divided alike', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 })
+    await page.goto('/numerology/')
+    const boxes = await page.locator('.numerology-customs-list li').first().locator('.numerology-source').evaluateAll((els) =>
+      els.map((e) => e.getBoundingClientRect().toJSON() as DOMRect),
+    )
+    expect(boxes.length).toBeGreaterThan(1)
+    for (const b of boxes) expect(b.height, 'source link height').toBeGreaterThanOrEqual(24)
+    for (let i = 1; i < boxes.length; i++) {
+      const [a, b] = [boxes[i - 1]!, boxes[i]!]
+      if (Math.abs(a.top - b.top) < 4) expect(b.left - a.right, 'gap between source links').toBeGreaterThanOrEqual(8)
+    }
+    const border = (id: string) =>
+      page.locator(`section:has(> h2#${id})`).evaluate((s) => getComputedStyle(s).borderTopWidth)
+    expect(await border('customs-heading')).toBe('1px')
+    expect(await border('numerology-links')).toBe('1px')
+  })
+
+  test('the gate puts the cursor in the box, and hides the error once you retype', async ({ page }) => {
+    await page.goto('/numbers/')
+    await expect(page.locator('#gate-input')).toBeFocused()
+    await page.locator('#gate-input').fill('wrong')
+    await page.locator('.gate-button').click()
+    await expect(page.locator('.gate-error')).toBeVisible()
+    await page.locator('#gate-input').press('J')
+    await expect(page.locator('.gate-error')).toBeHidden()
+  })
+
+  test('the hand markers are at least 44px on a 375px phone', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 })
+    await unlock(page)
+    const sizes = await page.locator('.hand-marker circle').evaluateAll((els) =>
+      els.map((e) => Math.min(e.getBoundingClientRect().width, e.getBoundingClientRect().height)),
+    )
+    expect(sizes.length).toBeGreaterThan(0)
+    for (const s of sizes) expect(s).toBeGreaterThanOrEqual(44)
+  })
+})

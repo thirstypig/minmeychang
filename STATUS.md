@@ -1,6 +1,6 @@
 # STATUS — minmeychang
 Last updated: 2026-11-30
-TL;DR: The family's bilingual site for Min Mey Chang is live with ten pages. Numerology is now a public reference page (what it is, her view that it must be taught in person, background, further reading), and her full method and reader moved to a private, unlinked page. Next: the family confirms the four combining rules.
+TL;DR: The family's bilingual site for Min Mey Chang is live with ten pages. Numerology is now a public reference page (what it is, her view that it must be taught in person, background, further reading), and her full method and reader moved to a private, unlinked page. A second numerology design pass fixed digits that looked like letters, the fold's missing arrow and small tap targets, and a leading 0 is now skipped. Next: the family confirms the combining rules.
 
 ## What it is
 A static bilingual (English / Traditional Chinese) site honoring Min Mey Chang, an educator, community leader and cultural advocate in Arcadia, California, published by her family.
@@ -11,7 +11,7 @@ A static bilingual (English / Traditional Chinese) site honoring Min Mey Chang, 
 ## Stack & hosting
 - Astro 7 + Tailwind v4, `@astrojs/sitemap` (en / zh-hant i18n), TypeScript, Vitest, Playwright (Chromium and WebKit).
 - Postbuild guards: `verify-css.mjs`, `verify-no-notes.mjs`. Asset scripts for fonts, thumbnails, icons, scans. Local archive editor (`npm run admin`); dev port 3170.
-- GitHub Pages via `deploy.yml` (typecheck, test, build, deploy on push to `main`); `ci.yml` runs the same checks on pull requests, plus 69 Playwright end-to-end tests, each run in Chromium and WebKit (`npm run test:e2e`).
+- GitHub Pages via `deploy.yml` (typecheck, test, build, deploy on push to `main`); `ci.yml` runs the same checks on pull requests, plus 76 Playwright end-to-end tests, each run in Chromium and WebKit (`npm run test:e2e`).
 - DNS at Squarespace, apex A records. Search indexing ON (`ALLOW_INDEXING: 'true'`).
 
 ## URLs
@@ -19,6 +19,7 @@ A static bilingual (English / Traditional Chinese) site honoring Min Mey Chang, 
 - Repo: https://github.com/thirstypig/minmeychang
 
 ## Shipped recently
+- 2026-11-30: Numerology design pass 2 (this PR): a full review of both numerology pages, with every item written down this time. Fixed: digits inside sentences now use lining figures, so a 0 no longer looks like the letter o; the "Every digit in full" fold has an arrow; "Side by side" sits with the summary; on the public page the source links are easier to tap and both lower sections have dividers; the private page's passphrase box gets the cursor and its error clears on retyping; the hand's markers are 44px. Rule change: a leading 0 is skipped (see Recent decisions). Left as is: a label marking the private page (item 8), and the phone menu's lone last row and the wrapping next-page button, which affect every page (item 10).
 - 2026-11-30: Her Story now links Dr. Sheng Chang to his own family-published site, life.shengchangmd.com (`/zh-hant/` from the Chinese page), as his Story links hers. Story links are now styled. The `sheng-chang-mayor` citation no longer points at the practice site's About page, which is being slimmed; it names the two Arcadia Weekly permalinks directly.
 - 2026-11-30: Numerology split (PR #80); James approved the wording of her view the same day. The public Numerology page now explains what her number reading is, her view that it has to be talked through in person (drafted from James's description, marked as the family's account), its background in Chinese culture and further reading, and shows none of the method. The full method, examples and reader moved to a private page: unlinked, noindex, out of the sitemap, behind a soft passphrase (the repo is public, so it is not secret). Three design fixes there: a jump to the reader, a summary at the top of each reading with the full cards folded away, and lining figures. A three-track research pass (English and Chinese) found no published source for her method and supplied the reading list.
 - 2026-11-30: STATUS handoff (PR #77): this file's layout, a CLAUDE.md rule to update it every session through a PR, and a `/status` command. Playwright traps written up in `docs/solutions/test-failures/playwright-e2e-traps.md`.
@@ -46,11 +47,11 @@ A static bilingual (English / Traditional Chinese) site honoring Min Mey Chang, 
 
 ## Next up
 1. Numerology: the family confirms the four combining rules against how she actually reads numbers; each rule is one test case.
-2. Numerology design review (2026-11-30): the top three are done; the other seven were never written down.
-3. Design-review suggestions from the 2026-11-23 handoff, James's pick: a labeled Close button in the photo viewer, and capping "Share this page" at 16px like the other header buttons.
-4. A native speaker's read of the Chinese copy (declined for now by James, 2026-11-23).
+2. Design-review suggestions from the 2026-11-23 handoff, James's pick: a labeled Close button in the photo viewer, and capping "Share this page" at 16px like the other header buttons.
+3. A native speaker's read of the Chinese copy (declined for now by James, 2026-11-23).
 
 ## Recent decisions
+- 2026-11-30: A 0 at the start of a number is skipped in the reader, and first place still means the number's own first digit, so the 9 in a 09… mobile reads as 3. Why: a leading 0 has nothing before it to multiply (James's call).
 - 2026-11-30: Numerology's public page shows no method; the method lives on a private page behind a soft passphrase. Why: she believed it has to be talked through in person. The gate keeps casual visitors out but is not secrecy, since the repo is public.
 - 2026-11-30: Numerology page shows her method only, with general number customs in a separate background section. Why: no published source matches her method. The combining rules were set by James because her slides don't give them.
 - 2026-11-30: Migrate only Numerology to a feature folder, as a pilot. Why: a full migration costs more than it returns on a 10-page, one-maintainer site.
@@ -66,4 +67,4 @@ A static bilingual (English / Traditional Chinese) site honoring Min Mey Chang, 
 - Confirm (with the family) the Numerology reader's four combining rules.
 - Decide whether the 1995 school board line should say she was not elected.
 - Answer the six open questions in the pending-facts file, including the consent question.
-- Pick which design-review suggestions to do: Numerology (2026-11-30, 10 items) and the 2026-11-23 handoff.
+- Pick which design-review suggestions to do from the 2026-11-23 handoff (Numerology's review is done).

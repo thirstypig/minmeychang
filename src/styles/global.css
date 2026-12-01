@@ -606,7 +606,8 @@ html {
 .numerology-result-empty {
   color: var(--brand);
 }
-.numerology-customs {
+.numerology-customs,
+.numerology-further {
   border-top: 1px solid var(--rule);
   padding-top: 2rem;
 }
@@ -630,6 +631,9 @@ html {
   line-height: 1.2;
 }
 .numerology-source {
+  /* inline-block makes the tap area the full line height (~27px, WCAG 2.5.8
+   * asks for 24px) instead of the 19px glyph box; it doesn't change the line. */
+  display: inline-block;
   color: var(--brand);
   text-decoration: underline;
   white-space: nowrap;
@@ -668,6 +672,30 @@ html {
 .hand-marker text {
   font-family: 'Times New Roman', Times, 'Liberation Serif', serif;
   font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* The same fix for digits inside sentences ("The 0 multiplies the 4"), second
+ * design pass. Switching whole paragraphs to Times would change every letter,
+ * so this face covers only the ten digits (unicode-range) and borrows them
+ * from the device's own Times; letters still come from Georgia. Where no Times
+ * is installed the face is skipped and Georgia's digits show, as before.
+ * English pages only: the Chinese font already has lining figures. */
+@font-face {
+  font-family: 'Numerology Digits';
+  src: local('Times New Roman'), local('TimesNewRomanPSMT'), local('Times-Roman'), local('Liberation Serif');
+  font-weight: 400;
+  unicode-range: U+0030-0039;
+}
+@font-face {
+  font-family: 'Numerology Digits';
+  src: local('Times New Roman Bold'), local('TimesNewRomanPS-BoldMT'), local('Times-Bold'),
+    local('Liberation Serif Bold');
+  font-weight: 700;
+  unicode-range: U+0030-0039;
+}
+.numerology:lang(en),
+.numerology-reference:lang(en) {
+  font-family: 'Numerology Digits', var(--font-serif-en);
 }
 
 /* "Read your own number": the reader sits about 13 phone screens down. */
@@ -733,7 +761,9 @@ html {
 .numerology-full > summary {
   display: inline-flex;
   align-items: center;
+  gap: 0.6rem;
   min-height: 48px;
+  list-style: none;
   cursor: pointer;
   color: var(--brand);
   font-weight: 700;
@@ -742,6 +772,28 @@ html {
 }
 .numerology-full[open] > summary {
   margin-bottom: 0.75rem;
+}
+/* The fold's arrow. display: inline-flex removes the browser's own marker, so
+ * draw one: a chevron pointing right when closed, down when open. */
+.numerology-full > summary::-webkit-details-marker {
+  display: none;
+}
+.numerology-full > summary::before {
+  content: '';
+  flex: none;
+  width: 0.55em;
+  height: 0.55em;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg);
+}
+.numerology-full[open] > summary::before {
+  transform: rotate(45deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .numerology-full > summary::before {
+    transition: transform 0.15s ease;
+  }
 }
 
 /* The hidden page's passphrase screen. A soft gate: see Gate.astro. */

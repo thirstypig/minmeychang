@@ -82,11 +82,7 @@ const worked = examples.map((ex) => {
       if (step.readsAs !== step.digit) tags.push(fill('numerologyReadsAs', step.readsAs))
       let lines: string[]
       if (step.digit === 0) {
-        lines = [
-          step.strengthens !== undefined
-            ? fill('numerologyStrengthens', step.strengthens)
-            : pick(meanings.zero.points[0]!),
-        ]
+        lines = [fill('numerologyStrengthens', step.strengthens!)]
         if (step.pause) lines.push(pick(meanings.zero.points[1]!))
       } else {
         lines = step.meanings.flatMap((m) => m.points.map(pick))
@@ -138,7 +134,7 @@ const readerStrings = {
         {
           markers.map((m) => (
             <a href={`#${m.card}`} class="hand-marker">
-              <circle cx={m.cx} cy={m.cy} r="22" />
+              <circle cx={m.cx} cy={m.cy} r="24" />
               <text x={m.cx} y={m.sub ? m.cy - 2 : m.cy + 7} text-anchor="middle" class="hand-main">
                 {m.main}
               </text>
@@ -246,6 +242,16 @@ const readerStrings = {
               ))}
             </ol>
           </div>
+          {ex.pairs.length > 0 && (
+            <div class="numerology-pairs">
+              <h4 class="numerology-pairs-heading">{t('numerologyPairsHeading')}</h4>
+              <ul>
+                {ex.pairs.map((line) => (
+                  <li>{line}</li>
+                ))}
+              </ul>
+            </div>
+          )}
           <details class="numerology-full">
           <summary>{t('numerologyFullToggle')}</summary>
           <ol class="numerology-steps">
@@ -264,16 +270,6 @@ const readerStrings = {
             ))}
           </ol>
           </details>
-          {ex.pairs.length > 0 && (
-            <div class="numerology-pairs">
-              <h4 class="numerology-pairs-heading">{t('numerologyPairsHeading')}</h4>
-              <ul>
-                {ex.pairs.map((line) => (
-                  <li>{line}</li>
-                ))}
-              </ul>
-            </div>
-          )}
         </article>
       ))
     }
@@ -377,8 +373,9 @@ const readerStrings = {
         return
       }
 
-      // Summary first (her first line for each digit), then the full cards
-      // folded away: the same order as the worked examples above.
+      // Summary first (her first line for each digit), then any side-by-side
+      // pairs, then the full cards folded away: the same order as the worked
+      // examples above.
       const summary = el('div', 'numerology-summary')
       summary.append(el('p', 'numerology-summary-heading', s.summary))
       const rows = el('ol')
@@ -394,6 +391,15 @@ const readerStrings = {
       summary.append(rows)
       out.append(summary)
 
+      if (reading.pairs.length) {
+        const box = el('div', 'numerology-pairs')
+        box.append(el('h3', 'numerology-pairs-heading', s.pairs))
+        box.append(
+          list(reading.pairs.map((p) => pick(p.meaning.label) + s.colon + p.meaning.points.map(pick).join(' '))),
+        )
+        out.append(box)
+      }
+
       const steps = el('ol', 'numerology-steps')
       for (const step of reading.steps) {
         const li = el('li', 'numerology-step')
@@ -406,11 +412,7 @@ const readerStrings = {
 
         let lines: string[]
         if (step.digit === 0) {
-          lines = [
-            step.strengthens !== undefined
-              ? s.strengthens.replace('{n}', String(step.strengthens))
-              : pick(meanings.zero.points[0]!),
-          ]
+          lines = [s.strengthens.replace('{n}', String(step.strengthens))]
           if (step.pause) lines.push(pick(meanings.zero.points[1]!))
         } else {
           lines = step.meanings.flatMap((m: Meaning) => m.points.map(pick))
@@ -424,14 +426,6 @@ const readerStrings = {
       full.append(steps)
       out.append(full)
 
-      if (reading.pairs.length) {
-        const box = el('div', 'numerology-pairs')
-        box.append(el('h3', 'numerology-pairs-heading', s.pairs))
-        box.append(
-          list(reading.pairs.map((p) => pick(p.meaning.label) + s.colon + p.meaning.points.map(pick).join(' '))),
-        )
-        out.append(box)
-      }
     })
   }
 </script>

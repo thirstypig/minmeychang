@@ -6,6 +6,7 @@ import {
   pairMeanings,
   allMeanings,
   handLayout,
+  stepGist,
 } from './numerology'
 
 // The rules James settled on 2026-11-30 (see the header of numerology.ts).
@@ -55,9 +56,31 @@ describe('readNumber', () => {
     expect(nine.pause).toBe(true)
     // A run of zeros strengthens the last nonzero digit.
     expect(readNumber('500').steps[2]!.strengthens).toBe(5)
-    // A leading zero has nothing to strengthen.
-    expect(readNumber('05').steps[0]!.strengthens).toBeUndefined()
-    expect(readNumber('05').steps[0]!.pause).toBe(false)
+  })
+
+  // James, 2026-11-30: a leading 0 has nothing before it to multiply, so it is
+  // dropped from the reading. First place still means the number's own first
+  // digit, so the 9 of a Taiwanese mobile (09…) reads as 3, not as "9 first".
+  it('drops leading zeros; the next digit does not become "first"', () => {
+    const five = readNumber('05').steps
+    expect(five.map((s) => [s.digit, s.position])).toEqual([[5, 1]])
+    expect(readNumber('0005').steps.map((s) => s.digit)).toEqual([5])
+    expect(readNumber('000').steps).toEqual([])
+    const mobile = readNumber('0912').steps[0]!
+    expect(mobile.digit).toBe(9)
+    expect(mobile.readsAs).toBe(3)
+    expect(mobile.meanings).toEqual([meanings.three])
+    // A 0 later in the number is still read.
+    expect(readNumber('0905').steps.map((s) => s.digit)).toEqual([9, 0, 5])
+  })
+
+  it('gives every remaining 0 a digit to multiply, so its summary line is filled in by the page', () => {
+    for (const n of ['0912345678', '0500', '1405', '33700', '000102']) {
+      for (const step of readNumber(n).steps.filter((s) => s.digit === 0)) {
+        expect(step.strengthens, n).toBeDefined()
+        expect(stepGist(step), n).toBeNull()
+      }
+    }
   })
 })
 
