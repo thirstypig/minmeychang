@@ -24,7 +24,10 @@
 // - a double 3 or double 6 counts only side by side (33, 66), and 9 does not
 //   stand in for 3 there;
 // - a 0 strengthens the digit before it (her 倍數, "multiple"), and a 0
-//   between two digits also marks a pause (her 停頓).
+//   between two digits also marks a pause (her 停頓);
+// - a 0 at the very start has nothing to strengthen, so it is dropped, and
+//   first place still means the number's own first digit: in 0912… the 9
+//   reads as 3 (James, 2026-11-30, second design pass).
 
 export type Bi = { en: string; zhHant: string }
 
@@ -198,7 +201,8 @@ export type ReadStep = {
   readsAs: number
   /** Cards that apply, in order. */
   meanings: Meaning[]
-  /** For a 0: the digit it strengthens, if any. */
+  /** For a 0: the digit it strengthens. Leading zeros are dropped, so every
+   *  0 left in a reading has one. */
   strengthens?: number
   /** For a 0 with digits on both sides. */
   pause?: boolean
@@ -215,6 +219,7 @@ export type Reading = {
  *  a digit (spaces, dashes, parentheses, letters) is skipped. */
 export function readNumber(input: string): Reading {
   const digits = [...input].filter((c) => c >= '0' && c <= '9').map(Number)
+  const lead = digits.findIndex((d) => d !== 0)
   const steps: ReadStep[] = digits.map((digit, position) => {
     const first = position === 0
     if (digit === 0) {
@@ -240,6 +245,8 @@ export function readNumber(input: string): Reading {
     if (first && digit === 5) cards.push(startingMeanings[5])
     return { digit, position, readsAs, meanings: cards }
   })
+  // Leading zeros are dropped (see the rules above); positions stay as typed.
+  steps.splice(0, lead === -1 ? steps.length : lead)
 
   const pairs: Reading['pairs'] = []
   for (let i = 1; i < digits.length; i++) {
@@ -399,8 +406,7 @@ export const examples: Example[] = [
  *  card, in her words. A 0 returns null, because what it says depends on the
  *  digit it strengthens (the page fills in "Multiplies the {n} before it"). */
 export function stepGist(step: ReadStep): Bi | null {
-  if (step.digit === 0) return step.strengthens === undefined ? meanings.zero.points[0]! : null
-  return step.meanings[0]!.points[0]!
+  return step.digit === 0 ? null : step.meanings[0]!.points[0]!
 }
 
 /** Further reading on the PUBLIC Numerology page. Background on number reading

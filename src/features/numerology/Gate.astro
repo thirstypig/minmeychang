@@ -57,10 +57,12 @@ const t = (key: Parameters<typeof getTranslation>[1]) => getTranslation(locale, 
     try {
       remembered = sessionStorage.getItem(KEY) === '1'
     } catch {}
-    if (remembered) open()
-
     const error = form.querySelector<HTMLElement>('.gate-error')!
     const input = form.querySelector<HTMLInputElement>('input')!
+    // The passphrase box is the only thing to do here, so start in it.
+    if (remembered) open()
+    else input.focus()
+    input.addEventListener('input', () => (error.hidden = true))
     form.addEventListener('submit', async (event) => {
       event.preventDefault()
       if ((await sha256(input.value.trim().toLowerCase())) === HASH) {
