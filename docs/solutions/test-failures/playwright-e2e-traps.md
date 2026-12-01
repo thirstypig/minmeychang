@@ -61,6 +61,14 @@ assert on what the site passed to `writeText`. The site only calls `writeText` (
 `src/layouts/Base.astro`), so this checks the same behavior in both engines. Pointing photo
 shares at `/archive#id` still turns it red: 4 failures, 2 languages × 2 engines.
 
+## 6. A computed style read right after a click returns the old value
+
+The Numerology fold's arrow turns with a 0.15s CSS transition. A test that clicked it and then
+read `getComputedStyle(summary, '::before').transform` once got the closed rotation back in
+Chromium (WebKit happened to pass), because at time zero a transition reports its start value.
+**Not the fix:** a fixed wait, or dropping the transition. **Fix:** `expect.poll` on the
+computed value until it differs from the closed one.
+
 ## How each test was shown to fail
 
 Each break was made locally and reverted:
@@ -72,4 +80,4 @@ Each break was made locally and reverted:
 
 When a browser test is intermittent, first find out what the page actually did: log its
 state at the moment of failure, and sample it across runs. Change the site only if that
-shows the page is wrong. In all five cases here it wasn't.
+shows the page is wrong. In every case here it wasn't.
