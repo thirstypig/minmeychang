@@ -19,6 +19,7 @@ A static bilingual (English / Traditional Chinese) site honoring Min Mey Chang, 
 - Repo: https://github.com/thirstypig/minmeychang
 
 ## Shipped recently
+- 2026-12-01: `main` is protected by a GitHub ruleset: a pull request with a green `check` is required, force-pushes and deletion are blocked, and no one can bypass it, admins included.
 - 2026-12-01: The browser tests now gate every deploy, not only pull requests: `deploy.yml` runs them after the build and before the site is uploaded, as the practice site's has since its PR #104.
 - 2026-11-30: Rendered-contrast browser tests: every page, both languages, both themes, at rest and on hover, plus the unlocked Numerology page with a reading open (44 tests, each in Chromium and WebKit; 120 Playwright tests in all). All pass on the current site. They were proven to fail by dimming a dark-mode token, by a hover-only rule, by putting the wrong token on the theme toggle's fill, and by fading only the Numerology result cards. Ported from the shengchangmd testing pilot (PR #104), whose version of this check found a real dark-mode contrast bug.
 - 2026-11-30: Numerology design pass 2 (this PR): a full review of both numerology pages, with every item written down this time. Fixed: digits inside sentences now use lining figures, so a 0 no longer looks like the letter o; the "Every digit in full" fold has an arrow; "Side by side" sits with the summary; on the public page the source links are easier to tap and both lower sections have dividers; the private page's passphrase box gets the cursor and its error clears on retyping; the hand's markers are 44px. Rule change: a leading 0 is skipped (see Recent decisions). Left as is: a label marking the private page (item 8), and the phone menu's lone last row and the wrapping next-page button, which affect every page (item 10).
@@ -53,6 +54,7 @@ A static bilingual (English / Traditional Chinese) site honoring Min Mey Chang, 
 3. A native speaker's read of the Chinese copy (declined for now by James, 2026-11-23).
 
 ## Recent decisions
+- 2026-12-01: Branch protection on `main` has no bypass, not even for admins. Why: agents act through the owner's GitHub account, so an admin bypass would let them push to `main` too. Emergency path: switch the ruleset off in Settings → Rules.
 - 2026-11-30: A 0 at the start of a number is skipped in the reader, and first place still means the number's own first digit, so the 9 in a 09… mobile reads as 3. Why: a leading 0 has nothing before it to multiply (James's call).
 - 2026-11-30: Numerology's public page shows no method; the method lives on a private page behind a soft passphrase. Why: she believed it has to be talked through in person. The gate keeps casual visitors out but is not secrecy, since the repo is public.
 - 2026-11-30: Numerology page shows her method only, with general number customs in a separate background section. Why: no published source matches her method. The combining rules were set by James because her slides don't give them.
