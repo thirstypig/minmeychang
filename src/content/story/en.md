@@ -4,7 +4,7 @@ locale: en
 ---
 
 Min Mey Chang came to the United States in the late 1960s with her husband,
-Dr. Sheng Chang.
+[Dr. Sheng Chang](https://life.shengchangmd.com/).
 
 In 1981 she founded the Arcadia Chinese School, and served as its principal
 for more than thirty years. The next year the two of them co-founded the
