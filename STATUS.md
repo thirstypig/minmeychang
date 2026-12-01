@@ -1,5 +1,5 @@
 # STATUS — minmeychang
-Last updated: 2026-11-30
+Last updated: 2026-12-01
 TL;DR: The family's bilingual site for Min Mey Chang is live with ten pages. Numerology is now a public reference page (what it is, her view that it must be taught in person, background, further reading), and her full method and reader moved to a private, unlinked page. A second numerology design pass fixed digits that looked like letters, the fold's missing arrow and small tap targets, and a leading 0 is now skipped. Next: the family confirms the combining rules.
 
 ## What it is
@@ -11,7 +11,7 @@ A static bilingual (English / Traditional Chinese) site honoring Min Mey Chang, 
 ## Stack & hosting
 - Astro 7 + Tailwind v4, `@astrojs/sitemap` (en / zh-hant i18n), TypeScript, Vitest, Playwright (Chromium and WebKit).
 - Postbuild guards: `verify-css.mjs`, `verify-no-notes.mjs`. Asset scripts for fonts, thumbnails, icons, scans. Local archive editor (`npm run admin`); dev port 3170.
-- GitHub Pages via `deploy.yml` (typecheck, test, build, deploy on push to `main`); `ci.yml` runs the same checks on pull requests, plus 120 Playwright end-to-end tests, each run in Chromium and WebKit (`npm run test:e2e`).
+- GitHub Pages via `deploy.yml` (typecheck, test, build, 120 Playwright end-to-end tests each run in Chromium and WebKit, then deploy, on push to `main`); `ci.yml` runs the same checks on pull requests (`npm run test:e2e` for the browser tests).
 - DNS at Squarespace, apex A records. Search indexing ON (`ALLOW_INDEXING: 'true'`).
 
 ## URLs
@@ -19,6 +19,7 @@ A static bilingual (English / Traditional Chinese) site honoring Min Mey Chang, 
 - Repo: https://github.com/thirstypig/minmeychang
 
 ## Shipped recently
+- 2026-12-01: The browser tests now gate every deploy, not only pull requests: `deploy.yml` runs them after the build and before the site is uploaded, as the practice site's has since its PR #104.
 - 2026-11-30: Rendered-contrast browser tests: every page, both languages, both themes, at rest and on hover, plus the unlocked Numerology page with a reading open (44 tests, each in Chromium and WebKit; 120 Playwright tests in all). All pass on the current site. They were proven to fail by dimming a dark-mode token, by a hover-only rule, by putting the wrong token on the theme toggle's fill, and by fading only the Numerology result cards. Ported from the shengchangmd testing pilot (PR #104), whose version of this check found a real dark-mode contrast bug.
 - 2026-11-30: Numerology design pass 2 (this PR): a full review of both numerology pages, with every item written down this time. Fixed: digits inside sentences now use lining figures, so a 0 no longer looks like the letter o; the "Every digit in full" fold has an arrow; "Side by side" sits with the summary; on the public page the source links are easier to tap and both lower sections have dividers; the private page's passphrase box gets the cursor and its error clears on retyping; the hand's markers are 44px. Rule change: a leading 0 is skipped (see Recent decisions). Left as is: a label marking the private page (item 8), and the phone menu's lone last row and the wrapping next-page button, which affect every page (item 10).
 - 2026-11-30: Her Story now links Dr. Sheng Chang to his own family-published site, life.shengchangmd.com (`/zh-hant/` from the Chinese page), as his Story links hers. Story links are now styled. The `sheng-chang-mayor` citation no longer points at the practice site's About page, which is being slimmed; it names the two Arcadia Weekly permalinks directly.

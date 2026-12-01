@@ -25,10 +25,10 @@ At the end of every session where anything changed (code, decisions, or plans), 
 
 ## Project
 
-- **Stack:** Astro 7 static site, Tailwind v4, TypeScript, Vitest. Bilingual (English and Traditional Chinese, `/zh-hant/…`). Hosted on GitHub Pages at https://minmeychang.com; `deploy.yml` deploys on push to `main`, and `ci.yml` runs typecheck, tests and build on every PR.
+- **Stack:** Astro 7 static site, Tailwind v4, TypeScript, Vitest. Bilingual (English and Traditional Chinese, `/zh-hant/…`). Hosted on GitHub Pages at https://minmeychang.com; `deploy.yml` deploys on push to `main` after typecheck, tests, build and the Playwright browser tests pass, and `ci.yml` runs the same checks on every PR.
 - **Run the app:** `npm run dev` (port 3170). Built preview: `npm run build && npm run preview`.
 - **Run the tests:** `npx vitest run` (see the trap above about `--root`). Typecheck: `npm run typecheck`. The build runs the postbuild guards (`verify-css`, `verify-no-notes`).
-- **Browser tests:** `npm run build && npm run test:e2e` (Playwright, Chromium and WebKit, `tests/e2e/*.spec.ts` plus `src/features/**/*.spec.ts`, config in `playwright.config.ts`). It starts the preview server itself. CI runs it on every PR. Vitest picks up only `*.test.ts`, so the two runners stay separate. Known traps (preview port, hash-only navigation, scroll-landing checks, WebKit clipboard): `docs/solutions/test-failures/playwright-e2e-traps.md`.
+- **Browser tests:** `npm run build && npm run test:e2e` (Playwright, Chromium and WebKit, `tests/e2e/*.spec.ts` plus `src/features/**/*.spec.ts`, config in `playwright.config.ts`). It starts the preview server itself. CI runs it on every PR, and `deploy.yml` runs it before every deploy, so a red browser test stops the site from shipping. Vitest picks up only `*.test.ts`, so the two runners stay separate. Known traps (preview port, hash-only navigation, scroll-landing checks, WebKit clipboard): `docs/solutions/test-failures/playwright-e2e-traps.md`.
 - **Where things live:** pages in `src/pages` (and `src/pages/zh-hant`), the page list in `src/i18n/routes.ts`, UI strings in `src/i18n/ui.ts`, content data in `src/data/*.ts`, components in `src/components`, tests in `tests/`. Feature folders (`src/features/<name>/`, so far only `numerology`) hold their own logic, component, `*.test.ts` and `*.spec.ts`; import them only through their `index.ts`.
 
 ## Communication rules
