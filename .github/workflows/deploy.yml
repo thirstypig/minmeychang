@@ -58,6 +58,24 @@ jobs:
           ALLOW_INDEXING: 'true'
         run: npm run build
 
+      # Browser tests (tests/e2e) against the built dist/, as ci.yml runs them on
+      # pull requests. Here they gate the deploy itself: a red test stops the job
+      # before the Pages artifact is uploaded, however the commit reached main.
+      # Chromium and WebKit (Safari's engine); the config starts `npm run preview`.
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium webkit
+
+      - name: End-to-end tests
+        run: npm run test:e2e
+
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 7
+
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
