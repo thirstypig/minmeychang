@@ -179,6 +179,69 @@ const sealLabel =
       })
     })
 
+    // Phone menu: stretch the buttons so each row runs edge to edge (James,
+    // 2026-12-07). CSS can balance rows (text-wrap: balance, which needs
+    // inline-blocks) or stretch them (flex, which can't balance), not both.
+    // So: let the browser balance, read where each row breaks, then widen
+    // that row's buttons to share the leftover space, and switch to plain
+    // wrapping, which keeps the same breaks once every row is full. A row
+    // with one button (a browser without balance) is left at its own size.
+    var grid = document.querySelector('.nav-grid')
+    var phone = window.matchMedia('(max-width: 39.99rem)')
+    function stretchMenu() {
+      if (!grid) return
+      var items = Array.prototype.slice.call(grid.children)
+      items.forEach(function (li) {
+        li.style.width = ''
+        li.style.marginRight = ''
+      })
+      grid.style.textWrap = ''
+      if (!phone.matches || !items.length) return
+      var width = grid.getBoundingClientRect().width
+      var gap = parseFloat(getComputedStyle(items[0]).marginRight) || 0
+      var rows = []
+      items.forEach(function (li) {
+        var r = li.getBoundingClientRect()
+        var row = rows[rows.length - 1]
+        if (!row || Math.abs(row.top - r.top) > 2) rows.push((row = { top: r.top, items: [] }))
+        row.items.push({ li: li, w: r.width })
+      })
+      grid.style.textWrap = 'wrap'
+      rows.forEach(function (row) {
+        var n = row.items.length
+        if (n < 2) return
+        var used = gap * (n - 1)
+        row.items.forEach(function (it) {
+          used += it.w
+        })
+        var extra = (width - used) / n
+        row.items.forEach(function (it, i) {
+          // Rounded down to the 1/64px the layout engine works in, so the
+          // row never overflows and wraps.
+          it.li.style.width = Math.floor((it.w + extra) * 64) / 64 + 'px'
+          if (i === n - 1) it.li.style.marginRight = '0'
+        })
+      })
+    }
+    var stretchQueued = false
+    function queueStretch() {
+      if (stretchQueued) return
+      stretchQueued = true
+      requestAnimationFrame(function () {
+        stretchQueued = false
+        stretchMenu()
+      })
+    }
+    stretchMenu()
+    if (grid && window.ResizeObserver) new ResizeObserver(queueStretch).observe(grid)
+    // The text-size buttons set --type-scale on <html>.
+    new MutationObserver(queueStretch).observe(root, {
+      attributes: true,
+      attributeFilter: ['style'],
+    })
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(queueStretch)
+    window.addEventListener('load', queueStretch)
+
     paintIcon()
     document.addEventListener('DOMContentLoaded', paintIcon)
     window

@@ -19,6 +19,7 @@ A static bilingual (English / Traditional Chinese) site honoring Min Mey Chang, 
 - Repo: https://github.com/thirstypig/minmeychang
 
 ## Shipped recently
+- 2026-12-07: Phone menu buttons stretch so each row runs edge to edge (rows still balanced).
 - 2026-12-07: Phone menu rows are balanced, so no page button sits alone on a row (5/4 or 3/3/3 at every phone width and text size), and the buttons' inner padding is tighter.
 - 2026-12-07: Her seal is now the only link home; the Home button left the page grid so the English menu fits two rows on phones 375px and wider (159px in both languages, down from 205px). Phone button padding and bar margins were tightened slightly; text size is unchanged. Phones narrower than 375px keep three rows.
 - 2026-12-07: Browser-test headroom: the contrast tests (every link hovered) get 90s and the large-text tests 60s, after the Chinese archive contrast test timed out at the 30s default under load. Every deploy runs these, so a random timeout could have blocked one. Nothing they check changed. Both traps from this session are in `docs/solutions/test-failures/playwright-e2e-traps.md`.

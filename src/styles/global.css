@@ -299,6 +299,10 @@ html[lang^='zh'] .prose-story blockquote {
   .nav-grid .nav-button {
     display: inline-flex;
     padding-inline: 4px;
+    /* Fills its li, which the TopBar script widens so each row runs edge to
+     * edge (James, 2026-12-07). Without the script the li hugs the word and
+     * the rows stay left-aligned. */
+    width: 100%;
   }
   /* nav > .top-bar, not .top-bar: the base .top-bar rule comes later in this
    * file and would win a tie. */
