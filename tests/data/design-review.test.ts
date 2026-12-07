@@ -5,9 +5,12 @@ import { getTranslation } from '../../src/i18n/ui'
 
 // Design-review fixes (2026-11-23, James accepted items 1–6).
 describe('design-review fixes', () => {
+  // Was "Share this page" / 分享此頁 (2026-11-23). Shortened 2026-12-06 when
+  // the top bar was tightened (James's pick): in the top bar it can only mean
+  // the page, and photos keep their own "Share this photo".
   it('labels the top share button by what it shares', () => {
-    expect(getTranslation('en', 'share')).toBe('Share this page')
-    expect(getTranslation('zh-hant', 'share')).toBe('分享此頁')
+    expect(getTranslation('en', 'share')).toBe('Share')
+    expect(getTranslation('zh-hant', 'share')).toBe('分享')
   })
 
   // Symbols like the theme toggle's ☾, so they live in the component rather

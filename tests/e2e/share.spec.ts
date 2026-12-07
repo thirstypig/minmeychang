@@ -36,7 +36,7 @@ for (const { tag, P, PRE, copied } of LOCALES) {
         page.locator(sel).first().evaluate((el) => parseFloat(getComputedStyle(el).fontSize))
       const share = await px('nav [data-share]')
       expect(share).toBeLessThanOrEqual(16)
-      expect(share).toBe(await px('nav .control-button'))
+      expect(share).toBe(await px('nav [data-type-scale="down"]'))
     })
 
     test('a photo shares its /photo/ page and her name with the caption', async ({ page }) => {

@@ -247,6 +247,26 @@ const indexable = allowIndexing && reviewed[locale] && !hidden
         <p class="mt-4 no-print" style="color: var(--text-soft)">
           {t('publishedBy')}
         </p>
+
+        {/* Dark mode moved here from the top bar on 2026-12-06: her readers
+            rarely change it, and the top bar needed the room. Labeled in words,
+            naming the mode it switches to; the site follows the phone's own
+            setting until this is pressed. Script: TopBar.astro, which paints
+            the label from data-label-dark / data-label-light. Without
+            JavaScript it does nothing, the same as the old top-bar toggle. */}
+        <p class="mt-5 no-print">
+          <button
+            type="button"
+            data-theme-toggle
+            data-label-dark={t('darkMode')}
+            data-label-light={t('lightMode')}
+            class="control-button gap-1.5"
+            title={t('themeToggle')}
+          >
+            <span data-theme-icon aria-hidden="true">☾</span>
+            <span data-theme-label>{t('darkMode')}</span>
+          </button>
+        </p>
       </div>
     </footer>
 
