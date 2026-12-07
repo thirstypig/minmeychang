@@ -6,6 +6,13 @@ import { routes, locales, pagePath, setTheme, freezeTransitions, lowContrast, un
 // actually paints on which surface, the one thing a token-level contrast test
 // cannot see (shengchangmd PR #104).
 
+// 90s per test, not the default 30s. Each test hovers every link and button on
+// a page (155 on the archive) and measures after each hover. Measured
+// 2026-12-07: the Chinese archive ran 10–24s in full runs and timed out at
+// 30s twice (once even alone, 31s), so a random timeout could block a deploy
+// (deploy.yml runs these). Headroom only: nothing it checks changed.
+test.describe.configure({ timeout: 90_000 })
+
 async function hoverFailures(page: Page): Promise<string[]> {
   const failures: string[] = []
   const targets = page.locator('a:visible, button:visible')
