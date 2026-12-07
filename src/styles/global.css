@@ -273,9 +273,8 @@ html[lang^='zh'] .prose-story blockquote {
 }
 /* Phones, tightened 2026-12-06 (James, for her and her friends): buttons sized
  * to their words instead of equal thirds, each row stretched to the full
- * width so it still reads as a block (the last row excepted, below). Nine
- * buttons since Home moved to her name (2026-12-07): 3 rows at 375px and at
- * 320px with 1.6x text. Measured nav heights are in docs/decisions.md. The
+ * width so it still reads as a block (the last row excepted, below).
+ * Measured nav heights are in docs/decisions.md. The
  * 40px button height stays: these readers need the tap target more than the
  * pixels. */
 @media (max-width: 39.99rem) {
@@ -401,28 +400,19 @@ html[lang^='zh'] .prose-story blockquote {
 .top-bar-row {
   gap: min(0.375rem, 6px);
 }
-/* Her seal and name, the top bar's link home (2026-12-07). Text capped in px
- * like the rest of the bar, so at 1.6x the line still fits a 320px phone. */
-.top-bar-name {
+/* Her seal, the shortcut home at the start of the top row (2026-12-07):
+ * a 36px seal in a 44px tap target. */
+.top-bar-seal {
   display: inline-flex;
-  flex-wrap: wrap;
   align-items: center;
-  column-gap: 8px;
+  justify-content: center;
+  min-width: 44px;
   min-height: 44px;
-  padding-top: min(0.5rem, 8px);
-  color: var(--text-strong);
-  text-decoration: none;
-  line-height: 1.2;
+  margin-inline-start: -4px;
+  border-radius: 0.375rem;
 }
-.top-bar-name-main {
-  font-size: min(1.125rem, 18px);
-}
-.top-bar-name-other {
-  font-size: min(1rem, 16px);
-  color: var(--text-soft);
-}
-.top-bar-name:hover .top-bar-name-main {
-  color: var(--brand);
+.top-bar-seal:focus-visible {
+  outline: 3px solid var(--brand);
 }
 /* The top bar's Share button (2026-12-06): bordered like the controls beside
  * it, in the brand red, icon and word side by side. After the shared :hover
