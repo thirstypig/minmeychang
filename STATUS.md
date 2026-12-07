@@ -1,5 +1,5 @@
 # STATUS — minmeychang
-Last updated: 2026-12-01
+Last updated: 2026-12-06
 TL;DR: The family's bilingual site for Min Mey Chang is live with ten pages. Numerology is now a public reference page (what it is, her view that it must be taught in person, background, further reading), and her full method and reader moved to a private, unlinked page. A second numerology design pass fixed digits that looked like letters, the fold's missing arrow and small tap targets, and a leading 0 is now skipped. Next: the family confirms the combining rules.
 
 ## What it is
@@ -19,6 +19,7 @@ A static bilingual (English / Traditional Chinese) site honoring Min Mey Chang, 
 - Repo: https://github.com/thirstypig/minmeychang
 
 ## Shipped recently
+- 2026-12-06: Two picks from the 2026-11-23 design review: the photo viewer's close button now says Close / 關閉 instead of a bare ✕, and "Share this page" is capped at 16px text like the other header controls. Both have browser tests (320px phone at 1.6× text, both languages).
 - 2026-12-01: `main` is protected by a GitHub ruleset: a pull request with a green `check` is required, force-pushes and deletion are blocked, and no one can bypass it, admins included.
 - 2026-12-01: The browser tests now gate every deploy, not only pull requests: `deploy.yml` runs them after the build and before the site is uploaded, as the practice site's has since its PR #104.
 - 2026-11-30: Rendered-contrast browser tests: every page, both languages, both themes, at rest and on hover, plus the unlocked Numerology page with a reading open (44 tests, each in Chromium and WebKit; 120 Playwright tests in all). All pass on the current site. They were proven to fail by dimming a dark-mode token, by a hover-only rule, by putting the wrong token on the theme toggle's fill, and by fading only the Numerology result cards. Ported from the shengchangmd testing pilot (PR #104), whose version of this check found a real dark-mode contrast bug.
@@ -39,7 +40,7 @@ A static bilingual (English / Traditional Chinese) site honoring Min Mey Chang, 
 - 2026-11-23: Arcadia Chinese School and Hsi Lai Temple & Buddha's Light pages split out of the archive; four more photos moved to the School page; one photo shown on two pages (`alsoShownOn`). Old links redirect.
 
 ## In progress
-- Nothing open.
+- Mobile top-navigation redesign: on a phone the header takes about 295px (378px at the largest text) before the page title appears. Being designed for her and her friends: older readers, many reading Chinese.
 - `docs/setup-plan.md`: testing plan and module-isolation pilot done; the rest of the feature-folder migration waits until a page is reworked.
 
 ## Open issues / blockers
@@ -50,8 +51,7 @@ A static bilingual (English / Traditional Chinese) site honoring Min Mey Chang, 
 
 ## Next up
 1. Numerology: the family confirms the four combining rules against how she actually reads numbers; each rule is one test case.
-2. Design-review suggestions from the 2026-11-23 handoff, James's pick: a labeled Close button in the photo viewer, and capping "Share this page" at 16px like the other header buttons.
-3. A native speaker's read of the Chinese copy (declined for now by James, 2026-11-23).
+2. A native speaker's read of the Chinese copy (declined for now by James, 2026-11-23).
 
 ## Recent decisions
 - 2026-12-01: Branch protection on `main` has no bypass, not even for admins. Why: agents act through the owner's GitHub account, so an admin bypass would let them push to `main` too. Emergency path: switch the ruleset off in Settings → Rules.
@@ -71,5 +71,4 @@ A static bilingual (English / Traditional Chinese) site honoring Min Mey Chang, 
 - Confirm (with the family) the Numerology reader's four combining rules.
 - Decide whether the 1995 school board line should say she was not elected.
 - Answer the six open questions in the pending-facts file, including the consent question.
-- Pick which design-review suggestions to do from the 2026-11-23 handoff.
 - Pick from the independent numerology review (2026-11-30, after #84), none applied: (1) explain "1 / 7, 2 / 8, 3 / 9" above the digit cards, since the rule that explains them sits much lower; (2) show the conversion in "At a glance" rows ("7 → 1 A starting point"); (3) repeat the entered number as a plate above the reader's result, with a "read another" step; (4) a "Back to the reader" link after each worked example; (5) make the whole "Every digit in full" row tappable; (6) a "Don't have it? Ask the family." line on the passphrase screen; (7) group Further reading into "Her talks" and "Scholarship".

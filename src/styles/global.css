@@ -361,6 +361,10 @@ html[lang^='zh'] .prose-story blockquote {
   padding-inline: 0;
   gap: 0.375rem;
   color: var(--brand);
+  /* Capped like .control-button (design review, 2026-11-23): it shares the
+   * top row with them, so it must not grow past 16px either. Here and not as
+   * a Tailwind class: this file is unlayered and would beat it anyway. */
+  font-size: min(0.875rem, 16px);
 }
 .share-button--quiet:hover {
   border-color: transparent;

@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test'
+import { setTextScale } from './helpers'
 
 test.beforeEach(async ({ page }) => page.setViewportSize({ width: 390, height: 844 }))
 
@@ -22,6 +23,32 @@ test('the photo viewer opens, steps through photos and closes', async ({ page })
   await page.keyboard.press('Escape')
   await expect(viewer).toBeHidden()
 })
+
+// Design review 2026-11-23: a bare ✕ is easy to miss for the readers this site
+// is for, so the viewer's close control says what it does, in both languages.
+for (const { P, label } of [
+  { P: '', label: 'Close' },
+  { P: '/zh-hant', label: '關閉' },
+]) {
+  test(`${P || '/'}: the photo viewer's close button is labeled and fits a 320px phone at 1.6x text`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 })
+    await page.goto(`${P}/archive/#calligraphy-exhibition`)
+    await setTextScale(page, 1.6)
+    const close = page.locator('.lb-close')
+    await expect(close).toBeVisible()
+    await expect(close).toHaveText(new RegExp(label))
+    await expect(close).toHaveAccessibleName(label)
+
+    const box = (await close.boundingBox())!
+    expect(box.x).toBeGreaterThanOrEqual(0)
+    expect(box.y).toBeGreaterThanOrEqual(0)
+    expect(box.x + box.width).toBeLessThanOrEqual(320)
+    expect(box.height).toBeGreaterThanOrEqual(44)
+    await expect(page.locator('.lb-img')).toBeVisible()
+    const img = (await page.locator('.lb-img').boundingBox())!
+    expect(box.y + box.height, 'close button overlaps the photo').toBeLessThanOrEqual(img.y)
+  })
+}
 
 // Photos and sections that moved to their own pages; old links must still
 // land on them (categoryPages in src/data/archive.ts).
