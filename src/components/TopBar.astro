@@ -19,13 +19,13 @@ const t = (key: Parameters<typeof getTranslation>[1]) => getTranslation(locale, 
 
 const otherLocale: Locale = locale === 'en' ? 'zh-hant' : 'en'
 const otherPath = alternatePath(locale, Astro.url.pathname)
-// Her name in this page's script first, then the other.
-const names = [getTranslation(locale, 'siteName'), getTranslation(otherLocale, 'siteName')]
-const nameLangs = [htmlLang[locale], htmlLang[otherLocale]]
+// The seal link's name: hers, then where it goes ("Min Mey Chang: Home").
+const sealLabel =
+  getTranslation(locale, 'siteName') + (locale === 'en' ? ': ' : '：') + t('navHome')
 ---
 
-{/* Her seal and name (the link home), one row of controls (Share, A−, A+,
-    language), then every other page as a button. Tightened 2026-12-06 for her and her friends, older readers who
+{/* One row: her seal (a shortcut home), Share, A−, A+, language. Then
+    every page as a button, Home included. Tightened 2026-12-06 for her and her friends, older readers who
     mostly arrive from a shared link: the bar was 295px tall on a 375px phone
     before the page title. Every page stays visible, because the sideways
     strip used until 2026-11 hid all but three and nothing said the rest
@@ -37,26 +37,22 @@ const nameLangs = [htmlLang[locale], htmlLang[otherLocale]]
   aria-label={t('navLabel')}
 >
   <div class="top-bar mx-auto max-w-[72ch] px-6 pb-3">
-    {/* Her seal and name, the link home (2026-12-07, James's pick). A friend
-        opening a shared link now sees whose site this is before any button,
-        and it replaces the Home button in the grid. Words beside the seal, not
-        the seal alone: older readers know "the logo goes home" less well. */}
-    <a
-      href={routePath(locale, 'home')}
-      class="top-bar-name"
-      data-nav-page
-      aria-current={current === 'home' ? 'page' : undefined}
-    >
-      <NameSeal size={36} priority decorative />
-      <span lang={nameLangs[0]} class="top-bar-name-main">{names[0]}</span>
-      <span lang={nameLangs[1]} class="top-bar-name-other">{names[1]}</span>
-    </a>
-
     {/* flex-wrap stays as a safety net: at 320px and 1.6x text the four
         controls fit one line with a few px to spare (top-nav.spec.ts), and a
         device font that runs wider should wrap, not push the language
         button off-screen. */}
     <div class="top-bar-row flex flex-wrap items-center gap-1.5 py-2">
+      {/* Her seal starts the row as a shortcut home (2026-12-07, James's
+          pick). No written name beside it, to keep this one row; Home / 首頁
+          stays in the grid below, because older readers know "the logo goes
+          home" less well. The link is named "Min Mey Chang: Home" for screen
+          readers; the seal itself is decorative. Never aria-current: the
+          grid's Home button carries that. At 320px and 1.6x text the row
+          needs about 306px of 272 and wraps, the seal staying beside Share. */}
+      <a href={routePath(locale, 'home')} class="top-bar-seal" aria-label={sealLabel} title={sealLabel}>
+        <NameSeal size={36} priority decorative />
+      </a>
+
       {/* Share opens the phone's own share sheet (Messages, LINE, WhatsApp,
           WeChat…) where the browser supports it; elsewhere it copies the
           link. One button rather than a row of brand icons: the sheet lists
@@ -107,7 +103,7 @@ const nameLangs = [htmlLang[locale], htmlLang[otherLocale]]
 
     <ul class="nav-grid list-none p-0">
       {
-        routes.filter((route) => route.id !== 'home').map((route) => (
+        routes.map((route) => (
           <li>
             <a
               href={routePath(locale, route.id)}
