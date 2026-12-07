@@ -290,8 +290,16 @@ html[lang^='zh'] .prose-story blockquote {
   .nav-grid {
     gap: min(0.375rem, 6px);
   }
+  /* 6px, and 16px bar margins below (2026-12-07): with Home gone, the nine
+   * English buttons fit two rows from 375px (measured: 3 rows at 8px/24px
+   * until 430px). 360px phones keep three. Text size unchanged. */
   .nav-grid .nav-button {
-    padding-inline: 8px;
+    padding-inline: 6px;
+  }
+  /* nav > .top-bar, not .top-bar: the base .top-bar rule comes later in this
+   * file and would win a tie. */
+  nav > .top-bar {
+    padding-inline: 16px;
   }
   /* Every row fills the width except the last (2026-12-07): this filler
    * takes the last row's spare room, so a button alone there (Archive, at

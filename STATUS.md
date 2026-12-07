@@ -1,6 +1,6 @@
 # STATUS — minmeychang
 Last updated: 2026-12-07
-TL;DR: The family's bilingual site for Min Mey Chang is live with ten pages. The phone top bar is now one row (her seal as a shortcut home, Share, text size, language) above all ten pages as buttons, with dark mode in the footer: 205px tall on a typical phone, down from 295px. Next: the family confirms the Numerology combining rules.
+TL;DR: The family's bilingual site for Min Mey Chang is live with ten pages. The phone top bar is one row (her seal, which is the link home, Share, text size, language) above nine page buttons in two rows, with dark mode in the footer: 159px tall on a typical phone, down from 295px. Next: the family confirms the Numerology combining rules.
 
 ## What it is
 A static bilingual (English / Traditional Chinese) site honoring Min Mey Chang, an educator, community leader and cultural advocate in Arcadia, California, published by her family.
@@ -19,6 +19,7 @@ A static bilingual (English / Traditional Chinese) site honoring Min Mey Chang, 
 - Repo: https://github.com/thirstypig/minmeychang
 
 ## Shipped recently
+- 2026-12-07: Her seal is now the only link home; the Home button left the page grid so the English menu fits two rows on phones 375px and wider (159px in both languages, down from 205px). Phone button padding and bar margins were tightened slightly; text size is unchanged. Phones narrower than 375px keep three rows.
 - 2026-12-07: Browser-test headroom: the contrast tests (every link hovered) get 90s and the large-text tests 60s, after the Chinese archive contrast test timed out at the 30s default under load. Every deploy runs these, so a random timeout could have blocked one. Nothing they check changed. Both traps from this session are in `docs/solutions/test-failures/playwright-e2e-traps.md`.
 - 2026-12-07: Her seal moved into the top row beside Share, text size and language, as a shortcut home; her written name came off that line, and the Home button is back in the page grid. 205px on a typical phone (Chinese 159px). On a 320px phone at the largest text the row wraps (306px).
 - 2026-12-07: Her seal and name now head the top bar as the link home, in both scripts (her name in the page's language first). The Home button left the page grid, and a button alone on the last row (Archive) keeps its own size instead of stretching across the screen. A flaky navigation test (it didn't wait for each page to load) was fixed.
