@@ -241,8 +241,9 @@ html[lang^='zh'] .prose-story blockquote {
  * control. Below 40rem: "Timeline" is the longest label that must fit a cell
  * there (3.93em; ~4.7em with padding and border), so 5em is the floor; two-word
  * labels ("School" aside, the Chinese ones are two to four characters) wrap.
- * Ten pages (2026-11-30, Numerology added; measured): 3+3+3+1 on a phone; 2
- * across on a 320px phone at 1.6x (five rows); 5+5 from 40rem at normal text. */
+ * Ten pages: 5+5 from 40rem at normal text. Phones use flowing rows instead
+ * (see the 2026-12-06 block below), so this grid applies from 40rem.
+ */
 .nav-grid {
   display: grid;
   gap: 0.5rem;
@@ -268,6 +269,30 @@ html[lang^='zh'] .prose-story blockquote {
   }
   .nav-grid .nav-button {
     min-height: 40px;
+  }
+}
+/* Phones, tightened 2026-12-06 (James, for her and her friends): buttons sized
+ * to their words instead of equal thirds, each row stretched to the full
+ * width so it still reads as a block. Ten pages take 3 rows instead of 4
+ * (Home Story Timeline Service / Talks Numerology School Hsi Lai /
+ * Calligraphy Archive at 375px), and the nav dropped from 295px to about
+ * 200px. Rows are ragged in word count but not in width. The 40px button
+ * height stays: these readers need the tap target more than the pixels. */
+@media (max-width: 39.99rem) {
+  .nav-grid {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .nav-grid > li {
+    flex: 1 1 auto;
+  }
+  /* In px, like the text: as rem they grew at 1.6x and pushed a 320px phone
+   * from 4 rows to 5, with Archive alone on a full-width last row. */
+  .nav-grid {
+    gap: min(0.375rem, 6px);
+  }
+  .nav-grid .nav-button {
+    padding-inline: 8px;
   }
 }
 /* From 40rem "Calligraphy" (5.08em, ~6em with padding and border) sits whole
@@ -351,25 +376,28 @@ html[lang^='zh'] .prose-story blockquote {
   border-color: var(--brand);
   color: var(--brand);
 }
-/* Share this page: borderless, so the page title and the current menu button
- * lead. After the shared .share-button and :hover rules on purpose: same
- * specificity, so order decides, and the base rules would bring back the
- * border and gap. Same height as the other buttons, so it stays easy to tap. */
-.share-button--quiet {
-  border-color: transparent;
-  background: transparent;
-  padding-inline: 0;
+/* The top bar's side padding and gaps, capped in px like its buttons. As rem
+ * (Tailwind's px-6, gap-1.5) they grew with the text-size control: at 1.6x on
+ * a 320px phone the padding alone took 77px, leaving 243px for a 264px row of
+ * Share, A−, A+ and the language button, so it wrapped. Unchanged at normal
+ * text. Here, not in the markup: this file is unlayered and beats Tailwind. */
+.top-bar {
+  padding-inline: min(1.5rem, 24px);
+  padding-bottom: min(0.75rem, 12px);
+}
+.top-bar > .top-bar-row {
+  padding-block: min(0.5rem, 8px);
+}
+.top-bar-row {
+  gap: min(0.375rem, 6px);
+}
+/* The top bar's Share button (2026-12-06): bordered like the controls beside
+ * it, in the brand red, icon and word side by side. After the shared :hover
+ * rule; same specificity, so order decides. */
+.control-button--share {
   gap: 0.375rem;
   color: var(--brand);
-  /* Capped like .control-button (design review, 2026-11-23): it shares the
-   * top row with them, so it must not grow past 16px either. Here and not as
-   * a Tailwind class: this file is unlayered and would beat it anyway. */
-  font-size: min(0.875rem, 16px);
-}
-.share-button--quiet:hover {
-  border-color: transparent;
-  text-decoration: underline;
-  text-underline-offset: 4px;
+  cursor: pointer;
 }
 .nav-button[aria-current='page'] {
   border-color: var(--brand);

@@ -1,6 +1,6 @@
 # STATUS — minmeychang
-Last updated: 2026-12-06
-TL;DR: The family's bilingual site for Min Mey Chang is live with ten pages. Numerology is now a public reference page (what it is, her view that it must be taught in person, background, further reading), and her full method and reader moved to a private, unlinked page. A second numerology design pass fixed digits that looked like letters, the fold's missing arrow and small tap targets, and a leading 0 is now skipped. Next: the family confirms the combining rules.
+Last updated: 2026-12-07
+TL;DR: The family's bilingual site for Min Mey Chang is live with ten pages. The phone top bar was tightened for her and her friends: every page is still a visible button, but the bar is about 30% shorter (295px → 205px on a typical phone), Share sits on one row with text size and language, and dark mode moved to the footer. The photo viewer's close button now says Close / 關閉. Next: the family confirms the Numerology combining rules.
 
 ## What it is
 A static bilingual (English / Traditional Chinese) site honoring Min Mey Chang, an educator, community leader and cultural advocate in Arcadia, California, published by her family.
@@ -19,6 +19,7 @@ A static bilingual (English / Traditional Chinese) site honoring Min Mey Chang, 
 - Repo: https://github.com/thirstypig/minmeychang
 
 ## Shipped recently
+- 2026-12-07: Phone top bar tightened for her and her friends (James's pick of three layouts). Every page stays a visible button; nothing hides behind a menu. One row now holds Share (shortened from "Share this page"), A−, A+ and the language button; page buttons are sized to their words; dark mode moved to the footer with a visible label (Dark mode / 深色模式). The bar went from 295px to 205px on a 375px phone, and from 378px to 256px on a 320px phone at the largest text (Chinese: 247px to 159px). Browser tests pin the height, the one-row controls, all ten pages visible, and the footer switch.
 - 2026-12-06: Two picks from the 2026-11-23 design review: the photo viewer's close button now says Close / 關閉 instead of a bare ✕, and "Share this page" is capped at 16px text like the other header controls. Both have browser tests (320px phone at 1.6× text, both languages).
 - 2026-12-01: `main` is protected by a GitHub ruleset: a pull request with a green `check` is required, force-pushes and deletion are blocked, and no one can bypass it, admins included.
 - 2026-12-01: The browser tests now gate every deploy, not only pull requests: `deploy.yml` runs them after the build and before the site is uploaded, as the practice site's has since its PR #104.
@@ -40,7 +41,7 @@ A static bilingual (English / Traditional Chinese) site honoring Min Mey Chang, 
 - 2026-11-23: Arcadia Chinese School and Hsi Lai Temple & Buddha's Light pages split out of the archive; four more photos moved to the School page; one photo shown on two pages (`alsoShownOn`). Old links redirect.
 
 ## In progress
-- Mobile top-navigation redesign: on a phone the header takes about 295px (378px at the largest text) before the page title appears. Being designed for her and her friends: older readers, many reading Chinese.
+- Nothing open.
 - `docs/setup-plan.md`: testing plan and module-isolation pilot done; the rest of the feature-folder migration waits until a page is reworked.
 
 ## Open issues / blockers
