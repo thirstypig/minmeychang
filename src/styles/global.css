@@ -271,45 +271,39 @@ html[lang^='zh'] .prose-story blockquote {
     min-height: 40px;
   }
 }
-/* Phones, tightened 2026-12-06 (James, for her and her friends): buttons sized
- * to their words instead of equal thirds, each row stretched to the full
- * width so it still reads as a block (the last row excepted, below).
- * Measured nav heights are in docs/decisions.md. The
- * 40px button height stays: these readers need the tap target more than the
- * pixels. */
+/* Phones (James, for her and her friends; 2026-12-06, revised 2026-12-07):
+ * buttons sized to their words, in BALANCED rows. text-wrap: balance evens out
+ * the lines of inline content, so nine buttons split 5/4 on two rows or 3/3/3
+ * on three, never 4/4/1 with Archive alone. That needs inline-block items in a
+ * block container (balance does not apply to flex). Rows are left-aligned
+ * with the seal and Share above. Browsers without text-wrap: balance (Safari
+ * before 17.5) wrap greedily, as before. Measured heights: docs/decisions.md.
+ * The 40px button height stays: these readers need the tap target more than
+ * the pixels. Everything here is in px, like the text: in rem it grew at 1.6x
+ * and added rows. */
 @media (max-width: 39.99rem) {
   .nav-grid {
-    display: flex;
-    flex-wrap: wrap;
+    display: block;
+    text-wrap: balance;
+    /* Cancels the last row's bottom margin. */
+    margin-bottom: calc(-1 * min(0.375rem, 6px));
   }
   .nav-grid > li {
-    flex: 1 1 auto;
+    display: inline-block;
+    margin: 0 min(0.375rem, 6px) min(0.375rem, 6px) 0;
+    vertical-align: top;
   }
-  /* In px, like the text: as rem they grew at 1.6x and pushed a 320px phone
-   * from 4 rows to 5, with Archive alone on a full-width last row. */
-  .nav-grid {
-    gap: min(0.375rem, 6px);
-  }
-  /* 6px, and 16px bar margins below (2026-12-07): with Home gone, the nine
-   * English buttons fit two rows from 375px (measured: 3 rows at 8px/24px
-   * until 430px). 360px phones keep three. Text size unchanged. */
+  /* 4px (James, 2026-12-07): less empty space between the word and the box
+   * edge. Short labels stay about 44px wide. With Home gone and 16px bar
+   * margins below, the nine English buttons fit two rows from 375px. */
   .nav-grid .nav-button {
-    padding-inline: 6px;
+    display: inline-flex;
+    padding-inline: 4px;
   }
   /* nav > .top-bar, not .top-bar: the base .top-bar rule comes later in this
    * file and would win a tie. */
   nav > .top-bar {
     padding-inline: 16px;
-  }
-  /* Every row fills the width except the last (2026-12-07): this filler
-   * takes the last row's spare room, so a button alone there (Archive, at
-   * 375px) keeps its own size instead of stretching into a full-width bar.
-   * The negative margin cancels its gap, so it never wraps to a row of its
-   * own. */
-  .nav-grid::after {
-    content: '';
-    flex: 1000 1 0px;
-    margin-inline-start: calc(-1 * min(0.375rem, 6px));
   }
 }
 /* From 40rem "Calligraphy" (5.08em, ~6em with padding and border) sits whole
