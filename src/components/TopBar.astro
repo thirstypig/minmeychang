@@ -24,8 +24,8 @@ const sealLabel =
   getTranslation(locale, 'siteName') + (locale === 'en' ? ': ' : '：') + t('navHome')
 ---
 
-{/* One row: her seal (a shortcut home), Share, A−, A+, language. Then
-    every page as a button, Home included. Tightened 2026-12-06 for her and her friends, older readers who
+{/* One row: her seal (the link home), Share, A−, A+, language. Then
+    every other page as a button. Tightened 2026-12-06 for her and her friends, older readers who
     mostly arrive from a shared link: the bar was 295px tall on a 375px phone
     before the page title. Every page stays visible, because the sideways
     strip used until 2026-11 hid all but three and nothing said the rest
@@ -42,14 +42,20 @@ const sealLabel =
         device font that runs wider should wrap, not push the language
         button off-screen. */}
     <div class="top-bar-row flex flex-wrap items-center gap-1.5 py-2">
-      {/* Her seal starts the row as a shortcut home (2026-12-07, James's
-          pick). No written name beside it, to keep this one row; Home / 首頁
-          stays in the grid below, because older readers know "the logo goes
-          home" less well. The link is named "Min Mey Chang: Home" for screen
-          readers; the seal itself is decorative. Never aria-current: the
-          grid's Home button carries that. At 320px and 1.6x text the row
-          needs about 306px of 272 and wraps, the seal staying beside Share. */}
-      <a href={routePath(locale, 'home')} class="top-bar-seal" aria-label={sealLabel} title={sealLabel}>
+      {/* Her seal starts the row and is the way home (2026-12-07, James's
+          pick): the Home button left the grid so English fits two rows on a
+          375px phone. No written name beside it, to keep this one row. The
+          link is named "Min Mey Chang: Home" for screen readers; the seal
+          itself is decorative. At 320px and 1.6x text the row needs about
+          306px of 272 and wraps, the seal staying beside Share. */}
+      <a
+        href={routePath(locale, 'home')}
+        class="top-bar-seal"
+        data-nav-page
+        aria-current={current === 'home' ? 'page' : undefined}
+        aria-label={sealLabel}
+        title={sealLabel}
+      >
         <NameSeal size={36} priority decorative />
       </a>
 
@@ -103,7 +109,7 @@ const sealLabel =
 
     <ul class="nav-grid list-none p-0">
       {
-        routes.map((route) => (
+        routes.filter((route) => route.id !== 'home').map((route) => (
           <li>
             <a
               href={routePath(locale, route.id)}

@@ -8,8 +8,8 @@ import { setTextScale } from './helpers'
 // 375px phone (378px at 1.6x text on 320px) before the page title. Now one row
 // of controls (Share, A−, A+, language) above the page buttons, and the
 // rarely used dark-mode switch lives in the footer. Since 2026-12-07 her seal
-// starts that row as a shortcut home (no written name), and Home / 首頁 stays
-// in the grid so there is still a worded way home.
+// starts that row and is the way home; the Home button left the grid
+// (James, 2026-12-07) so English fits two rows on a 375px phone.
 
 const LOCALES = [
   { tag: 'en', P: '', home: 'Home', homeName: 'Min Mey Chang: Home', share: 'Share', dark: 'Dark mode', light: 'Light mode' },
@@ -24,7 +24,7 @@ for (const { tag, P, home, homeName, share, dark, light } of LOCALES) {
     test('the top bar is short enough to show the page title on the first screen', async ({ page }) => {
       await page.setViewportSize({ width: 375, height: 700 })
       await page.goto(P + '/story/')
-      expect(await navHeight(page), 'nav height at 375px, normal text').toBeLessThanOrEqual(220)
+      expect(await navHeight(page), 'nav height at 375px, normal text').toBeLessThanOrEqual(170)
 
       await page.setViewportSize({ width: 320, height: 640 })
       await setTextScale(page, 1.6)
@@ -75,7 +75,7 @@ for (const { tag, P, home, homeName, share, dark, light } of LOCALES) {
       }
     })
 
-    test('her seal is a shortcut home, and Home stays in the grid', async ({ page }) => {
+    test('her seal is the link home; Home is not in the grid', async ({ page }) => {
       await page.goto(P + '/story/')
       const nav = page.locator('nav').first()
       const seal = nav.locator('a.top-bar-seal')
@@ -87,14 +87,25 @@ for (const { tag, P, home, homeName, share, dark, light } of LOCALES) {
       const box = (await seal.boundingBox())!
       expect(box.width).toBeGreaterThanOrEqual(44)
       expect(box.height).toBeGreaterThanOrEqual(44)
+      await expect(seal).not.toHaveAttribute('aria-current', 'page')
 
-      await expect(page.locator('.nav-grid a')).toHaveCount(10)
-      await expect(page.locator('.nav-grid a', { hasText: new RegExp(`^${home}$`) })).toHaveCount(1)
+      await expect(page.locator('.nav-grid a')).toHaveCount(9)
+      await expect(page.locator('.nav-grid a', { hasText: new RegExp(`^${home}$`) })).toHaveCount(0)
 
-      // On Home the grid's Home button is the current page; the seal never is.
       await page.goto(P ? P + '/' : '/')
-      await expect(page.locator('.nav-grid a[aria-current="page"]')).toHaveText(home)
-      await expect(page.locator('nav a.top-bar-seal')).not.toHaveAttribute('aria-current', 'page')
+      await expect(page.locator('nav a.top-bar-seal')).toHaveAttribute('aria-current', 'page')
+    })
+
+    test('the page buttons fit two rows on common phones', async ({ page }) => {
+      const widths = tag === 'en' ? [375, 390] : [360, 375]
+      for (const w of widths) {
+        await page.setViewportSize({ width: w, height: 700 })
+        await page.goto(P + '/story/')
+        const rows = await page
+          .locator('.nav-grid a')
+          .evaluateAll((as) => new Set(as.map((a) => Math.round(a.getBoundingClientRect().top))).size)
+        expect(rows, `rows at ${w}px`).toBe(2)
+      }
     })
 
     test('a button alone on the last row keeps its own size', async ({ page }) => {
