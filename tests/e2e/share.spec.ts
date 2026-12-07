@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-import { stubShare, sharedData } from './helpers'
+import { stubShare, sharedData, setTextScale } from './helpers'
 
 // Promoted from .playwright-mcp/share-check.js. Share buttons send
 // /photo/<id>/, never /<page>#<id>: messaging apps drop the #… part, and
@@ -25,6 +25,18 @@ for (const { tag, P, PRE, copied } of LOCALES) {
       const d = await sharedData(page)
       expect(d?.url).toMatch(new RegExp(`${P}/story/?$`))
       expect(d && 'text' in d).toBe(false)
+    })
+
+    // Design review 2026-11-23: capped at 16px like the other header controls
+    // (.control-button), so the top row still fits a 320px phone at 1.6x.
+    test('"Share this page" is capped at 16px text, like the header controls', async ({ page }) => {
+      await page.goto(P + '/story/')
+      await setTextScale(page, 1.6)
+      const px = (sel: string) =>
+        page.locator(sel).first().evaluate((el) => parseFloat(getComputedStyle(el).fontSize))
+      const share = await px('nav [data-share]')
+      expect(share).toBeLessThanOrEqual(16)
+      expect(share).toBe(await px('nav .control-button'))
     })
 
     test('a photo shares its /photo/ page and her name with the caption', async ({ page }) => {

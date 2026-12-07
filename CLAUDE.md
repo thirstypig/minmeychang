@@ -21,7 +21,7 @@ At the end of every session where anything changed (code, decisions, or plans), 
 - **Lining digits:** Georgia's figures are old-style (its 0 looks like the letter o). Big digits on the numerology pages switch to Times; digits in running text come from a `unicode-range` "Numerology Digits" face in `global.css`, English pages only. A test measures the rendered 0 against the 8.
 - **New Chinese characters** need `npm run fonts`, or they render as empty boxes. The font coverage test catches this.
 - Run `npx vitest run` from the repo root, never with `--root /`. When reading results, grep `Test Files` as well as `Tests`, because an import-time failure only shows up in the first line.
-- **Merging:** a bare `gh pr merge N --squash --delete-branch --admin`. Wait for CI on the PR's head SHA before you merge.
+- **Merging:** a bare `gh pr merge N --squash --delete-branch`. Wait for CI on the PR's head SHA before you merge. `--admin` no longer skips anything: the `main` ruleset has no bypass (see Branch protection), so a red `check` blocks the merge either way.
 
 ## Project
 
