@@ -108,6 +108,30 @@ for (const { tag, P, home, homeName, share, dark, light } of LOCALES) {
       }
     })
 
+    // James, 2026-12-07: no page button alone on a row. Rows are balanced
+    // (text-wrap: balance), so three rows split 3/3/3 and two split 5/4, at
+    // every phone width and text size, instead of 4/4/1.
+    test('no page button sits alone on a row; rows are balanced', async ({ page }) => {
+      for (const w of [320, 360, 375, 390, 414, 430]) {
+        for (const scale of [1, 1.3, 1.6]) {
+          await page.setViewportSize({ width: w, height: 800 })
+          await page.goto(P + '/story/')
+          await setTextScale(page, scale)
+          const counts = await page.locator('.nav-grid a').evaluateAll((as) => {
+            const rows = new Map<number, number>()
+            for (const a of as) {
+              const top = Math.round(a.getBoundingClientRect().top)
+              rows.set(top, (rows.get(top) ?? 0) + 1)
+            }
+            return [...rows.entries()].sort((x, y) => x[0] - y[0]).map((e) => e[1])
+          })
+          const where = `${w}px at ${scale}x: ${counts.join('/')}`
+          expect(counts.at(-1)!, `lone button, ${where}`).toBeGreaterThanOrEqual(2)
+          expect(Math.max(...counts) - Math.min(...counts), `unbalanced, ${where}`).toBeLessThanOrEqual(1)
+        }
+      }
+    })
+
     test('a button alone on the last row keeps its own size', async ({ page }) => {
       for (const [w, scale] of [[375, 1], [320, 1.6]] as const) {
         await page.setViewportSize({ width: w, height: 700 })
