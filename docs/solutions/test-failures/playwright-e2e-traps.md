@@ -69,6 +69,26 @@ Chromium (WebKit happened to pass), because at time zero a transition reports it
 **Not the fix:** a fixed wait, or dropping the transition. **Fix:** `expect.poll` on the
 computed value until it differs from the closed one.
 
+## 7. Counting links right after a click that navigates
+
+`navigation.spec.ts` walked the reading order by clicking "Previous" and then
+counting `a[rel="prev"]` to decide whether to continue. The click returns before
+the next page has loaded, so the count sometimes ran during the load, found 0, and
+ended the walk early: 6 of 18 runs, once an unrelated top-bar change (2026-12-07)
+shifted load timing. Fix: after each click, `waitForURL` to a different path, then
+`waitForLoadState('domcontentloaded')`, before reading anything from the page.
+
+## 8. Heavy specs near the 30-second default
+
+The contrast spec hovers every link and button on a page (155 on the archive) and
+measures after each hover. The Chinese archive ran 10–24s and timed out twice at
+30s (once even run alone). A timing comparison against `main` showed no
+regression, just thin headroom. Since `deploy.yml` runs these tests, a random
+timeout can block a deploy. Fix: `test.describe.configure({ timeout })` at the top
+of the file (90s for contrast, 60s for large text). Confirm it took effect by
+printing `test.info().timeout` from a throwaway test, rather than inferring it
+from a green run.
+
 ## How each test was shown to fail
 
 Each break was made locally and reverted:

@@ -1,6 +1,11 @@
 import { test, expect, type Page } from '@playwright/test'
 import { routes, locales, pagePath, setTextScale, unlock } from './helpers'
 
+// 60s per test, not the default 30s: the hidden Numerology page at 1.6x ran
+// 12s alone and timed out at 32s in a full parallel run (2026-12-07). Headroom
+// only: nothing it checks changed.
+test.describe.configure({ timeout: 60_000 })
+
 // Readers use enlarged text on 320–360px phones. Every page, both languages,
 // four phone widths, three text sizes: nothing may scroll sideways. Promoted
 // from the gitignored .playwright-mcp/page-overflow-check.js, which caught
