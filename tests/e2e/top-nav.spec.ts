@@ -132,6 +132,40 @@ for (const { tag, P, home, homeName, share, dark, light } of LOCALES) {
       }
     })
 
+    // James, 2026-12-07: the buttons stretch to fill each row, so both edges
+    // of the menu line up. The buttons grow; the gaps between them stay 6px.
+    test('the page buttons stretch to fill each row, edge to edge', async ({ page }) => {
+      for (const w of [320, 360, 375, 390, 414, 430]) {
+        for (const scale of [1, 1.3, 1.6]) {
+          await page.setViewportSize({ width: w, height: 800 })
+          await page.goto(P + '/story/')
+          await setTextScale(page, scale)
+          const problems = () =>
+            page.locator('.nav-grid').evaluate((grid) => {
+              const g = grid.getBoundingClientRect()
+              const rows = new Map<number, DOMRect[]>()
+              for (const a of grid.querySelectorAll('a')) {
+                const r = a.getBoundingClientRect()
+                const top = Math.round(r.top)
+                rows.set(top, [...(rows.get(top) ?? []), r])
+              }
+              const out: string[] = []
+              for (const [top, rs] of rows) {
+                rs.sort((x, y) => x.left - y.left)
+                if (Math.abs(rs[0].left - g.left) > 1) out.push(`row ${top} starts ${Math.round(rs[0].left - g.left)}px in`)
+                if (Math.abs(rs.at(-1)!.right - g.right) > 1.5) out.push(`row ${top} ends ${Math.round(g.right - rs.at(-1)!.right)}px short`)
+                for (let i = 1; i < rs.length; i++) {
+                  const gap = rs[i].left - rs[i - 1].right
+                  if (gap > 8) out.push(`row ${top} gap ${Math.round(gap)}px`)
+                }
+              }
+              return out
+            })
+          await expect.poll(problems, { message: `${w}px at ${scale}x` }).toEqual([])
+        }
+      }
+    })
+
     test('a button alone on the last row keeps its own size', async ({ page }) => {
       for (const [w, scale] of [[375, 1], [320, 1.6]] as const) {
         await page.setViewportSize({ width: w, height: 700 })
