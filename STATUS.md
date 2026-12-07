@@ -1,6 +1,6 @@
 # STATUS — minmeychang
 Last updated: 2026-12-07
-TL;DR: The family's bilingual site for Min Mey Chang is live with ten pages. The phone top bar was tightened for her and her friends: every page is still a visible button, but the bar is about 30% shorter (295px → 205px on a typical phone), Share sits on one row with text size and language, and dark mode moved to the footer. The photo viewer's close button now says Close / 關閉. Next: the family confirms the Numerology combining rules.
+TL;DR: The family's bilingual site for Min Mey Chang is live with ten pages. The phone top bar now opens with her seal and name as the link home, then one row of controls (Share, text size, language) and the other nine pages as buttons, with dark mode in the footer. It is 256px tall on a typical phone, down from 295px, and a friend arriving from a shared link sees whose site it is first. Next: the family confirms the Numerology combining rules.
 
 ## What it is
 A static bilingual (English / Traditional Chinese) site honoring Min Mey Chang, an educator, community leader and cultural advocate in Arcadia, California, published by her family.
@@ -19,6 +19,7 @@ A static bilingual (English / Traditional Chinese) site honoring Min Mey Chang, 
 - Repo: https://github.com/thirstypig/minmeychang
 
 ## Shipped recently
+- 2026-12-07: Her seal and name now head the top bar as the link home, in both scripts (her name in the page's language first). The Home button left the page grid, and a button alone on the last row (Archive) keeps its own size instead of stretching across the screen. A flaky navigation test (it didn't wait for each page to load) was fixed.
 - 2026-12-07: Phone top bar tightened for her and her friends (James's pick of three layouts). Every page stays a visible button; nothing hides behind a menu. One row now holds Share (shortened from "Share this page"), A−, A+ and the language button; page buttons are sized to their words; dark mode moved to the footer with a visible label (Dark mode / 深色模式). The bar went from 295px to 205px on a 375px phone, and from 378px to 256px on a 320px phone at the largest text (Chinese: 247px to 159px). Browser tests pin the height, the one-row controls, all ten pages visible, and the footer switch.
 - 2026-12-06: Two picks from the 2026-11-23 design review: the photo viewer's close button now says Close / 關閉 instead of a bare ✕, and "Share this page" is capped at 16px text like the other header controls. Both have browser tests (320px phone at 1.6× text, both languages).
 - 2026-12-01: `main` is protected by a GitHub ruleset: a pull request with a green `check` is required, force-pushes and deletion are blocked, and no one can bypass it, admins included.

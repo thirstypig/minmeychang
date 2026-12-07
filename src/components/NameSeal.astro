@@ -5,9 +5,12 @@ interface Props {
   /** Set on the one instance that is the page's primary mark, so it is not
    *  lazy-loaded below a fold it sits above. */
   priority?: boolean
+  /** Where her name is written right beside the seal (the top bar's link
+   *  home), so screen readers don't read it twice. */
+  decorative?: boolean
 }
 
-const { size = 56, class: className = '', priority = false } = Astro.props
+const { size = 56, class: className = '', priority = false, decorative = false } = Astro.props
 ---
 
 {/* Her actual 印泥 chop — the cinnabar seal stamped on Chinese calligraphy,
@@ -32,7 +35,7 @@ const { size = 56, class: className = '', priority = false } = Astro.props
   width={size}
   height={size}
   class={className}
-  alt="張馬敏妹"
+  alt={decorative ? '' : '張馬敏妹'}
   loading={priority ? 'eager' : 'lazy'}
   fetchpriority={priority ? 'high' : undefined}
   decoding="async"

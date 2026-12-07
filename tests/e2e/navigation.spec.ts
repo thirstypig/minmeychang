@@ -9,20 +9,32 @@ for (const locale of locales) {
   test(`${locale}: the menu lists every page and marks the current one`, async ({ page }) => {
     for (const route of routes) {
       await page.goto(pagePath(locale, route.id))
-      const links = page.locator('.nav-grid a')
+      // The top bar's page links: her name (home, since 2026-12-07) plus the grid.
+      const links = page.locator('[data-nav-page]')
       await expect(links).toHaveCount(routes.length)
-      const current = page.locator('.nav-grid a[aria-current="page"]')
+      const current = page.locator('[data-nav-page][aria-current="page"]')
       await expect(current).toHaveCount(1)
       expect(norm((await current.getAttribute('href'))!)).toBe(norm(pagePath(locale, route.id)))
     }
   })
+
+  // Waits for the new page after each click. Without it the next count of
+  // rel links could run while the page was still loading, find 0 and end the
+  // walk early (6 of 18 runs, 2026-12-07, once the top bar's seal changed
+  // load timing).
+  async function step(page: import('@playwright/test').Page, rel: 'next' | 'prev') {
+    const before = strip(page.url())
+    await page.locator(`a[rel="${rel}"]`).click()
+    await page.waitForURL((u) => strip(u.toString()) !== before)
+    await page.waitForLoadState('domcontentloaded')
+  }
 
   test(`${locale}: next and previous walk the whole reading order`, async ({ page }) => {
     const expected = readingOrder.map((r) => norm(pagePath(locale, r.id)))
     await page.goto(pagePath(locale, readingOrder[0]!.id))
     const forward = [strip(page.url())]
     while ((await page.locator('a[rel="next"]').count()) > 0) {
-      await page.locator('a[rel="next"]').click()
+      await step(page, 'next')
       forward.push(strip(page.url()))
       expect(forward.length, 'next links loop').toBeLessThanOrEqual(expected.length)
     }
@@ -30,7 +42,7 @@ for (const locale of locales) {
 
     const backward = [strip(page.url())]
     while ((await page.locator('a[rel="prev"]').count()) > 0) {
-      await page.locator('a[rel="prev"]').click()
+      await step(page, 'prev')
       backward.push(strip(page.url()))
       expect(backward.length, 'previous links loop').toBeLessThanOrEqual(expected.length)
     }
