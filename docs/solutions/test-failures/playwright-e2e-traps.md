@@ -89,6 +89,14 @@ of the file (90s for contrast, 60s for large text). Confirm it took effect by
 printing `test.info().timeout` from a throwaway test, rather than inferring it
 from a green run.
 
+## 9. Reusing a class for a new element breaks an old test's locator
+
+**Symptom (2026-12-07, PR #101):** `numerology-pages › "Read your own number" jumps to the reader` went red in both browsers with a strict-mode violation, on a change that did not touch that link.
+
+**Cause:** the test clicked `.numerology-jump`. The new "Read your own number" links after each worked example reused that class for its look, so the locator matched three elements, and Playwright refuses to act on an ambiguous locator.
+
+**Fix:** the old test now targets the top link (`.numerology-jump:not(.numerology-to-reader)`), and the new links carry their own class for their own test. Before giving a new element an existing style class, grep the specs for that class: a style class doubles as a test hook here.
+
 ## How each test was shown to fail
 
 Each break was made locally and reverted:
