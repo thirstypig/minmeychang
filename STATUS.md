@@ -1,6 +1,6 @@
 # STATUS — minmeychang
 Last updated: 2026-12-07
-TL;DR: The family's bilingual site for Min Mey Chang is live with ten pages. The phone top bar is one row (her seal, which is the link home, Share, text size, language) above nine page buttons in two rows, with dark mode in the footer: 159px tall on a typical phone, down from 295px. Next: the family confirms the Numerology combining rules.
+TL;DR: The family's bilingual site for Min Mey Chang is live with ten pages. The phone top bar is one row (her seal, which is the link home, Share, text size, language) above nine page buttons in balanced rows that stretch edge to edge (never one button alone), with dark mode in the footer: 159px tall on a typical phone, down from 295px. Next: the family confirms the Numerology combining rules.
 
 ## What it is
 A static bilingual (English / Traditional Chinese) site honoring Min Mey Chang, an educator, community leader and cultural advocate in Arcadia, California, published by her family.
@@ -11,7 +11,7 @@ A static bilingual (English / Traditional Chinese) site honoring Min Mey Chang, 
 ## Stack & hosting
 - Astro 7 + Tailwind v4, `@astrojs/sitemap` (en / zh-hant i18n), TypeScript, Vitest, Playwright (Chromium and WebKit).
 - Postbuild guards: `verify-css.mjs`, `verify-no-notes.mjs`. Asset scripts for fonts, thumbnails, icons, scans. Local archive editor (`npm run admin`); dev port 3170.
-- GitHub Pages via `deploy.yml` (typecheck, test, build, 120 Playwright end-to-end tests each run in Chromium and WebKit, then deploy, on push to `main`); `ci.yml` runs the same checks on pull requests (`npm run test:e2e` for the browser tests).
+- GitHub Pages via `deploy.yml` (typecheck, test, build, 142 Playwright end-to-end tests each run in Chromium and WebKit, then deploy, on push to `main`); `ci.yml` runs the same checks on pull requests (`npm run test:e2e` for the browser tests).
 - DNS at Squarespace, apex A records. Search indexing ON (`ALLOW_INDEXING: 'true'`).
 
 ## URLs
@@ -61,6 +61,7 @@ A static bilingual (English / Traditional Chinese) site honoring Min Mey Chang, 
 2. A native speaker's read of the Chinese copy (declined for now by James, 2026-11-23).
 
 ## Recent decisions
+- 2026-12-07: Phone menu buttons stretch to fill each row, rows balanced so no button sits alone. Why: James's call over left-aligned; a small TopBar script does the stretching, since CSS cannot both balance and stretch.
 - 2026-12-01: Branch protection on `main` has no bypass, not even for admins. Why: agents act through the owner's GitHub account, so an admin bypass would let them push to `main` too. Emergency path: switch the ruleset off in Settings → Rules.
 - 2026-11-30: A 0 at the start of a number is skipped in the reader, and first place still means the number's own first digit, so the 9 in a 09… mobile reads as 3. Why: a leading 0 has nothing before it to multiply (James's call).
 - 2026-11-30: Numerology's public page shows no method; the method lives on a private page behind a soft passphrase. Why: she believed it has to be talked through in person. The gate keeps casual visitors out but is not secrecy, since the repo is public.
