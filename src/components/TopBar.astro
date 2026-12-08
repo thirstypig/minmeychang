@@ -17,6 +17,9 @@ interface Props {
 const { locale, current } = Astro.props
 const t = (key: Parameters<typeof getTranslation>[1]) => getTranslation(locale, key)
 
+// The page's text column (see Page.astro), so the bar's edges line up with the
+// text on desktop (design review, 2026-12-07; was 72ch for both languages).
+const measure = locale === 'en' ? 'max-w-[68ch]' : 'max-w-[36em]'
 const otherLocale: Locale = locale === 'en' ? 'zh-hant' : 'en'
 const otherPath = alternatePath(locale, Astro.url.pathname)
 // The seal link's name: hers, then where it goes ("Min Mey Chang: Home").
@@ -36,7 +39,7 @@ const sealLabel =
   style="border-color: var(--rule)"
   aria-label={t('navLabel')}
 >
-  <div class="top-bar mx-auto max-w-[72ch] px-6 pb-3">
+  <div class={`top-bar mx-auto ${measure} px-6 pb-3`}>
     {/* flex-wrap stays as a safety net: at 320px and 1.6x text the four
         controls fit one line with a few px to spare (top-nav.spec.ts), and a
         device font that runs wider should wrap, not push the language
@@ -85,14 +88,14 @@ const sealLabel =
         data-type-scale="down"
         class="control-button"
         aria-label={t('textSmaller')}
-        title={t('textSmaller')}>A−</button
+        title={t('textSmaller')}>{t('textSmallerShort')}</button
       >
       <button
         type="button"
         data-type-scale="up"
         class="control-button"
         aria-label={t('textLarger')}
-        title={t('textLarger')}>A+</button
+        title={t('textLarger')}>{t('textLargerShort')}</button
       >
 
       <a

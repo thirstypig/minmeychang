@@ -12,14 +12,15 @@ import { setTextScale } from './helpers'
 // (James, 2026-12-07) so English fits two rows on a 375px phone.
 
 const LOCALES = [
-  { tag: 'en', P: '', home: 'Home', homeName: 'Min Mey Chang: Home', share: 'Share', dark: 'Dark mode', light: 'Light mode' },
-  { tag: 'zh', P: '/zh-hant', home: '首頁', homeName: '張馬敏妹：首頁', share: '分享', dark: '深色模式', light: '淺色模式' },
+  // dark / light: the footer toggle names what tapping does (James, 2026-12-07).
+  { tag: 'en', P: '', home: 'Home', homeName: 'Min Mey Chang: Home', share: 'Share', dark: 'Switch to dark mode', light: 'Switch to light mode', smaller: 'A−', larger: 'A+', husband: 'Her husband: ' },
+  { tag: 'zh', P: '/zh-hant', home: '首頁', homeName: '張馬敏妹：首頁', share: '分享', dark: '切換為深色模式', light: '切換為淺色模式', smaller: '字小', larger: '字大', husband: '夫婿：' },
 ] as const
 
 const navHeight = (page: import('@playwright/test').Page) =>
   page.locator('nav').first().evaluate((n) => Math.round(n.getBoundingClientRect().height))
 
-for (const { tag, P, home, homeName, share, dark, light } of LOCALES) {
+for (const { tag, P, home, homeName, share, dark, light, smaller, larger, husband } of LOCALES) {
   test.describe(tag, () => {
     test('the top bar is short enough to show the page title on the first screen', async ({ page }) => {
       await page.setViewportSize({ width: 375, height: 700 })
@@ -175,6 +176,75 @@ for (const { tag, P, home, homeName, share, dark, light } of LOCALES) {
         const last = (await page.locator('.nav-grid li:last-child a').boundingBox())!
         expect(last.width, `last button at ${w}px, ${scale}x`).toBeLessThan(grid.width * 0.45)
       }
+    })
+
+    // Design review, 2026-12-07 (James accepted all items).
+    test('phone page buttons are at least 44px tall', async ({ page }) => {
+      for (const [w, scale] of [[375, 1], [320, 1.6]] as const) {
+        await page.setViewportSize({ width: w, height: 800 })
+        await page.goto(P + '/story/')
+        await setTextScale(page, scale)
+        const heights = await page.locator('.nav-grid a').evaluateAll((as) => as.map((a) => a.getBoundingClientRect().height))
+        expect(Math.min(...heights), `${w}px at ${scale}x`).toBeGreaterThanOrEqual(44)
+      }
+    })
+
+    test('in dark mode every button outline stands out 3:1 from the page', async ({ page }) => {
+      await page.emulateMedia({ colorScheme: 'dark' })
+      await page.setViewportSize({ width: 390, height: 800 })
+      await page.goto(P + '/story/')
+      const ratios = await page.evaluate(() => {
+        const lum = (c: string) => {
+          const [r, g, b] = (c.match(/[\d.]+/g) ?? []).slice(0, 3).map(Number).map((v) => {
+            const x = v / 255
+            return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4
+          })
+          return 0.2126 * r + 0.7152 * g + 0.0722 * b
+        }
+        const bg = lum(getComputedStyle(document.documentElement).backgroundColor)
+        const sel = '.nav-grid a:not([aria-current]), nav .control-button'
+        return [...document.querySelectorAll(sel)].map((el) => {
+          const l = lum(getComputedStyle(el).borderTopColor)
+          return { el: el.textContent!.trim(), ratio: (Math.max(l, bg) + 0.05) / (Math.min(l, bg) + 0.05) }
+        })
+      })
+      for (const { el, ratio } of ratios) expect(ratio, el).toBeGreaterThanOrEqual(3)
+    })
+
+    test('in dark mode the seal sits on a light paper tile; in light mode, no tile', async ({ page }) => {
+      const tile = () => page.locator('nav a.top-bar-seal').evaluate((a) => getComputedStyle(a).backgroundColor)
+      await page.emulateMedia({ colorScheme: 'dark' })
+      await page.goto(P + '/story/')
+      const dark = (await tile()).match(/[\d.]+/g)!.map(Number)
+      expect(Math.min(...dark.slice(0, 3)), 'dark tile is light').toBeGreaterThan(200)
+      await page.emulateMedia({ colorScheme: 'light' })
+      await page.goto(P + '/story/')
+      expect(await tile()).toBe('rgba(0, 0, 0, 0)')
+    })
+
+    test('the text-size buttons read as text size in this language', async ({ page }) => {
+      await page.setViewportSize({ width: 375, height: 700 })
+      await page.goto(P + '/story/')
+      await expect(page.locator('nav [data-type-scale="down"]')).toHaveText(smaller)
+      await expect(page.locator('nav [data-type-scale="up"]')).toHaveText(larger)
+    })
+
+    test('on desktop the menu lines up with the page text column', async ({ page }) => {
+      for (const w of [800, 1440]) {
+        await page.setViewportSize({ width: w, height: 900 })
+        await page.goto(P + '/story/')
+        const grid = (await page.locator('.nav-grid').boundingBox())!
+        const text = (await page.locator('main h1').boundingBox())!
+        expect(Math.abs(grid.x - text.x), `left edge at ${w}px`).toBeLessThanOrEqual(1)
+        expect(Math.abs(grid.x + grid.width - (text.x + text.width)), `right edge at ${w}px`).toBeLessThanOrEqual(1)
+      }
+    })
+
+    test("the footer's family labels use this language's colon", async ({ page }) => {
+      await page.goto(P + '/story/')
+      const footer = (await page.locator('footer').innerText()).replace(/\s+/g, ' ')
+      expect(footer).toContain(husband.trimEnd())
+      if (tag === 'zh') expect(footer).not.toMatch(/[夫婿子孫輩]:/)
     })
 
     test('dark mode is switched from the footer, with a visible label, and the choice sticks', async ({ page }) => {

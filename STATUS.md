@@ -11,7 +11,7 @@ A static bilingual (English / Traditional Chinese) site honoring Min Mey Chang, 
 ## Stack & hosting
 - Astro 7 + Tailwind v4, `@astrojs/sitemap` (en / zh-hant i18n), TypeScript, Vitest, Playwright (Chromium and WebKit).
 - Postbuild guards: `verify-css.mjs`, `verify-no-notes.mjs`. Asset scripts for fonts, thumbnails, icons, scans. Local archive editor (`npm run admin`); dev port 3170.
-- GitHub Pages via `deploy.yml` (typecheck, test, build, 142 Playwright end-to-end tests each run in Chromium and WebKit, then deploy, on push to `main`); `ci.yml` runs the same checks on pull requests (`npm run test:e2e` for the browser tests).
+- GitHub Pages via `deploy.yml` (typecheck, test, build, 154 Playwright end-to-end tests each run in Chromium and WebKit, then deploy, on push to `main`); `ci.yml` runs the same checks on pull requests (`npm run test:e2e` for the browser tests).
 - DNS at Squarespace, apex A records. Search indexing ON (`ALLOW_INDEXING: 'true'`).
 
 ## URLs
@@ -19,6 +19,7 @@ A static bilingual (English / Traditional Chinese) site honoring Min Mey Chang, 
 - Repo: https://github.com/thirstypig/minmeychang
 
 ## Shipped recently
+- 2026-12-07: Design review fixes: 44px phone menu buttons; dark mode button outlines and a paper tile behind her seal; "Switch to dark mode" wording; 字小 / 字大 text-size labels on Chinese pages; desktop top bar lines up with the text; full-width Chinese colons in the footer; 家人製作 instead of 建置.
 - 2026-12-07: Phone menu buttons stretch so each row runs edge to edge (rows still balanced).
 - 2026-12-07: Phone menu rows are balanced, so no page button sits alone on a row (5/4 or 3/3/3 at every phone width and text size), and the buttons' inner padding is tighter.
 - 2026-12-07: Her seal is now the only link home; the Home button left the page grid so the English menu fits two rows on phones 375px and wider (159px in both languages, down from 205px). Phone button padding and bar margins were tightened slightly; text size is unchanged. Phones narrower than 375px keep three rows.
@@ -47,7 +48,7 @@ A static bilingual (English / Traditional Chinese) site honoring Min Mey Chang, 
 - 2026-11-23: Arcadia Chinese School and Hsi Lai Temple & Buddha's Light pages split out of the archive; four more photos moved to the School page; one photo shown on two pages (`alsoShownOn`). Old links redirect.
 
 ## In progress
-- Nothing open.
+- Visual privacy re-check of archive photos added after the 2026-08-05 review (addresses, plates, children's faces, living relatives' names). Photo metadata already verified clean: no GPS in any of the 299 public images (2026-12-07).
 - `docs/setup-plan.md`: testing plan and module-isolation pilot done; the rest of the feature-folder migration waits until a page is reworked.
 
 ## Open issues / blockers

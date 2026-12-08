@@ -13,12 +13,24 @@ describe('design-review fixes', () => {
     expect(getTranslation('zh-hant', 'share')).toBe('分享')
   })
 
-  // Symbols like the theme toggle's ☾, so they live in the component rather
-  // than ui.ts (whose locale test rejects a Chinese value equal to English).
-  it('names the text-size buttons as controls, not a bare letter', () => {
+  // Was a source check for the bare "A−" / "A+" (2026-11-23). Since the
+  // 2026-12-07 design review (James's pick) Chinese pages say 字小 / 字大,
+  // because "A" may not read as text size to a Chinese-first reader.
+  it('labels the text-size buttons in each language', () => {
+    expect(getTranslation('en', 'textSmallerShort')).toBe('A−')
+    expect(getTranslation('en', 'textLargerShort')).toBe('A+')
+    expect(getTranslation('zh-hant', 'textSmallerShort')).toBe('字小')
+    expect(getTranslation('zh-hant', 'textLargerShort')).toBe('字大')
     const bar = readFileSync('src/components/TopBar.astro', 'utf8')
-    expect(bar).toMatch(/data-type-scale="down"[\s\S]*?>A−</)
-    expect(bar).toMatch(/data-type-scale="up"[\s\S]*?>A\+</)
+    expect(bar).toContain("t('textSmallerShort')")
+    expect(bar).toContain("t('textLargerShort')")
+  })
+
+  // 建置 reads as IT wording ("built"); James picked 製作 (2026-12-07).
+  it('says the family made the site, not built it', () => {
+    expect(getTranslation('zh-hant', 'publishedBy')).toBe('家人製作')
+    const zh = readFileSync('src/i18n/ui.ts', 'utf8')
+    expect(zh).not.toContain('建置')
   })
 
   it('has a back-to-top label and a decade-jump label in both languages', () => {
