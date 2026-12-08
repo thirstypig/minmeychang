@@ -9,7 +9,6 @@ import {
   suppliedItems,
   type ArchiveItem,
 } from '../data/archive'
-import { linkableAccounts } from '../data/media'
 import { getTranslation, photoSharePrefix, type Locale } from '../i18n/ui'
 import { routePath } from '../i18n/routes'
 import { photoShareBase } from '../data/photo-links'
@@ -277,30 +276,6 @@ const photoCount = (items: ArchiveItem[]) => items.filter((i) => i.asset).length
     </div>
   </dialog>
 </div>
-
-{
-  linkableAccounts.length > 0 && (
-    <section class="mt-16">
-      <h2 class="text-lg" style="color: var(--brand)">
-        {t('mediaHeading')}
-      </h2>
-      <ul class="mt-4 space-y-2 list-none p-0">
-        {linkableAccounts.map((account) => (
-          <li>
-            <a
-              href={account.url}
-              rel="noopener me"
-              class="underline underline-offset-4"
-              style="color: var(--brand)"
-            >
-              {pick({ en: account.en, zhHant: account.zhHant })}
-            </a>
-          </li>
-        ))}
-      </ul>
-    </section>
-  )
-}
 
 <style>
   .archive-nav {
