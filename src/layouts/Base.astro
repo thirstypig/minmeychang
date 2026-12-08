@@ -179,7 +179,7 @@ const indexable = allowIndexing && reviewed[locale] && !hidden
         {
           spouse && (
             <p style="color: var(--text-soft)">
-              {t('husbandLead')}:{' '}
+              {t('husbandLead')}{t('leadColon')}
               <a
                 href={spouse.url}
                 rel="noopener"
@@ -197,7 +197,7 @@ const indexable = allowIndexing && reviewed[locale] && !hidden
         {
           children.length > 0 && (
             <p class="mt-2" style="color: var(--text-soft)">
-              {t('sonsLead')}:{' '}
+              {t('sonsLead')}{t('leadColon')}
               {children.map((member, index) => (
                 <>
                   {index > 0 && <span aria-hidden="true">{' · '}</span>}
@@ -224,7 +224,7 @@ const indexable = allowIndexing && reviewed[locale] && !hidden
         {
           grandchildren.length > 0 && (
             <p class="mt-2" style="color: var(--text-soft)">
-              {t('grandchildrenLead')}:{' '}
+              {t('grandchildrenLead')}{t('leadColon')}
               {grandchildren.map((member, index) => (
                 <>
                   {index > 0 && <span aria-hidden="true">{' · '}</span>}
