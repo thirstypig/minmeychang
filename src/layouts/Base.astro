@@ -12,6 +12,7 @@ import {
 import { type RouteId } from '../i18n/routes'
 import { spouse, children, grandchildren } from '../data/family'
 import NameSeal from '../components/NameSeal.astro'
+import { linkableAccounts } from '../data/media'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { createHash } from 'node:crypto'
@@ -237,6 +238,30 @@ const indexable = allowIndexing && reviewed[locale] && !hidden
                     {/* No nameZhHant for any of them, and none is invented —
                         their sites publish Latin names only. */}
                     <span lang="en">{member.name}</span>
+                  </a>
+                </>
+              ))}
+            </p>
+          )
+        }
+
+        {/* Her own accounts (James, 2026-12-07), moved here from the bottom
+            of the Archive so every page carries them. rel="me" tells search
+            engines these are the same person. Data and consent: media.ts. */}
+        {
+          linkableAccounts.length > 0 && (
+            <p class="mt-2" style="color: var(--text-soft)" data-socials>
+              {t('mediaHeading')}{t('leadColon')}
+              {linkableAccounts.map((account, index) => (
+                <>
+                  {index > 0 && <span aria-hidden="true">{' · '}</span>}
+                  <a
+                    href={account.url}
+                    rel="noopener me"
+                    class="tap-target underline underline-offset-4"
+                    style="color: var(--brand)"
+                  >
+                    {locale === 'en' ? account.en : account.zhHant}
                   </a>
                 </>
               ))}

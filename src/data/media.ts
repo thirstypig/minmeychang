@@ -22,22 +22,16 @@ export type MediaAccount = {
   note?: string
 }
 
+// Order is the footer's order: Facebook, Instagram, then the two channels.
+// Labels are short because they sit on one footer line.
 export const mediaAccounts: MediaAccount[] = [
   {
-    id: 'youtube-health',
-    url: 'https://www.youtube.com/@minmeychang',
-    en: 'YouTube — health and wellbeing talks',
-    zhHant: 'YouTube — 養生講座',
+    id: 'facebook',
+    url: 'https://www.facebook.com/minmey.chang',
+    en: 'Facebook',
+    zhHant: 'Facebook',
     confirmed: true,
-    note: 'Channel title "Min Mey Chang 張馬敏妹". Active, with videos reaching 2.1K views, where she presents as 張校長 / Principal Chang. Independently corroborates her Chinese name. Verified to exist 2026-08-05; awaiting her confirmation that she wants it linked from this site.',
-  },
-  {
-    id: 'youtube-family',
-    url: 'https://www.youtube.com/@minmeychang9273',
-    en: 'YouTube — family videos',
-    zhHant: 'YouTube — 家庭影片',
-    confirmed: false,
-    note: 'Channel title "Min Mey Chang". Contains family material — "Chang family", "Oregon trip", "Peter chang speeches" — at 46–100 views. Reads as personal rather than public-facing. Confirm she intends this to be findable BEFORE linking it; a tribute site pointing at it would make it considerably more discoverable than it is today.',
+    note: 'Supplied by James 2026-12-07 for the footer.',
   },
   {
     id: 'instagram',
@@ -47,7 +41,23 @@ export const mediaAccounts: MediaAccount[] = [
     confirmed: true,
     note: 'Public account, 690 followers, posts from March 2023 to December 2025. Verified public without login 2026-08-05.',
   },
+  {
+    id: 'youtube-health',
+    url: 'https://www.youtube.com/@minmeychang',
+    en: 'YouTube (health talks)',
+    zhHant: 'YouTube（養生講座）',
+    confirmed: true,
+    note: 'Channel title "Min Mey Chang 張馬敏妹". Active, with videos reaching 2.1K views, where she presents as 張校長 / Principal Chang. Independently corroborates her Chinese name. Verified to exist 2026-08-05; linked since then.',
+  },
+  {
+    id: 'youtube-family',
+    url: 'https://www.youtube.com/@minmeychang9273',
+    en: 'YouTube (family videos)',
+    zhHant: 'YouTube（家庭影片）',
+    confirmed: true,
+    note: 'Channel title "Min Mey Chang". Contains family material — "Chang family", "Oregon trip", "Peter chang speeches" — at 46–100 views. Reads as personal rather than public-facing. LINKED 2026-12-07 with James\'s consent, knowing a link from this site makes it far more discoverable.',
+  },
 ]
 
-/** Only accounts she has confirmed may be linked from the site. */
+/** Only confirmed accounts are linked: the footer and the Person's sameAs. */
 export const linkableAccounts = mediaAccounts.filter((a) => a.confirmed)

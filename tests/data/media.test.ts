@@ -1,32 +1,20 @@
 import { describe, expect, it } from 'vitest'
 import { mediaAccounts, linkableAccounts } from '../../src/data/media'
 
-// The regression this prevents, concretely: someone flips `confirmed` to true
-// on the family channel — by tidying, by copy-paste, by assuming the flags
-// should match — and a channel holding "Chang family", "Oregon trip" and
-// "Peter chang speeches" at 46-100 views becomes linked from an indexed
-// tribute site. Nothing else in the build would object.
-//
-// This is a consent gate, not a config value. It is the only account she has
-// not agreed to publish.
+// The family channel (@minmeychang9273: "Chang family", "Oregon trip",
+// "Peter chang speeches" at 46-100 views) was held back for consent until
+// 2026-12-07, when James chose to link it. Until then these tests failed any
+// attempt to link it. Now they keep the decision on record: the channel stays
+// in the data, and its note must say when and on whose word it was linked.
 
 const FAMILY_CHANNEL = 'youtube-family'
 
 describe('media accounts', () => {
-  it('the family video channel is NOT linkable', () => {
-    const linked = linkableAccounts.map((a) => a.id)
-    expect(
-      linked,
-      'the @minmeychang9273 family channel is being linked from the site — she has not consented to this'
-    ).not.toContain(FAMILY_CHANNEL)
-  })
-
-  it('the family channel still exists in the data, so the question stays visible', () => {
-    // Deleting it would "fix" the test while losing the open consent question.
+  it('the family channel is linked, and its note records the consent', () => {
     const family = mediaAccounts.find((a) => a.id === FAMILY_CHANNEL)
-    expect(family, 'the family channel entry was removed rather than left unconfirmed').toBeTruthy()
-    expect(family!.confirmed).toBe(false)
-    expect(family!.note, 'the consent rationale was dropped').toBeTruthy()
+    expect(family, 'the family channel entry was removed').toBeTruthy()
+    expect(linkableAccounts.map((a) => a.id)).toContain(FAMILY_CHANNEL)
+    expect(family!.note, 'the consent record was dropped from the note').toMatch(/LINKED 2026-12-07 with James/)
   })
 
   it('linkableAccounts contains only confirmed accounts', () => {
