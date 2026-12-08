@@ -118,7 +118,8 @@ test.describe('hidden page design fixes', () => {
 
   test('"Read your own number" jumps to the reader', async ({ page }) => {
     await unlock(page)
-    await page.locator('.numerology-jump').click()
+    // The top link; the same style also follows each worked example (2026-12-07).
+    await page.locator('.numerology-jump:not(.numerology-to-reader)').click()
     await expect
       .poll(() => page.locator('#numerology-input').evaluate((el) => {
         const r = el.getBoundingClientRect()

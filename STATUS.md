@@ -1,6 +1,6 @@
 # STATUS — minmeychang
 Last updated: 2026-12-07
-TL;DR: The family's bilingual site for Min Mey Chang is live with ten pages. The phone top bar is one row (her seal, which is the link home, Share, text size, language) above nine page buttons in balanced rows that stretch edge to edge (never one button alone), with dark mode in the footer: 159px tall on a typical phone, down from 295px. Every page's footer now links her Facebook, Instagram and both YouTube channels. Next: three small Numerology reader improvements James picked.
+TL;DR: The family's bilingual site for Min Mey Chang is live with ten pages. The phone top bar is one row (her seal, which is the link home, Share, text size, language) above nine page buttons in balanced rows that stretch edge to edge (never one button alone), with dark mode in the footer: 159px tall on a typical phone, down from 295px. Every page's footer now links her Facebook, Instagram and both YouTube channels, and the private Numerology reader shows the typed number as a plate with a "read another" button. Nothing is waiting on James.
 
 ## What it is
 A static bilingual (English / Traditional Chinese) site honoring Min Mey Chang, an educator, community leader and cultural advocate in Arcadia, California, published by her family.
@@ -11,7 +11,7 @@ A static bilingual (English / Traditional Chinese) site honoring Min Mey Chang, 
 ## Stack & hosting
 - Astro 7 + Tailwind v4, `@astrojs/sitemap` (en / zh-hant i18n), TypeScript, Vitest, Playwright (Chromium and WebKit).
 - Postbuild guards: `verify-css.mjs`, `verify-no-notes.mjs`. Asset scripts for fonts, thumbnails, icons, scans. Local archive editor (`npm run admin`); dev port 3170.
-- GitHub Pages via `deploy.yml` (typecheck, test, build, 176 Playwright end-to-end tests each run in Chromium and WebKit, then deploy, on push to `main`); `ci.yml` runs the same checks on pull requests (`npm run test:e2e` for the browser tests).
+- GitHub Pages via `deploy.yml` (typecheck, test, build, 183 Playwright end-to-end tests each run in Chromium and WebKit, then deploy, on push to `main`); `ci.yml` runs the same checks on pull requests (`npm run test:e2e` for the browser tests).
 - DNS at Squarespace, apex A records. Search indexing ON (`ALLOW_INDEXING: 'true'`).
 
 ## URLs
@@ -19,6 +19,7 @@ A static bilingual (English / Traditional Chinese) site honoring Min Mey Chang, 
 - Repo: https://github.com/thirstypig/minmeychang
 
 ## Shipped recently
+- 2026-12-07: Numerology reader, James's three picks from the 2026-11-30 review: a line above the digit cards explains why 7, 8 and 9 share cards with 1, 2 and 3 (linking to "As the first digit"); a reading opens with the typed number as a plate and ends with "Read another number", which clears it and puts the cursor back; each worked example ends with a "Read your own number" link (the reader is below them, so not "Back to the reader").
 - 2026-12-07: Her social accounts in the footer of every page, both languages: Facebook (new), Instagram, YouTube (health talks) and YouTube (family videos), the last linked with James's consent. They used to sit only at the bottom of the Archive. Search-engine data (`sameAs`) names the same four. The family's answers closed every open pending-facts question, and the Numerology combining rules are confirmed as built.
 - 2026-12-07: Design review fixes: 44px phone menu buttons; dark mode button outlines and a paper tile behind her seal; "Switch to dark mode" wording; 字小 / 字大 text-size labels on Chinese pages; desktop top bar lines up with the text; full-width Chinese colons in the footer; 家人製作 instead of 建置.
 - 2026-12-07: Phone menu buttons stretch so each row runs edge to edge (rows still balanced).
@@ -57,7 +58,7 @@ A static bilingual (English / Traditional Chinese) site honoring Min Mey Chang, 
 - She is hard to find in web search. The Arcadia Public Library's newspaper index is the richest remaining source, and only a real browser can read it.
 
 ## Next up
-1. Numerology reader (James's picks from the 2026-11-30 review): show the entered number as a plate above the result with a "read another" step; explain the 1 / 7, 2 / 8, 3 / 9 pairing above the digit cards; a "Back to the reader" link after each worked example.
+1. Nothing queued. The other four numerology review items (arrows in At a glance, a tappable fold row, an "Ask the family" line on the passphrase screen, grouped Further reading) were not picked.
 2. A native speaker's read of the Chinese copy (declined for now by James, 2026-11-23).
 
 ## Recent decisions
