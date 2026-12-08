@@ -48,7 +48,7 @@ A static bilingual (English / Traditional Chinese) site honoring Min Mey Chang, 
 - 2026-11-23: Arcadia Chinese School and Hsi Lai Temple & Buddha's Light pages split out of the archive; four more photos moved to the School page; one photo shown on two pages (`alsoShownOn`). Old links redirect.
 
 ## In progress
-- Visual privacy re-check of archive photos added after the 2026-08-05 review (addresses, plates, children's faces, living relatives' names). Photo metadata already verified clean: no GPS in any of the 299 public images (2026-12-07).
+- Nothing open.
 - `docs/setup-plan.md`: testing plan and module-isolation pilot done; the rest of the feature-folder migration waits until a page is reworked.
 
 ## Open issues / blockers
@@ -62,6 +62,7 @@ A static bilingual (English / Traditional Chinese) site honoring Min Mey Chang, 
 2. A native speaker's read of the Chinese copy (declined for now by James, 2026-11-23).
 
 ## Recent decisions
+- 2026-12-07: Archive photos re-checked for privacy (142 added since August, one at a time; no location data in any image). James keeps every flagged item, including recent family photos with grandchildren. Why: the family's decision to make.
 - 2026-12-07: Phone menu buttons stretch to fill each row, rows balanced so no button sits alone. Why: James's call over left-aligned; a small TopBar script does the stretching, since CSS cannot both balance and stretch.
 - 2026-12-01: Branch protection on `main` has no bypass, not even for admins. Why: agents act through the owner's GitHub account, so an admin bypass would let them push to `main` too. Emergency path: switch the ruleset off in Settings → Rules.
 - 2026-11-30: A 0 at the start of a number is skipped in the reader, and first place still means the number's own first digit, so the 9 in a 09… mobile reads as 3. Why: a leading 0 has nothing before it to multiply (James's call).
