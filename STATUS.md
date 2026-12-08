@@ -1,6 +1,6 @@
 # STATUS — minmeychang
 Last updated: 2026-12-07
-TL;DR: The family's bilingual site for Min Mey Chang is live with ten pages. The phone top bar is one row (her seal, which is the link home, Share, text size, language) above nine page buttons in balanced rows that stretch edge to edge (never one button alone), with dark mode in the footer: 159px tall on a typical phone, down from 295px. Every page's footer now links her Facebook, Instagram and both YouTube channels, and the private Numerology reader shows the typed number as a plate with a "read another" button. Nothing is waiting on James.
+TL;DR: The family's bilingual site for Min Mey Chang is live with ten pages. The phone top bar is one row (her seal, which is the link home, Share, text size, language) above nine page buttons in balanced rows that stretch edge to edge (never one button alone), with dark mode in the footer: 159px tall on a typical phone, down from 295px. Every page's footer now links her Facebook, Instagram and both YouTube channels, and the private Numerology reader shows the typed number as a plate with a "read another" button. Waiting on James: picks from the 2026-12-07 design review.
 
 ## What it is
 A static bilingual (English / Traditional Chinese) site honoring Min Mey Chang, an educator, community leader and cultural advocate in Arcadia, California, published by her family.
@@ -80,4 +80,12 @@ A static bilingual (English / Traditional Chinese) site honoring Min Mey Chang, 
 - 2026-09-12: `PORTS.md` retired; `MASTER-PORTS.md` no longer published. Why: the port registry names private projects, and this repo is public (`.gitignore`).
 
 ## Needs Jimmy
-- Nothing open. (A native speaker's read of the Chinese copy stays declined for now.)
+- Pick from the 2026-12-07 design review of the footer socials and the Numerology reader changes (none applied):
+  1. "At a glance" rows give an 8 or 9 the meaning of 2 or 3 without saying so, and the plate example's summary says its 7 "reads as 1" while the list beside it says "A starting point". Tag those rows "8 (as 2)" / 8（同 2）. This is item (2) from the November review, raised again with that contradiction.
+  2. Pairing note wording: use one phrase for "first place" everywhere; Chinese 7 視同 1 and 所以每一組共用一張卡片 read more naturally.
+  3. Footer at 390px: "YouTube (health talks)" breaks inside the link (Chinese leaves （養生講座） alone on the next line); keep each label on one line and add a little line spacing.
+  4. Footer label: "Elsewhere" / 其他平台 reads as part of the family list; "Her pages" / 她的社群網站, with more space above.
+  5. The reader's plate lacks the example plate's inner frame; use the same style.
+  6. Check whether unlocking the page leaves the top "Read your own number" button looking pressed (seen in English screenshots only; may be how they were taken).
+  7. The small (7) (8) (9) under 1, 2, 3 on the hand are tiny; enlarge them, or have the pairing note point to them.
+  8. Plate example summary (Chinese): 沒有大好亦沒有大壞 → 也.
