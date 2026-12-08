@@ -1,6 +1,6 @@
 # STATUS — minmeychang
 Last updated: 2026-12-07
-TL;DR: The family's bilingual site for Min Mey Chang is live with ten pages. The phone top bar is one row (her seal, which is the link home, Share, text size, language) above nine page buttons in balanced rows that stretch edge to edge (never one button alone), with dark mode in the footer: 159px tall on a typical phone, down from 295px. Next: the family confirms the Numerology combining rules.
+TL;DR: The family's bilingual site for Min Mey Chang is live with ten pages. The phone top bar is one row (her seal, which is the link home, Share, text size, language) above nine page buttons in balanced rows that stretch edge to edge (never one button alone), with dark mode in the footer: 159px tall on a typical phone, down from 295px. Every page's footer now links her Facebook, Instagram and both YouTube channels. Next: three small Numerology reader improvements James picked.
 
 ## What it is
 A static bilingual (English / Traditional Chinese) site honoring Min Mey Chang, an educator, community leader and cultural advocate in Arcadia, California, published by her family.
@@ -11,7 +11,7 @@ A static bilingual (English / Traditional Chinese) site honoring Min Mey Chang, 
 ## Stack & hosting
 - Astro 7 + Tailwind v4, `@astrojs/sitemap` (en / zh-hant i18n), TypeScript, Vitest, Playwright (Chromium and WebKit).
 - Postbuild guards: `verify-css.mjs`, `verify-no-notes.mjs`. Asset scripts for fonts, thumbnails, icons, scans. Local archive editor (`npm run admin`); dev port 3170.
-- GitHub Pages via `deploy.yml` (typecheck, test, build, 154 Playwright end-to-end tests each run in Chromium and WebKit, then deploy, on push to `main`); `ci.yml` runs the same checks on pull requests (`npm run test:e2e` for the browser tests).
+- GitHub Pages via `deploy.yml` (typecheck, test, build, 176 Playwright end-to-end tests each run in Chromium and WebKit, then deploy, on push to `main`); `ci.yml` runs the same checks on pull requests (`npm run test:e2e` for the browser tests).
 - DNS at Squarespace, apex A records. Search indexing ON (`ALLOW_INDEXING: 'true'`).
 
 ## URLs
@@ -19,6 +19,7 @@ A static bilingual (English / Traditional Chinese) site honoring Min Mey Chang, 
 - Repo: https://github.com/thirstypig/minmeychang
 
 ## Shipped recently
+- 2026-12-07: Her social accounts in the footer of every page, both languages: Facebook (new), Instagram, YouTube (health talks) and YouTube (family videos), the last linked with James's consent. They used to sit only at the bottom of the Archive. Search-engine data (`sameAs`) names the same four. The family's answers closed every open pending-facts question, and the Numerology combining rules are confirmed as built.
 - 2026-12-07: Design review fixes: 44px phone menu buttons; dark mode button outlines and a paper tile behind her seal; "Switch to dark mode" wording; 字小 / 字大 text-size labels on Chinese pages; desktop top bar lines up with the text; full-width Chinese colons in the footer; 家人製作 instead of 建置.
 - 2026-12-07: Phone menu buttons stretch so each row runs edge to edge (rows still balanced).
 - 2026-12-07: Phone menu rows are balanced, so no page button sits alone on a row (5/4 or 3/3/3 at every phone width and text size), and the buttons' inner padding is tighter.
@@ -53,15 +54,15 @@ A static bilingual (English / Traditional Chinese) site honoring Min Mey Chang, 
 
 ## Open issues / blockers
 - The Chinese copy has never been read end to end by a native speaker. It is the locale most of her community will read.
-- Six questions still open in the gitignored pending-facts file: mostly years, plus one consent question.
 - She is hard to find in web search. The Arcadia Public Library's newspaper index is the richest remaining source, and only a real browser can read it.
-- The 1995 school board line states the run, not the result (she was not elected). Saying so is the family's call.
 
 ## Next up
-1. Numerology: the family confirms the four combining rules against how she actually reads numbers; each rule is one test case.
+1. Numerology reader (James's picks from the 2026-11-30 review): show the entered number as a plate above the result with a "read another" step; explain the 1 / 7, 2 / 8, 3 / 9 pairing above the digit cards; a "Back to the reader" link after each worked example.
 2. A native speaker's read of the Chinese copy (declined for now by James, 2026-11-23).
 
 ## Recent decisions
+- 2026-12-07: Her socials go in the footer of every page, and the family YouTube channel (@minmeychang9273) is linked. Why: James's call; he consented to the family channel knowing the link makes it far more discoverable.
+- 2026-12-07: Numerology combining rules confirmed by the family as built. The 1995 school board line stays as is (the run, not the result). Missing years, the school's transfer and closing, and her arrival details stay as published; those questions are closed. Why: James's answers.
 - 2026-12-07: Archive photos re-checked for privacy (142 added since August, one at a time; no location data in any image). James keeps every flagged item, including recent family photos with grandchildren. Why: the family's decision to make.
 - 2026-12-07: Phone menu buttons stretch to fill each row, rows balanced so no button sits alone. Why: James's call over left-aligned; a small TopBar script does the stretching, since CSS cannot both balance and stretch.
 - 2026-12-01: Branch protection on `main` has no bypass, not even for admins. Why: agents act through the owner's GitHub account, so an admin bypass would let them push to `main` too. Emergency path: switch the ruleset off in Settings → Rules.
@@ -78,7 +79,4 @@ A static bilingual (English / Traditional Chinese) site honoring Min Mey Chang, 
 - 2026-09-12: `PORTS.md` retired; `MASTER-PORTS.md` no longer published. Why: the port registry names private projects, and this repo is public (`.gitignore`).
 
 ## Needs Jimmy
-- Confirm (with the family) the Numerology reader's four combining rules.
-- Decide whether the 1995 school board line should say she was not elected.
-- Answer the six open questions in the pending-facts file, including the consent question.
-- Pick from the independent numerology review (2026-11-30, after #84), none applied: (1) explain "1 / 7, 2 / 8, 3 / 9" above the digit cards, since the rule that explains them sits much lower; (2) show the conversion in "At a glance" rows ("7 → 1 A starting point"); (3) repeat the entered number as a plate above the reader's result, with a "read another" step; (4) a "Back to the reader" link after each worked example; (5) make the whole "Every digit in full" row tappable; (6) a "Don't have it? Ask the family." line on the passphrase screen; (7) group Further reading into "Her talks" and "Scholarship".
+- Nothing open. (A native speaker's read of the Chinese copy stays declined for now.)
