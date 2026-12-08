@@ -88,3 +88,59 @@ test('the hidden page still shows how her reading compares with each custom', as
   await unlock(page)
   await expect(page.locator('.numerology-customs')).toContainText(customs[0]!.hers.en)
 })
+
+// James's picks from the 2026-11-30 design review, built 2026-12-07:
+// (1) the 1 / 7, 2 / 8, 3 / 9 pairing explained above the digit cards,
+// (3) the typed number shown as a plate above the reading, with "read another",
+// (4) a link to the reader after each worked example (the reader sits below the
+//     examples, so it reuses "Read your own number" rather than "Back to").
+const PICKS = [
+  { tag: 'en', path: '/numbers/', pairing: '7 reads as 1, 8 as 2 and 9 as 3', another: 'Read another number', jump: 'Read your own number' },
+  { tag: 'zh', path: '/zh-hant/numbers/', pairing: '7 同 1，8 同 2，9 同 3', another: '解讀另一個號碼', jump: '解讀您自己的號碼' },
+] as const
+
+for (const { tag, path, pairing, another, jump } of PICKS) {
+  test.describe(`review picks (${tag})`, () => {
+    test('the pairing of 7, 8 and 9 is explained above the digit cards', async ({ page }) => {
+      await unlock(page, path)
+      const note = page.locator('#meanings-heading + .numerology-pairing')
+      await expect(note).toContainText(pairing)
+      const link = note.locator('a[href="#starting-heading"]')
+      await expect(link).toHaveCount(1)
+      await expect(page.locator('#starting-heading')).toHaveCount(1)
+    })
+
+    test('the typed number heads the reading as a plate, and "read another" starts over', async ({ page }) => {
+      await unlock(page, path)
+      const result = await read(page, '33-700')
+      await expect(result.locator(':scope > :first-child')).toHaveClass(/numerology-number/)
+      await expect(result.locator('.numerology-number')).toHaveText('33-700')
+
+      const again = result.locator('.numerology-read-another')
+      await expect(again).toHaveText(another)
+      await again.click()
+      await expect(page.locator('#numerology-input')).toHaveValue('')
+      await expect(page.locator('#numerology-input')).toBeFocused()
+      await expect(result).toBeEmpty()
+    })
+
+    test('each worked example ends with a link to the reader', async ({ page }) => {
+      await unlock(page, path)
+      const links = page.locator('.numerology-example a.numerology-to-reader')
+      await expect(links).toHaveCount(2)
+      for (const link of await links.all()) {
+        await expect(link).toHaveText(jump)
+        await expect(link).toHaveAttribute('href', '#reader-heading')
+      }
+    })
+  })
+}
+
+test('a long number with no spaces stays on screen as a plate (320px, 1.6x text)', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 })
+  await unlock(page)
+  await page.evaluate(() => document.documentElement.style.setProperty('--type-scale', '1.6'))
+  await read(page, '3'.repeat(40))
+  const sw = await page.evaluate(() => document.documentElement.scrollWidth)
+  expect(sw).toBeLessThanOrEqual(320)
+})

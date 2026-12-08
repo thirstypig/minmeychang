@@ -734,6 +734,13 @@ html {
   background: var(--text-strong);
   color: var(--surface);
 }
+/* The reader's copy of what was typed. Up to 40 characters with no spaces,
+ * so it may break anywhere rather than push the page sideways. */
+.numerology-number--entered {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  margin-bottom: 1.25rem;
+}
 
 /* Lining figures for every digit the reader looks at (design review,
  * 2026-11-30). Georgia, the body font, has old-style figures, so its 0 is a
@@ -774,8 +781,10 @@ html {
   font-family: 'Numerology Digits', var(--font-serif-en);
 }
 
-/* "Read your own number": the reader sits about 13 phone screens down. */
-.numerology-jump {
+/* "Read your own number": the reader sits about 13 phone screens down. The
+ * same outlined button starts the reader over ("Read another number"). */
+.numerology-jump,
+.numerology-read-another {
   display: inline-flex;
   align-items: center;
   min-height: 48px;
@@ -787,11 +796,14 @@ html {
   font-weight: 700;
 }
 .numerology-jump:hover,
-.numerology-jump:focus-visible {
+.numerology-jump:focus-visible,
+.numerology-read-another:hover,
+.numerology-read-another:focus-visible {
   background: var(--brand);
   color: var(--brand-contrast);
 }
-#reader-heading {
+#reader-heading,
+#starting-heading {
   scroll-margin-top: 1rem;
 }
 

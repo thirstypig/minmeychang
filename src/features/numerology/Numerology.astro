@@ -108,6 +108,7 @@ const readerStrings = {
   pairs: t('numerologyReaderPairs'),
   summary: t('numerologySummaryHeading'),
   full: t('numerologyFullToggle'),
+  another: t('numerologyReadAnother'),
   colon: locale === 'en' ? ': ' : '：',
 }
 ---
@@ -155,6 +156,11 @@ const readerStrings = {
     <h2 id="meanings-heading" class="text-2xl sm:text-3xl" style="color: var(--text-strong)">
       {t('numerologyMeaningsHeading')}
     </h2>
+    {/* Why 7, 8 and 9 share cards with 1, 2 and 3: the rule that explains it
+        (rule 2) sits much further down (design review pick 1, 2026-12-07). */}
+    <p class="numerology-pairing mt-3 leading-relaxed" style="color: var(--text-soft)">
+      {t('numerologyPairingBefore')}<a href="#starting-heading" class="numerology-source">{t('numerologyPairingLink')}</a>{t('numerologyPairingAfter')}
+    </p>
     <div class="numerology-cards mt-6">
       {
         digitCards.map((m) => (
@@ -170,7 +176,7 @@ const readerStrings = {
       }
     </div>
 
-    <h3 class="mt-10 text-xl sm:text-2xl" style="color: var(--text-strong)">
+    <h3 id="starting-heading" class="mt-10 text-xl sm:text-2xl" style="color: var(--text-strong)">
       {t('numerologyStartingHeading')}
     </h3>
     <div class="numerology-cards mt-4">
@@ -270,6 +276,9 @@ const readerStrings = {
             ))}
           </ol>
           </details>
+          {/* The reader is below the examples, so this points down, not
+              "back" (design review pick 4, 2026-12-07). */}
+          <a href="#reader-heading" class="numerology-jump numerology-to-reader">{t('numerologyJump')}</a>
         </article>
       ))
     }
@@ -342,6 +351,7 @@ const readerStrings = {
     pairs: string
     summary: string
     full: string
+    another: string
     colon: string
   }
 
@@ -372,6 +382,10 @@ const readerStrings = {
         out.append(el('p', 'numerology-result-empty', s.empty))
         return
       }
+
+      // The number as typed, as a plate like the worked examples' (design
+      // review pick 3, 2026-12-07), so the reading below is clearly its own.
+      out.append(el('p', 'numerology-number numerology-number--entered', input.value.trim()))
 
       // Summary first (her first line for each digit), then any side-by-side
       // pairs, then the full cards folded away: the same order as the worked
@@ -426,6 +440,15 @@ const readerStrings = {
       full.append(steps)
       out.append(full)
 
+      // Start over: clear the box and the reading, and put the cursor back.
+      const again = el('button', 'numerology-read-another', s.another)
+      again.type = 'button'
+      again.addEventListener('click', () => {
+        input.value = ''
+        out.replaceChildren()
+        input.focus()
+      })
+      out.append(again)
     })
   }
 </script>
