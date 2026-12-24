@@ -34,7 +34,7 @@ async function verifyTurnstile(env: Env, token: string, ip: string): Promise<boo
   return out.success === true
 }
 
-function makeDeps(env: Env, keys: Record<string, string>): Deps & ReviewDeps {
+export function makeDeps(env: Env, keys: Record<string, string>): Deps & ReviewDeps {
   const store = d1Store(env.DB)
   const now = () => new Date()
   const base = env.PUBLIC_BASE
@@ -55,13 +55,13 @@ function makeDeps(env: Env, keys: Record<string, string>): Deps & ReviewDeps {
       const t = await signLink('review', post.id, keys, now())
       const reviewUrl = `${base}/review/${post.id}?t=${t}`
       const photoUrl = post.photoKey ? `${base}/review/${post.id}/photo?t=${t}` : null
-      const { subject, text } = buildNotification(post, reviewUrl, photoUrl)
       const adminUrl = `${base}/admin?t=${await signLink('admin', 'all', keys, now())}`
+      const { subject, text } = buildNotification(post, reviewUrl, photoUrl, adminUrl)
       await env.EMAIL.send({
         from: env.NOTIFY_FROM,
         to: env.NOTIFY_TO,
         subject,
-        text: `${text}\n\nAll pending and approved notes: ${adminUrl}`,
+        text,
       })
     },
   }
