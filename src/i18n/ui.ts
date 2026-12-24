@@ -40,6 +40,7 @@ export const ui = {
       'Four decades of education, cultural preservation, and community service in Arcadia, California.',
     skipToContent: 'Skip to content',
     publishedBy: 'Published by her family',
+    analyticsNote: 'This site uses Google Analytics to count visits.',
     archiveTitle: 'Archive',
     archiveIntro:
       'Photographs and documents from six decades. Empty frames mark material still being gathered.',
@@ -201,6 +202,7 @@ export const ui = {
     siteTagline: '四十餘年來致力於教育、文化傳承與社區服務，深耕加州亞凱迪亞。',
     skipToContent: '跳至主要內容',
     publishedBy: '家人製作',
+    analyticsNote: '本網站使用 Google Analytics 統計造訪人次。',
     archiveTitle: '影像紀錄',
     archiveIntro: '橫跨六十年的照片與文件。空白處為仍在蒐集中的資料。',
     archiveAwaiting: '尚未提供',

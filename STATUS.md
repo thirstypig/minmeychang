@@ -1,5 +1,5 @@
 # STATUS — minmeychang
-Last updated: 2026-12-07
+Last updated: 2026-12-23
 TL;DR: The family's bilingual site for Min Mey Chang is live with ten pages. The phone top bar is one row (her seal, which is the link home, Share, text size, language) above nine page buttons in balanced rows that stretch edge to edge (never one button alone), with dark mode in the footer: 159px tall on a typical phone, down from 295px. Every page's footer now links her Facebook, Instagram and both YouTube channels, and the private Numerology reader shows the typed number as a plate with a "read another" button. Waiting on James: picks from the 2026-12-07 design review.
 
 ## What it is
@@ -50,7 +50,7 @@ A static bilingual (English / Traditional Chinese) site honoring Min Mey Chang, 
 - 2026-11-23: Arcadia Chinese School and Hsi Lai Temple & Buddha's Light pages split out of the archive; four more photos moved to the School page; one photo shown on two pages (`alsoShownOn`). Old links redirect.
 
 ## In progress
-- Nothing open.
+- Google Analytics 4 for the other family sites (shengchangmd, the life site, the three grandsons' sites): being prepared; each waits on its Measurement ID.
 - `docs/setup-plan.md`: testing plan and module-isolation pilot done; the rest of the feature-folder migration waits until a page is reworked.
 
 ## Open issues / blockers

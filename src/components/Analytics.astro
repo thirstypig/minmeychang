@@ -1,0 +1,30 @@
+---
+// Google Analytics 4. Renders nothing until src/data/analytics.ts holds a real
+// Measurement ID. On any host other than the live site (local dev, astro
+// preview, the CI browser tests) the snippet does nothing: no request to
+// Google, no test traffic in the reports, and no change in page-load timing
+// for the browser tests. is:inline keeps Astro from bundling it.
+import { analyticsId, gtagScriptSrc, PRODUCTION_HOSTS } from '../data/analytics'
+---
+
+{
+  analyticsId && (
+    <script
+      is:inline
+      define:vars={{ analyticsId, src: gtagScriptSrc(analyticsId), hosts: PRODUCTION_HOSTS }}
+    >
+      if (hosts.indexOf(location.hostname) !== -1) {
+        var tag = document.createElement('script')
+        tag.async = true
+        tag.src = src
+        document.head.appendChild(tag)
+        window.dataLayer = window.dataLayer || []
+        window.gtag = function () {
+          window.dataLayer.push(arguments)
+        }
+        window.gtag('js', new Date())
+        window.gtag('config', analyticsId)
+      }
+    </script>
+  )
+}

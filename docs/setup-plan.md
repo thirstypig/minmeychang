@@ -54,10 +54,10 @@ These are plans only; none of this has been carried out yet. Each plan says what
 
 ## 3. Logging plan
 
-**Constraint:** there is no server, and GitHub Pages gives no access logs. The page's audience is elderly family and community members. The site has never had tracking, and adding it is a privacy decision for you, not a technical default.
+**Constraint:** there is no server, and GitHub Pages gives no access logs. The page's audience is elderly family and community members. The site had no tracking until 2026-12-23, when James chose Google Analytics 4 (see `docs/decisions.md`).
 
 **What to log, and where:**
 - **Build time (already partly done):** every script in `scripts/` prints one clear line of what it did, with counts. `build-font` already prints `1226 glyphs → 388 KB`, and the guards print `OK — …`. Standard: each line names the script and a count, and fails with a non-zero exit code on any problem. The CI log on GitHub Actions is the record.
 - **CI:** keep the run summaries. Optionally add a step summary (`$GITHUB_STEP_SUMMARY`) listing test counts and the font glyph count, so a drop is visible without reading logs.
 - **In the browser:** nothing is sent anywhere. New interactive features (like the Numerology reader) may use `console.warn` for unexpected states only, never for what a visitor typed.
-- **Optional, your decision:** privacy-friendly page-view counts (for example Cloudflare Web Analytics, which sets no cookies). That would tell you which pages people actually read. Not planned unless you ask.
+- **Page views (2026-12-23):** Google Analytics 4, switched on by the Measurement ID in `src/data/analytics.ts`, with a footer notice while it is on. Nothing a visitor types is sent (`tests/e2e/analytics.spec.ts`).
