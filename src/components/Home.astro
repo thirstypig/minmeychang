@@ -84,4 +84,17 @@ const englishName = getTranslation('en', 'siteName')
       ))
     }
   </ul>
+
+  {/* The notes page is off the phone menu and out of the reading order, so
+      home carries its link (James, 2026-12-24). */}
+  <p class="mt-8 text-lg leading-relaxed">
+    <a
+      href={routePath(locale, 'notes')}
+      data-notes-home-link
+      class="tap-target underline underline-offset-4"
+      style="color: var(--brand)"
+    >
+      {t('notesHomeLink')}
+    </a>
+  </p>
 </div>

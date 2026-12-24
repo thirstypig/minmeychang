@@ -56,6 +56,9 @@ jobs:
           # Opened to search engines 2026-08-05 at the owner's direction.
           # Set to 'false' to pull the site back out of the index.
           ALLOW_INDEXING: 'true'
+          # Fetch the approved notes once so /notes ships complete (feature: notes).
+          # A failed fetch builds with none and logs why; it never fails the deploy.
+          NOTES_BUILD_FETCH: '1'
         run: npm run build
 
       # Browser tests (tests/e2e) against the built dist/, as ci.yml runs them on

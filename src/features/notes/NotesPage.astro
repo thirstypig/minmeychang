@@ -1,0 +1,91 @@
+---
+// Notes from friends: invitation, the approved notes (built in), and the form.
+// The form is static markup here; the script that sends it comes later.
+// Visitor text is printed with Astro's default escaping, never set:html.
+import { loadBuiltInPosts, formatNoteDate, type PublicPost } from './notes-data'
+import { getTranslation, type Locale } from '../../i18n/ui'
+
+interface Props {
+  locale: Locale
+}
+
+const { locale } = Astro.props
+const t = (key: Parameters<typeof getTranslation>[1]) => getTranslation(locale, key)
+const posts: PublicPost[] = await loadBuiltInPosts()
+---
+
+<p class="mt-5 text-lg leading-relaxed" style="color: var(--text-soft)">{t('notesInvite')}</p>
+
+<section class="mt-10" aria-label={t('notesTitle')}>
+  <div data-notes-list>
+    {
+      posts.length === 0 ? (
+        <p class="notes-empty" data-notes-empty>{t('notesEmpty')}</p>
+      ) : (
+        posts.map((post) => (
+          <article class="note" data-note={post.id} lang={post.lang}>
+            <h2 class="note-name">{post.name}</h2>
+            <p class="note-meta">
+              {post.relation}
+              {post.relation && ' · '}
+              <time datetime={post.created}>{formatNoteDate(post.created, locale)}</time>
+            </p>
+            <p class="note-message">{post.message}</p>
+            {post.photoUrl && (
+              <img
+                class="note-photo"
+                src={post.photoUrl}
+                alt={`${post.name}${t('notesPhotoAlt')}`}
+                loading="lazy"
+                referrerpolicy="no-referrer"
+              />
+            )}
+          </article>
+        ))
+      )
+    }
+  </div>
+</section>
+
+<form class="notes-form mt-12" data-notes-form method="post" action="#" novalidate>
+  <h2 class="text-2xl" style="color: var(--brand)">{t('notesFormHeading')}</h2>
+
+  <p class="notes-field">
+    <label for="notes-name">{t('notesName')}</label>
+    <input id="notes-name" name="name" type="text" maxlength="60" required autocomplete="name" />
+  </p>
+  <p class="notes-field">
+    <label for="notes-relation">{t('notesRelation')}</label>
+    <input id="notes-relation" name="relation" type="text" maxlength="80" />
+  </p>
+  <p class="notes-field">
+    <label for="notes-message">{t('notesMessage')}</label>
+    <textarea id="notes-message" name="message" rows="6" maxlength="1500" required></textarea>
+  </p>
+  <p class="notes-field">
+    <label for="notes-photo">{t('notesPhoto')}</label>
+    <input id="notes-photo" name="photo" type="file" accept="image/*" />
+  </p>
+
+  <p class="notes-check">
+    <input id="notes-consent" name="consent" type="checkbox" value="yes" required />
+    <label for="notes-consent">{t('notesConsent')}</label>
+  </p>
+  <p class="notes-check">
+    <input id="notes-removal" name="removal" type="checkbox" value="yes" />
+    <label for="notes-removal">{t('notesRemoval')}</label>
+  </p>
+
+  {/* Honeypot: people never see or fill this; bots do. */}
+  <p class="notes-trap">
+    <label for="notes-website">{t('notesHoneypot')}</label>
+    <input id="notes-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+  </p>
+
+  <div data-turnstile></div>
+
+  <p class="notes-status" data-notes-status role="status" aria-live="polite"></p>
+  <button type="submit" class="notes-send">{t('notesSend')}</button>
+
+  <p class="notes-privacy">{t('notesPrivacy')}</p>
+</form>

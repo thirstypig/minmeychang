@@ -1,0 +1,11 @@
+---
+import Page from '../layouts/Page.astro'
+import { NotesPage } from '../features/notes'
+import { getTranslation } from '../i18n/ui'
+
+const locale = 'en' as const
+---
+
+<Page locale={locale} current="notes" heading={getTranslation(locale, 'notesTitle')}>
+  <NotesPage locale={locale} />
+</Page>
