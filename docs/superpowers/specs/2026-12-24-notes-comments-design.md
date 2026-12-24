@@ -1,6 +1,6 @@
 # Notes from friends (親友的話): a moderated comment page
 
-Date: 2026-12-24 · Status: design, awaiting James's approval · Size: project
+Date: 2026-12-24 · Status: design, builder-checked, awaiting James's approval · Size: project
 Supersedes this morning's email-only draft (James: "I was expecting a comment section").
 
 ## Intent
@@ -42,6 +42,9 @@ A page on minmeychang.com where her friends, former Chinese-school students and 
 - Approach A, with photos (one per post).
 - Notifications go to the address already verified in his Cloudflare account; sender `notes@alephco.io` (alephco.io already sends through Cloudflare Email Routing). Only James sees the sender.
 - Launch empty, own page, readable by everyone.
+- Every approve or remove triggers a site rebuild, so the static page and Google's copy follow within about 10 minutes.
+- The Worker's public address is `notes-api.alephco.io` (alephco.io is already in Cloudflare; the free workers.dev address contains James's handle).
+- Removal requests come through the same form: a checkbox "This is a request to remove my note". Such a post reaches James like any other and is never shown.
 
 ## The design
 
@@ -53,15 +56,17 @@ A page on minmeychang.com where her friends, former Chinese-school students and 
 - Linked from the home page and every footer; the top menu stays at nine buttons.
 - Posts are written into the page at build time (so they show without JS and in search), and the script refreshes the list from the Worker on load so newly approved posts appear without a deploy. If the Worker is down at build, the build logs a warning and continues with no posts.
 
-### Worker (`minmeychang-notes`, on workers.dev)
+### Worker (`minmeychang-notes`, at `notes-api.alephco.io`)
 - `POST /posts` (multipart): validates lengths (name ≤ 60, relationship ≤ 80, note ≤ 1,500 characters), requires consent, verifies the Turnstile token server-side, a hidden honeypot field, and a per-visitor rate limit (hashed IP, a few posts per hour). Stores the post as `pending`.
 - Photos: the browser shrinks the photo (longest side 1,600px) and re-encodes it as JPEG, which drops location data; the Worker does not trust that and also strips any EXIF segment from the JPEG bytes before storing. Max 2 MB after resizing; JPEG/PNG/WebP/HEIC accepted from the camera roll.
 - `GET /posts`: approved posts only, as JSON. Photos served only for approved posts.
 - Email to James for each new post: the text, the photo, and a link to a review page.
 - Review page: Approve, Reject and (for approved posts) Remove are **buttons on a page**, not bare links, so Gmail's link scanner cannot approve anything by visiting it. Links are signed (HMAC) per post. A bookmarkable "all posts" page, behind a signed admin link, lists pending and approved posts so James can remove one later.
 - CORS limited to https://minmeychang.com.
+- Rebuild: on approve or remove, the Worker calls GitHub's `workflow_dispatch` for `deploy.yml` (already enabled) with a fine-grained token limited to this repository and Actions: write, stored as a Worker secret. A failed dispatch is shown on the review page, and the post still changes immediately for script-running visitors.
+- Removal requests: stored with a `removal_request` flag, emailed with a distinct subject, never returned by `GET /posts`, and never approvable for display.
 - Storage: D1 for posts, R2 for photos. Rejected and removed posts are deleted after 30 days.
-- Secrets (James's address, the HMAC key, the Turnstile secret) live as Worker secrets, never in the repo.
+- Secrets (James's address, the HMAC key, the Turnstile secret, the GitHub token) live as Worker secrets, never in the repo.
 
 ### Code layout
 - `src/features/notes/`: page component, client script, build-time fetch, tests (unit + Playwright).
@@ -76,6 +81,10 @@ A page on minmeychang.com where her friends, former Chinese-school students and 
 ### Deployment
 - The Worker is deployed by hand (`wrangler deploy`) after James approves; CI does not deploy it. Creating the D1 database, R2 bucket, Turnstile widget and secrets is part of that step.
 - The site change ships through the normal PR, CI, merge.
+
+## Builder's calls (Claude), for James to check
+- A photo the browser cannot re-encode (e.g. HEIC on some Android phones) is refused with a friendly "please choose another photo"; the original is never uploaded, so only clean JPEG bytes reach the Worker (which still strips EXIF).
+- Review links expire after 30 days. The admin "all posts" link is signed with a versioned key; rotating the key (one `wrangler secret put`) kills every old link.
 
 ## Left to the builder
 - Exact copy beyond the strings above (both languages), styling within the site's tokens, the review page's look.
