@@ -10,7 +10,9 @@ to GitHub Pages at **minmeychang.com**.
 
 Live and indexed. Ten pages per locale — home, story, timeline, service,
 talks, numerology, school, Hsi Lai, calligraphy, archive — in English and Traditional
-Chinese. A **Share**
+Chinese. A moderated "Notes from friends" page (`/notes`, linked from home and the
+footer) is built but not live until its comment server is deployed; the server lives in
+`worker/notes/` (see `worker/notes/README.md`). A **Share**
 button at the top of every page opens the phone's own share sheet (Messages,
 LINE, WhatsApp…) or, where there is none, copies the link.
 
