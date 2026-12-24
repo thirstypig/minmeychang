@@ -28,7 +28,7 @@ function page(title: string, body: string, status = 200): Response {
 const message = (title: string, text: string, status: number) =>
   page(title, `<h1 style="font-size:1.4rem">${esc(title)}</h1><p>${esc(text)}</p>`, status)
 
-async function authorized(id: string, auth: Auth, deps: ReviewDeps): Promise<boolean> {
+export async function authorized(id: string, auth: Auth, deps: ReviewDeps): Promise<boolean> {
   const now = deps.now()
   if (auth.t && (await verifyLink(auth.t, 'review', id, deps.keys, now))) return true
   if (auth.a && (await verifyLink(auth.a, 'admin', 'all', deps.keys, now))) return true

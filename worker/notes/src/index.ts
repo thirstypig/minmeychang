@@ -3,6 +3,7 @@ import { buildNotification } from './email'
 import { runExpiry } from './expiry'
 import { dispatchDeploy } from './rebuild'
 import {
+  authorized,
   handleAction,
   handleAdminPage,
   handleReviewPage,
@@ -12,6 +13,7 @@ import {
   type Auth,
   type ReviewDeps,
 } from './review'
+import { ipBucket } from './ip'
 import { signLink } from './sign'
 import { d1Store } from './store'
 import type { Env, Post, ScheduledLike } from './types'
@@ -63,7 +65,7 @@ export function makeDeps(env: Env, keys: Record<string, string>): Deps & ReviewD
     // Hex SHA-256 of the IP plus the newest key, so the stored hash cannot be reversed by trying every IPv4 address.
     hashIp: async (ip) => {
       const newest = Object.keys(keys).sort((a, b) => Number(b) - Number(a))[0]
-      return sha256Hex(ip + keys[newest])
+      return sha256Hex(ipBucket(ip) + keys[newest])
     },
     notify: async (post: Post) => {
       const t = await signLink('review', post.id, keys, now())
@@ -80,6 +82,9 @@ export function makeDeps(env: Env, keys: Record<string, string>): Deps & ReviewD
     },
   }
 }
+
+/** A reply is at most 1,500 characters; 16 KB leaves room for 4-byte characters and form encoding. */
+const MAX_REVIEW_BODY_BYTES = 16384
 
 const ACTIONS: Action[] = ['approve', 'reject', 'remove']
 
@@ -105,6 +110,15 @@ export async function route(req: Request, deps: Deps & ReviewDeps): Promise<Resp
 
   m = path.match(/^\/review\/([\w-]+)\/reply$/)
   if (m && req.method === 'POST') {
+    // Authorize before touching the body, and cap its size, so an anonymous caller cannot make the Worker parse anything.
+    if (!(await authorized(m[1], auth, deps))) {
+      return new Response('This link is invalid or has expired.', { status: 403, headers: { 'Content-Type': 'text/plain; charset=utf-8' } })
+    }
+    const lenHeader = req.headers.get('Content-Length')
+    const len = Number(lenHeader)
+    if (!lenHeader || !Number.isFinite(len) || len > MAX_REVIEW_BODY_BYTES) {
+      return new Response('Request too large', { status: 413 })
+    }
     const form = await req.formData().catch(() => null)
     const text = form?.get('reply')
     // Only an explicitly present (possibly empty) field may delete a reply.

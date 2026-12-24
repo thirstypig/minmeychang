@@ -143,7 +143,7 @@ describe('family replies (worker)', () => {
     const t = await review('p1')
     const body = new URLSearchParams({ reply: 'Line one\r\nLine two' })
     const res = await route(
-      new Request(`https://notes-api.alephco.io/review/p1/reply?t=${t}`, { method: 'POST', body }),
+      new Request(`https://notes-api.alephco.io/review/p1/reply?t=${t}`, { method: 'POST', body, headers: { 'Content-Length': String(body.toString().length) } }),
       { ...deps, publicBase: 'x' } as never,
     )
     expect(res.status).toBe(200)
@@ -157,18 +157,46 @@ describe('family replies (worker)', () => {
     const t = await review('p1')
     const url = `https://notes-api.alephco.io/review/p1/reply?t=${t}`
     const full = { ...deps, publicBase: 'x' } as never
-    for (const init of [
-      { method: 'POST', body: new URLSearchParams({ other: 'x' }) },
-      { method: 'POST' },
-      { method: 'POST', body: '{"reply":""}', headers: { 'Content-Type': 'application/json' } },
-    ]) {
+    const inits: RequestInit[] = [
+      { method: 'POST', body: 'other=x', headers: { 'Content-Length': '7', 'Content-Type': 'application/x-www-form-urlencoded' } },
+      { method: 'POST', headers: { 'Content-Length': '0' } },
+      { method: 'POST', body: '{"reply":""}', headers: { 'Content-Length': '12', 'Content-Type': 'application/json' } },
+    ]
+    for (const init of inits) {
       expect((await route(new Request(url, init), full)).status).toBe(400)
     }
     expect((await store.get('p1'))!.reply).toBe('Keep me')
     expect(dispatch).not.toHaveBeenCalled()
     // an explicitly present empty field does delete
-    const res = await route(new Request(url, { method: 'POST', body: new URLSearchParams({ reply: '' }) }), full)
+    const res = await route(new Request(url, { method: 'POST', body: 'reply=', headers: { 'Content-Length': '6', 'Content-Type': 'application/x-www-form-urlencoded' } }), full)
     expect(res.status).toBe(200)
     expect((await store.get('p1'))!.reply).toBeNull()
+  })
+
+  it('the reply route checks the token before reading the body, and caps the body at 16 KB', async () => {
+    const { deps, store, dispatch } = setup([seed({})])
+    const full = { ...deps, publicBase: 'x' } as never
+    const t = await review('p1')
+    const readBody = vi.spyOn(Request.prototype, 'formData')
+    const huge = 'reply=' + 'a'.repeat(100_000)
+    const post = (q: string, headers: Record<string, string>, body: string = 'reply=x') =>
+      route(new Request(`https://notes-api.alephco.io/review/p1/reply?${q}`, { method: 'POST', body, headers }), full)
+    const form = 'application/x-www-form-urlencoded'
+    // unauthorized: 403 whatever the body, and the body is never parsed
+    expect((await post('t=junk', { 'Content-Type': form, 'Content-Length': String(huge.length) }, huge)).status).toBe(403)
+    expect((await post(`t=${await review('other')}`, { 'Content-Type': form }, 'reply=x')).status).toBe(403)
+    expect((await post('', { 'Content-Type': form })).status).toBe(403)
+    expect(readBody).not.toHaveBeenCalled()
+    // authorized but oversize, or no length at all: 413, still not parsed
+    expect((await post(`t=${t}`, { 'Content-Type': form, 'Content-Length': String(huge.length) }, huge)).status).toBe(413)
+    expect((await post(`t=${t}`, { 'Content-Type': form })).status).toBe(413)
+    expect((await post(`t=${t}`, { 'Content-Type': form, 'Content-Length': '16385' })).status).toBe(413)
+    expect(readBody).not.toHaveBeenCalled()
+    expect((await store.get('p1'))!.reply).toBeNull()
+    expect(dispatch).not.toHaveBeenCalled()
+    // exactly at the cap is read
+    expect((await post(`t=${t}`, { 'Content-Type': form, 'Content-Length': '16384' })).status).toBe(200)
+    expect(readBody).toHaveBeenCalledTimes(1)
+    readBody.mockRestore()
   })
 })
