@@ -334,7 +334,7 @@ export const customs: Custom[] = [
         '一般視為吉利，婚禮尤其喜用，因為「九」與「久」同音。',
     },
     hers: {
-      en: 'In her reading 9 reads as 3, happiness, except in first place, where it means great highs and great lows.',
+      en: 'In her reading 9 reads as 3, happiness, except as the first digit, where it means great highs and great lows.',
       zhHant: '在她的解讀中，9 同 3，代表開心；唯有作為開頭時，代表大好大壞。',
     },
     sources: [{ title: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Numbers_in_Chinese_culture' }],
@@ -384,9 +384,9 @@ export const examples: Example[] = [
     number: '33700',
     title: { en: 'A license plate: 33700', zhHant: '車牌：33700' },
     summary: {
-      en: 'Happiness and joy, and because the two 3s sit side by side, happy occasions such as birthdays, weddings and new babies. The 7 is not in first place, so it reads as 1: average and smooth, with no great highs or lows. The two 0s multiply it.',
+      en: 'Happiness and joy, and because the two 3s sit side by side, happy occasions such as birthdays, weddings and new babies. The 7 is not the first digit, so it reads as 1: average and smooth, with no great highs or lows. The two 0s multiply it.',
       zhHant:
-        '開心、歡喜；兩個三相鄰，有喜事（例如：慶生、生育、結婚等）。7 不在開頭，所以同 1：平平、普通，沒有大好亦沒有大壞。後面兩個 0 為倍數，加強了它。',
+        '開心、歡喜；兩個三相鄰，有喜事（例如：慶生、生育、結婚等）。7 不在開頭，所以同 1：平平、普通，沒有大好也沒有大壞。後面兩個 0 為倍數，加強了它。',
     },
   },
   {

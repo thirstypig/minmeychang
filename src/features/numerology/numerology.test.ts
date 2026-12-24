@@ -7,7 +7,10 @@ import {
   allMeanings,
   handLayout,
   stepGist,
+  examples,
+  customs,
 } from './numerology'
+import { getTranslation } from '../../i18n/ui'
 
 // The rules James settled on 2026-11-30 (see the header of numerology.ts).
 // Each case is one rule; if a family member corrects a rule, change the case
@@ -133,5 +136,45 @@ describe('worked examples', () => {
   it('shows exactly the two numbers James chose', async () => {
     const { examples } = await import('./numerology')
     expect(examples.map((e) => e.number)).toEqual(['33700', '1405'])
+  })
+})
+
+// James's picks from the 2026-12-07 design review (built 2026-12-24).
+describe('review picks 2026-12-07: wording', () => {
+  const en = (k: Parameters<typeof getTranslation>[1]) => getTranslation('en', k)
+  const zh = (k: Parameters<typeof getTranslation>[1]) => getTranslation('zh-hant', k)
+  const plate = examples.find((e) => e.number === '33700')!
+
+  it('(2) says "first digit" everywhere, never "first place"', () => {
+    const visible = [
+      en('numerologyRule2'),
+      en('numerologyPairingBefore'),
+      plate.summary.en,
+      ...allMeanings.flatMap((m) => m.points.map((p) => p.en)),
+      // Every English string in the customs section (her-reading notes included).
+      ...JSON.stringify(customs).match(/"en":"[^"]*"/g)!,
+    ]
+    for (const s of visible) expect(s, s).not.toMatch(/first place/i)
+    expect(en('numerologyRule2')).toContain('as the first digit')
+    expect(plate.summary.en).toContain('The 7 is not the first digit')
+  })
+
+  it('(2) the Chinese pairing note reads 視同 and 每一組共用一張卡片', () => {
+    expect(zh('numerologyPairingBefore')).toContain('7 視同 1，8 視同 2，9 視同 3，所以每一組共用一張卡片')
+  })
+
+  it('(8) the plate summary says 也, not 亦', () => {
+    expect(plate.summary.zhHant).toContain('沒有大好也沒有大壞')
+    expect(plate.summary.zhHant).not.toContain('亦')
+  })
+
+  it('(1) the summary tag for a digit read as another says which', () => {
+    expect(en('numerologySummaryAs')).toBe('(as {n})')
+    expect(zh('numerologySummaryAs')).toBe('（同 {n}）')
+  })
+
+  it('(4) the footer heading names her pages', () => {
+    expect(en('mediaHeading')).toBe('Her pages')
+    expect(zh('mediaHeading')).toBe('她的社群網站')
   })
 })

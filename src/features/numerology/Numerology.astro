@@ -92,7 +92,12 @@ const worked = examples.map((ex) => {
     // The summary row for each digit: her first line for it (stepGist).
     summaryRows: reading.steps.map((step) => {
       const gist = stepGist(step)
-      return { digit: step.digit, text: gist ? pick(gist) : fill('numerologyStrengthens', step.strengthens!) }
+      return {
+        digit: step.digit,
+        // "8 (as 2)": say when a digit takes another's meaning (review pick 1, 2026-12-07).
+        as: step.readsAs !== step.digit ? fill('numerologySummaryAs', step.readsAs) : '',
+        text: gist ? pick(gist) : fill('numerologyStrengthens', step.strengthens!),
+      }
     }),
     pairs: reading.pairs.map((p) => pick(p.meaning.label) + colon + p.meaning.points.map(pick).join(' ')),
   }
@@ -104,6 +109,7 @@ const readerStrings = {
   empty: t('numerologyReaderEmpty'),
   first: t('numerologyReaderFirst'),
   readsAs: t('numerologyReadsAs'),
+  summaryAs: t('numerologySummaryAs'),
   strengthens: t('numerologyStrengthens'),
   pairs: t('numerologyReaderPairs'),
   summary: t('numerologySummaryHeading'),
@@ -136,11 +142,11 @@ const readerStrings = {
           markers.map((m) => (
             <a href={`#${m.card}`} class="hand-marker">
               <circle cx={m.cx} cy={m.cy} r="24" />
-              <text x={m.cx} y={m.sub ? m.cy - 2 : m.cy + 7} text-anchor="middle" class="hand-main">
+              <text x={m.cx} y={m.sub ? m.cy - 3 : m.cy + 7} text-anchor="middle" class="hand-main">
                 {m.main}
               </text>
               {m.sub && (
-                <text x={m.cx} y={m.cy + 14} text-anchor="middle" class="hand-sub">
+                <text x={m.cx} y={m.cy + 15} text-anchor="middle" class="hand-sub">
                   {m.sub}
                 </text>
               )}
@@ -243,7 +249,10 @@ const readerStrings = {
               {ex.summaryRows.map((row) => (
                 <li>
                   <span class="numerology-summary-digit">{row.digit}</span>
-                  <span>{row.text}</span>
+                  <span>
+                    {row.as && <span class="numerology-summary-as">{row.as}</span>}
+                    {row.text}
+                  </span>
                 </li>
               ))}
             </ol>
@@ -347,6 +356,7 @@ const readerStrings = {
     empty: string
     first: string
     readsAs: string
+    summaryAs: string
     strengthens: string
     pairs: string
     summary: string
@@ -385,7 +395,7 @@ const readerStrings = {
 
       // The number as typed, as a plate like the worked examples' (design
       // review pick 3, 2026-12-07), so the reading below is clearly its own.
-      out.append(el('p', 'numerology-number numerology-number--entered', input.value.trim()))
+      out.append(el('p', 'numerology-number numerology-number--plate numerology-number--entered', input.value.trim()))
 
       // Summary first (her first line for each digit), then any side-by-side
       // pairs, then the full cards folded away: the same order as the worked
@@ -397,9 +407,11 @@ const readerStrings = {
         const row = el('li')
         row.append(el('span', 'numerology-summary-digit', String(step.digit)))
         const gist = stepGist(step)
-        row.append(
-          el('span', undefined, gist ? pick(gist) : s.strengthens.replace('{n}', String(step.strengthens))),
-        )
+        const text = el('span', undefined, gist ? pick(gist) : s.strengthens.replace('{n}', String(step.strengthens)))
+        if (step.readsAs !== step.digit) {
+          text.prepend(el('span', 'numerology-summary-as', s.summaryAs.replace('{n}', String(step.readsAs))))
+        }
+        row.append(text)
         rows.append(row)
       }
       summary.append(rows)

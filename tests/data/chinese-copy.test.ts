@@ -227,7 +227,7 @@ describe('Taiwan Mandarin copy', () => {
   it('opens no standalone string with a bare anaphor', () => {
     const anaphors = ['該', '此', '其', '這', '那']
     // Lexicalized openers. 其他 is the word "other", not a reference to
-    // anything — 其他平台 ("Elsewhere") is correct as written.
+    // anything — 其他 is correct where it opens a string.
     const lexicalized = ['其他', '其中', '其餘', '其後', '這些', '這樣', '那些']
 
     const found = strings

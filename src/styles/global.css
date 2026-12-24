@@ -561,7 +561,7 @@ html {
   font-weight: 700;
 }
 .hand-sub {
-  font-size: 12px;
+  font-size: 16px;
 }
 .hand-marker:hover circle,
 .hand-marker:focus-visible circle {
@@ -835,6 +835,11 @@ html {
   align-items: baseline;
   overflow-wrap: anywhere;
 }
+.numerology-summary-as {
+  margin-inline-end: 0.35em;
+  font-weight: 700;
+  color: var(--brand);
+}
 .numerology-summary-digit {
   flex: none;
   width: 1.25em;
@@ -936,4 +941,21 @@ html {
   text-decoration: underline;
   text-underline-offset: 4px;
   overflow-wrap: anywhere;
+}
+
+/* Her accounts in the footer (review pick 3, 2026-12-07): a label moves to the
+ * next line whole rather than breaking inside ("YouTube (health talks)" left
+ * （養生講座） alone on a line at 390px). inline-block shrinks to fit, so a label
+ * too long for the whole line can still wrap instead of pushing the page sideways. */
+.footer-socials {
+  line-height: 1.9;
+}
+.footer-socials a {
+  max-width: 100%;
+}
+/* On touch screens .tap-target already makes each link an inline-flex box. */
+@media not (pointer: coarse) {
+  .footer-socials a {
+    display: inline-block;
+  }
 }
