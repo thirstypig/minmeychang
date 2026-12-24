@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest'
-import { loadBuiltInPosts, formatNoteDate, NOTES_API, type PublicPost } from './notes-data'
+import { loadBuiltInPosts, formatNoteDate, isAllowedPhotoUrl, NOTES_API, type PublicPost } from './notes-data'
 
 const post: PublicPost = {
   id: 'p1',
@@ -49,6 +49,33 @@ describe('loadBuiltInPosts', () => {
     const log = vi.spyOn(console, 'warn').mockImplementation(() => {})
     const f = vi.fn(async () => new Response('{"a":1}', { status: 200 })) as unknown as typeof fetch
     expect(await loadBuiltInPosts(f, { NOTES_BUILD_FETCH: '1' })).toEqual([])
+    log.mockRestore()
+  })
+})
+
+describe('photo URLs', () => {
+  it('accepts only the notes server photo path', () => {
+    expect(isAllowedPhotoUrl(`${NOTES_API}/photo/abc`)).toBe(true)
+    for (const bad of [
+      'data:image/png;base64,AAAA',
+      'javascript:alert(1)',
+      'https://evil.example/photo/x',
+      'http://notes-api.alephco.io/photo/x',
+      `${NOTES_API}/posts`,
+      'not a url',
+    ]) {
+      expect(isAllowedPhotoUrl(bad), bad).toBe(false)
+    }
+  })
+
+  it('a post with a disallowed photo makes the whole list fall back to none', async () => {
+    const log = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const bad = { ...post, photoUrl: 'javascript:alert(1)' }
+    const f = vi.fn(async () => new Response(JSON.stringify([post, bad]), { status: 200 })) as unknown as typeof fetch
+    expect(await loadBuiltInPosts(f, { NOTES_BUILD_FETCH: '1' })).toEqual([])
+    const good = { ...post, photoUrl: `${NOTES_API}/photo/abc` }
+    const g = vi.fn(async () => new Response(JSON.stringify([good]), { status: 200 })) as unknown as typeof fetch
+    expect(await loadBuiltInPosts(g, { NOTES_BUILD_FETCH: '1' })).toEqual([good])
     log.mockRestore()
   })
 })

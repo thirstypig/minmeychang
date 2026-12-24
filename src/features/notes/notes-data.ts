@@ -23,6 +23,18 @@ export type PublicPost = {
 
 const TIMEOUT_MS = 5000
 
+/** A photo may only come from the notes server's own /photo/ path: anything
+ *  else (data:, javascript:, another host, plain http) never reaches an
+ *  <img src>. Shared with the browser script that refreshes the list. */
+export function isAllowedPhotoUrl(url: string): boolean {
+  try {
+    const u = new URL(url)
+    return u.origin === NOTES_API && u.pathname.startsWith('/photo/')
+  } catch {
+    return false
+  }
+}
+
 function isPost(p: unknown): p is PublicPost {
   if (!p || typeof p !== 'object') return false
   const o = p as Record<string, unknown>
@@ -33,7 +45,7 @@ function isPost(p: unknown): p is PublicPost {
     typeof o.relation === 'string' &&
     typeof o.message === 'string' &&
     (o.lang === 'en' || o.lang === 'zh-Hant') &&
-    (o.photoUrl === null || typeof o.photoUrl === 'string')
+    (o.photoUrl === null || (typeof o.photoUrl === 'string' && isAllowedPhotoUrl(o.photoUrl)))
   )
 }
 
