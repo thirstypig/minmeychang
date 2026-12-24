@@ -11,7 +11,7 @@ import {
   type Auth,
   type ReviewDeps,
 } from './review'
-import { ADMIN_TTL_DAYS, signLink } from './sign'
+import { signLink } from './sign'
 import { d1Store } from './store'
 import type { Env, Post, ScheduledLike } from './types'
 
@@ -68,7 +68,7 @@ export function makeDeps(env: Env, keys: Record<string, string>): Deps & ReviewD
       const t = await signLink('review', post.id, keys, now())
       const reviewUrl = `${base}/review/${post.id}?t=${t}`
       const photoUrl = post.photoKey ? `${base}/review/${post.id}/photo?t=${t}` : null
-      const adminUrl = `${base}/admin?t=${await signLink('admin', 'all', keys, now(), ADMIN_TTL_DAYS)}`
+      const adminUrl = `${base}/admin?t=${await signLink('admin', 'all', keys, now())}`
       const { subject, text } = buildNotification(post, reviewUrl, photoUrl, adminUrl)
       await env.EMAIL.send({
         from: env.NOTIFY_FROM,

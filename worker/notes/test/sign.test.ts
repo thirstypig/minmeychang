@@ -1,16 +1,15 @@
 import { describe, expect, it } from 'vitest'
-import { ADMIN_TTL_DAYS, signLink, verifyLink } from '../src/sign'
+import { signLink, verifyLink } from '../src/sign'
 
 const now = new Date('2026-12-24T00:00:00Z')
 const days = (n: number) => new Date(now.getTime() + n * 86_400_000)
 const keys = { '2': 'secret-two', '1': 'secret-one' }
 
 describe('link lifetimes', () => {
-  it('an admin link lasts 365 days; a review link still expires at 30', async () => {
-    const admin = await signLink('admin', 'all', keys, now, ADMIN_TTL_DAYS)
-    expect(ADMIN_TTL_DAYS).toBe(365)
-    expect(await verifyLink(admin, 'admin', 'all', keys, days(364))).toBe(true)
-    expect(await verifyLink(admin, 'admin', 'all', keys, days(366))).toBe(false)
+  it('the default (emailed) admin link and a review link both expire at 30 days', async () => {
+    const admin = await signLink('admin', 'all', keys, now)
+    expect(await verifyLink(admin, 'admin', 'all', keys, days(29))).toBe(true)
+    expect(await verifyLink(admin, 'admin', 'all', keys, days(31))).toBe(false)
     const review = await signLink('review', 'abc', keys, now)
     expect(await verifyLink(review, 'review', 'abc', keys, days(29))).toBe(true)
     expect(await verifyLink(review, 'review', 'abc', keys, days(31))).toBe(false)
@@ -50,12 +49,19 @@ describe('signed links', () => {
 })
 
 describe('admin-link script', () => {
-  it('mints a token the Worker verifies as an admin link, valid 365 days', async () => {
+  it('defaults to 30 days and matches signLink', async () => {
     const { mintAdminToken } = await import('../scripts/admin-link.mjs')
     const t = mintAdminToken(JSON.stringify(keys), now.getTime())
+    expect(t).toBe(await signLink('admin', 'all', keys, now))
+    expect(await verifyLink(t, 'admin', 'all', keys, days(31))).toBe(false)
+  })
+  it('honors --days up to 365 and rejects more', async () => {
+    const { mintAdminToken } = await import('../scripts/admin-link.mjs')
+    const t = mintAdminToken(JSON.stringify(keys), now.getTime(), 365)
     expect(await verifyLink(t, 'admin', 'all', keys, days(364))).toBe(true)
     expect(await verifyLink(t, 'admin', 'all', keys, days(366))).toBe(false)
-    expect(t).toBe(await signLink('admin', 'all', keys, now, 365))
+    expect(() => mintAdminToken(JSON.stringify(keys), now.getTime(), 366)).toThrow(/days/)
+    expect(() => mintAdminToken(JSON.stringify(keys), now.getTime(), 0)).toThrow(/days/)
   })
   it('its errors never quote the key', async () => {
     const { mintAdminToken } = await import('../scripts/admin-link.mjs')
