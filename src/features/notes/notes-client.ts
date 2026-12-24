@@ -63,7 +63,7 @@ export function renderPost(p: PublicPost, locale: Locale, photoAlt: string): HTM
 
 async function refresh(list: HTMLElement, locale: Locale, s: Strings) {
   try {
-    const res = await fetch(`${NOTES_API}/posts`)
+    const res = await fetch(`${NOTES_API}/posts`, { signal: AbortSignal.timeout(8000) })
     if (res.status !== 200) return
     const posts = parsePosts(await res.json())
     if (!posts) return
@@ -144,16 +144,34 @@ export function initNotes(root: HTMLElement, locale: Locale) {
       anchor?.append(msg)
     }
     msg.textContent = text
-    el.setAttribute('aria-describedby', msg.id)
+    addDescribedBy(el, msg.id)
+  }
+
+  function addDescribedBy(el: HTMLElement, id: string) {
+    const ids = (el.getAttribute('aria-describedby') ?? '').split(/\s+/).filter(Boolean)
+    if (!ids.includes(id)) ids.push(id)
+    el.setAttribute('aria-describedby', ids.join(' '))
+  }
+
+  function removeDescribedBy(el: Element, id: string) {
+    const ids = (el.getAttribute('aria-describedby') ?? '').split(/\s+/).filter((x) => x && x !== id)
+    if (ids.length) el.setAttribute('aria-describedby', ids.join(' '))
+    else el.removeAttribute('aria-describedby')
   }
 
   function clearMarks() {
-    form!.querySelectorAll('[aria-invalid]').forEach((el) => {
-      el.removeAttribute('aria-invalid')
-      el.removeAttribute('aria-describedby')
+    form!.querySelectorAll('[aria-invalid]').forEach((el) => el.removeAttribute('aria-invalid'))
+    form!.querySelectorAll('[data-error-for]').forEach((msg) => {
+      const field = form!.querySelector(`#${msg.getAttribute('data-error-for')}`)
+      if (field) removeDescribedBy(field, msg.id)
+      msg.remove()
     })
-    form!.querySelectorAll('[data-error-for]').forEach((el) => el.remove())
-    form!.querySelector('[data-notes-photo-error]')?.remove()
+    const photoMsg = form!.querySelector('[data-notes-photo-error]')
+    if (photoMsg) {
+      const photoField = form!.querySelector('#notes-photo')
+      if (photoField) removeDescribedBy(photoField, photoMsg.id)
+      photoMsg.remove()
+    }
     status.textContent = ''
   }
 
@@ -165,8 +183,11 @@ export function initNotes(root: HTMLElement, locale: Locale) {
     msg.id = 'notes-photo-error'
     msg.setAttribute('data-notes-photo-error', '')
     msg.textContent = s.photoRefused
-    photo.setAttribute('aria-describedby', msg.id)
+    addDescribedBy(photo, msg.id)
+    photo.setAttribute('aria-invalid', 'true')
     photo.closest('p')?.append(msg)
+    status.textContent = s.photoRefused
+    photo.focus()
   }
 
   function done(text: string) {
@@ -200,6 +221,7 @@ export function initNotes(root: HTMLElement, locale: Locale) {
     }
 
     posting = true
+    let attempted = false
     sendButton.disabled = true
     try {
       const file = photo.files?.[0]
@@ -216,6 +238,7 @@ export function initNotes(root: HTMLElement, locale: Locale) {
 
       let res: Response
       try {
+        attempted = true
         res = await fetch(`${NOTES_API}/posts`, { method: 'POST', body: data })
       } catch (err) {
         console.warn('notes: send failed', err)
@@ -225,7 +248,6 @@ export function initNotes(root: HTMLElement, locale: Locale) {
       if (res.status === 201) {
         form.reset()
         done(s.thanks)
-        window.turnstile?.reset(widgetId)
         return
       }
       let errors: string[] = []
@@ -249,8 +271,9 @@ export function initNotes(root: HTMLElement, locale: Locale) {
         }
       }
       done(s.error)
-      if (res.status === 400 || res.status === 429 || res.status >= 500) window.turnstile?.reset(widgetId)
     } finally {
+      // A Turnstile token is single use: any attempted send needs a fresh one.
+      if (attempted) window.turnstile?.reset(widgetId)
       posting = false
       sendButton.disabled = false
     }

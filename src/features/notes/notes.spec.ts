@@ -87,6 +87,8 @@ test('with JavaScript disabled the page renders and no request goes to notes-api
 import type { Page, Request } from '@playwright/test'
 import type { PublicPost } from './notes-data'
 
+import { GA4_MEASUREMENT_ID, measurementIdOrNull } from '../../data/analytics'
+const GA_ID = measurementIdOrNull(GA4_MEASUREMENT_ID)
 const API = 'https://notes-api.alephco.io'
 const CORS = { 'access-control-allow-origin': '*' }
 const TURNSTILE_STUB = `window.turnstile = {
@@ -214,6 +216,7 @@ async function fillForm(page: Page, o: { name?: string; message?: string; consen
   await page.locator('#notes-relation').fill('Neighbor')
   await page.locator('#notes-message').fill(o.message ?? 'Hello Min Mey')
   if (o.consent !== false) await page.locator('#notes-consent').check()
+  await expect(page.locator('input[name="cf-turnstile-response"]')).toHaveCount(1)
 }
 
 const send = (page: Page) => page.locator('.notes-send')
@@ -268,19 +271,26 @@ test.describe('the page script (English)', () => {
 
   test('a post absent from GET /posts never shows', async ({ page }) => {
     await mockNotes(page, { posts: [] })
+    const asked = page.waitForRequest(`${API}/posts`)
     await page.goto(pagePath('en', 'notes'))
+    await asked
+    await page.waitForLoadState('networkidle')
     await expect(page.locator('[data-notes-list]')).toContainText('No notes yet')
     await expect(page.locator('[data-notes-list] article')).toHaveCount(0)
   })
 
   test('an invalid or failed refresh leaves the page as built', async ({ page }) => {
     await mockNotes(page, { posts: [{ id: 'x', photoUrl: 'javascript:alert(1)' }] })
+    const asked = page.waitForRequest(`${API}/posts`)
     await page.goto(pagePath('en', 'notes'))
+    await asked
     await page.waitForLoadState('networkidle')
     await expect(page.locator('[data-notes-list]')).toContainText('No notes yet')
     await page.unroute(`${API}/posts`)
     await mockNotes(page, { getStatus: 500 })
+    const askedAgain = page.waitForRequest(`${API}/posts`)
     await page.reload()
+    await askedAgain
     await page.waitForLoadState('networkidle')
     await expect(page.locator('[data-notes-list]')).toContainText('No notes yet')
   })
@@ -375,6 +385,8 @@ test.describe('the page script (English)', () => {
       .setInputFiles({ name: 'x.heic', mimeType: 'image/heic', buffer: Buffer.from('not an image at all') })
     await send(page).click()
     await expect(page.locator('[data-notes-photo-error]')).toHaveText(tr('en', 'notesPhotoRefused'))
+    await expect(page.locator('#notes-photo')).toBeFocused()
+    await expect(page.locator('[data-notes-status]')).toHaveText(tr('en', 'notesPhotoRefused'))
     expect(posted).toHaveLength(0)
     await expect(send(page)).toBeEnabled()
   })
@@ -426,6 +438,8 @@ test.describe('the page script (English)', () => {
     await mockNotes(page, { postStatus: 400, postBody: { ok: false, errors: ['name'] } })
     await send(page).click()
     await expect(page.locator('#notes-name')).toHaveAttribute('aria-invalid', 'true')
+    // Both failed sends used up a token, so Turnstile was reset each time.
+    expect(await page.evaluate(() => (window as unknown as { __turnstileResets?: number }).__turnstileResets)).toBe(2)
   })
 
   test('Turnstile loads only after the form is focused, and a reset follows a send', async ({ page }) => {
@@ -445,18 +459,26 @@ test.describe('the page script (English)', () => {
     expect(await page.evaluate(() => (window as unknown as { __turnstileResets?: number }).__turnstileResets)).toBe(1)
   })
 
-  test('nothing typed reaches Google', async ({ page }) => {
+  test('nothing typed reaches Google', async ({ page, baseURL }) => {
+    test.skip(!GA_ID, 'no GA4 id configured: gtag never loads, so there is nothing to leak to')
     await mockNotes(page)
     const toGoogle: string[] = []
     await page.route(/google-analytics\.com|googletagmanager\.com/, (r) => {
-      toGoogle.push(r.request().url() + (r.request().postData() ?? ''))
+      toGoogle.push(r.request().url() + ' ' + (r.request().postData() ?? ''))
       return r.abort()
     })
-    await page.goto(pagePath('en', 'notes'))
+    // Served as the live domain, so the analytics tag really loads.
+    await page.route('https://minmeychang.com/**', async (r) => {
+      const local = new URL(new URL(r.request().url()).pathname, baseURL).href
+      return r.fulfill({ response: await page.request.fetch(local) })
+    })
+    await page.goto('https://minmeychang.com/notes/')
+    await expect.poll(() => toGoogle.some((u) => u.includes('gtag/js'))).toBe(true)
     const secret = 'zebra-unique-7731'
     await fillForm(page, { name: secret, message: secret })
     await send(page).click()
     await expect(page.locator('[data-notes-status]')).toHaveText(tr('en', 'notesThanks'))
+    await page.waitForLoadState('networkidle')
     expect(toGoogle.filter((s) => s.includes(secret))).toEqual([])
   })
 })
