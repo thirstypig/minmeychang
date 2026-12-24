@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-import { routes, locales, pagePath } from '../../../tests/e2e/helpers'
+import { routes, locales, pagePath, setTextScale } from '../../../tests/e2e/helpers'
 // The data module, not ./index: Playwright cannot load the .astro export.
 import { TURNSTILE_SITE_KEY } from './notes-data'
 import { getTranslation } from '../../i18n/ui'
@@ -78,4 +78,396 @@ test('with JavaScript disabled the page renders and no request goes to notes-api
   expect(hits).toEqual([])
   expect(TURNSTILE_SITE_KEY.length).toBeGreaterThan(0)
   await context.close()
+})
+
+// ---------------------------------------------------------------------------
+// The page script (Task 5). Every request to the notes server and to Turnstile
+// is mocked: no test reaches the real Worker or Cloudflare.
+
+import type { Page, Request } from '@playwright/test'
+import type { PublicPost } from './notes-data'
+
+const API = 'https://notes-api.alephco.io'
+const CORS = { 'access-control-allow-origin': '*' }
+const TURNSTILE_STUB = `window.turnstile = {
+  render(el, o) {
+    const i = document.createElement('input');
+    i.type = 'hidden'; i.name = 'cf-turnstile-response'; i.value = 'test-token';
+    el.appendChild(i);
+    if (o && o.callback) o.callback('test-token');
+    return 'w1';
+  },
+  reset() { window.__turnstileResets = (window.__turnstileResets || 0) + 1; },
+};`
+
+const mk = (over: Partial<PublicPost> = {}): PublicPost => ({
+  id: 'p1',
+  created: '2026-12-20T10:00:00.000Z',
+  name: 'Ada',
+  relation: 'Former student',
+  message: 'She taught me to read.',
+  lang: 'en',
+  photoUrl: null,
+  ...over,
+})
+
+type Mocks = {
+  posts?: PublicPost[] | unknown
+  getStatus?: number
+  postStatus?: number
+  postBody?: unknown
+  postDelayMs?: number
+}
+
+/** Mocks the notes server and Turnstile; returns the POST requests seen and the
+ *  Turnstile script requests seen. */
+async function mockNotes(page: Page, m: Mocks = {}) {
+  const posted: Request[] = []
+  const turnstileHits: string[] = []
+  await page.route(`${API}/posts`, async (route) => {
+    const req = route.request()
+    if (req.method() === 'POST') {
+      posted.push(req)
+      if (m.postDelayMs) await new Promise((r) => setTimeout(r, m.postDelayMs))
+      const status = m.postStatus ?? 201
+      await route.fulfill({
+        status,
+        headers: CORS,
+        contentType: 'application/json',
+        body: JSON.stringify(m.postBody ?? (status === 201 ? { ok: true } : { ok: false, errors: ['server'] })),
+      })
+      return
+    }
+    await route.fulfill({
+      status: m.getStatus ?? 200,
+      headers: CORS,
+      contentType: 'application/json',
+      body: JSON.stringify(m.posts ?? []),
+    })
+  })
+  await page.route(/challenges\.cloudflare\.com/, async (route) => {
+    turnstileHits.push(route.request().url())
+    await route.fulfill({ status: 200, contentType: 'text/javascript', body: TURNSTILE_STUB })
+  })
+  return { posted, turnstileHits }
+}
+
+const raw = (r: Request) => (r.postDataBuffer() ?? Buffer.alloc(0)).toString('latin1')
+
+async function pngBuffer(page: Page, w: number, h: number, noisy = false): Promise<Buffer> {
+  const b64 = await page.evaluate(
+    ([w, h, noisy]) => {
+      const c = document.createElement('canvas')
+      c.width = w as number
+      c.height = h as number
+      const g = c.getContext('2d')!
+      if (noisy) {
+        const img = g.createImageData(c.width, c.height)
+        for (let i = 0; i < img.data.length; i++) img.data[i] = i % 4 === 3 ? 255 : Math.floor(Math.random() * 256)
+        g.putImageData(img, 0, 0)
+      } else {
+        g.fillStyle = '#c33'
+        g.fillRect(0, 0, c.width, c.height)
+      }
+      return c.toDataURL('image/png').split(',')[1]!
+    },
+    [w, h, noisy] as const,
+  )
+  return Buffer.from(b64, 'base64')
+}
+
+/** Records what the page's fetch sends as `photo` (type, size, first bytes,
+ *  decoded size). Playwright's WebKit does not expose file bytes in the
+ *  request body, so this reads the Blob inside the page instead. */
+async function watchPhoto(page: Page) {
+  await page.addInitScript(() => {
+    const w = window as unknown as { __photo?: unknown; __photoCalls: number }
+    w.__photoCalls = 0
+    const real = window.fetch.bind(window)
+    window.fetch = async (input, init) => {
+      const body = init?.body
+      if (body instanceof FormData) {
+        w.__photoCalls++
+        const f = body.get('photo')
+        if (f instanceof Blob) {
+          const head = new Uint8Array(await f.slice(0, 2).arrayBuffer())
+          const bmp = await createImageBitmap(f)
+          w.__photo = {
+            type: f.type,
+            size: f.size,
+            name: (f as File).name,
+            head: [head[0], head[1]],
+            width: bmp.width,
+            height: bmp.height,
+          }
+        }
+      }
+      return real(input, init)
+    }
+  })
+}
+type SentPhoto = { type: string; size: number; name: string; head: number[]; width: number; height: number }
+const sentPhoto = (page: Page) => page.evaluate(() => (window as unknown as { __photo?: SentPhoto }).__photo)
+
+async function fillForm(page: Page, o: { name?: string; message?: string; consent?: boolean } = {}) {
+  await page.locator('#notes-name').fill(o.name ?? 'Grace')
+  await page.locator('#notes-relation').fill('Neighbor')
+  await page.locator('#notes-message').fill(o.message ?? 'Hello Min Mey')
+  if (o.consent !== false) await page.locator('#notes-consent').check()
+}
+
+const send = (page: Page) => page.locator('.notes-send')
+
+test.describe('the page script (English)', () => {
+  test('refresh shows approved posts newest first with name, relationship, date, text, lang and photo', async ({ page }) => {
+    await mockNotes(page, {
+      posts: [
+        mk({ id: 'b', name: 'Bao', relation: '', message: '謝謝您', lang: 'zh-Hant', created: '2026-12-22T10:00:00.000Z', photoUrl: `${API}/photo/b` }),
+        mk({ id: 'a', name: 'Ada' }),
+      ],
+    })
+    await page.goto(pagePath('en', 'notes'))
+    const notes = page.locator('[data-notes-list] article.note')
+    await expect(notes).toHaveCount(2)
+    await expect(notes.nth(0)).toHaveAttribute('data-note', 'b')
+    await expect(notes.nth(0)).toHaveAttribute('lang', 'zh-Hant')
+    await expect(notes.nth(0).locator('.note-name')).toHaveText('Bao')
+    await expect(notes.nth(0).locator('.note-message')).toHaveText('謝謝您')
+    await expect(notes.nth(0).locator('time')).toHaveText('December 22, 2026')
+    await expect(notes.nth(0).locator('img.note-photo')).toHaveAttribute('src', `${API}/photo/b`)
+    await expect(notes.nth(0).locator('img.note-photo')).toHaveAttribute('alt', "Bao's photo")
+    await expect(notes.nth(0).locator('img.note-photo')).toHaveAttribute('loading', 'lazy')
+    await expect(notes.nth(0).locator('img.note-photo')).toHaveAttribute('referrerpolicy', 'no-referrer')
+    await expect(notes.nth(1)).toHaveAttribute('data-note', 'a')
+    await expect(notes.nth(1).locator('.note-meta')).toContainText('Former student')
+    await expect(notes.nth(1).locator('.note-meta')).toContainText('December 20, 2026')
+    await expect(page.locator('[data-notes-empty]')).toHaveCount(0)
+  })
+
+  test('refreshed posts render markup as text', async ({ page }) => {
+    const evil = '<script>window.__pwn=1</script><img src=x onerror="window.__pwn=2">'
+    await mockNotes(page, { posts: [mk({ name: '<b>Eve</b>', relation: '<i>x</i>', message: evil })] })
+    await page.goto(pagePath('en', 'notes'))
+    await expect(page.locator('.note-message')).toHaveText(evil)
+    await expect(page.locator('.note-name')).toHaveText('<b>Eve</b>')
+    await expect(page.locator('[data-notes-list] b, [data-notes-list] i, [data-notes-list] script')).toHaveCount(0)
+    await expect(page.locator('.note-message img')).toHaveCount(0)
+    expect(await page.evaluate(() => (window as unknown as { __pwn?: number }).__pwn)).toBeUndefined()
+  })
+
+  test('long unbroken note wraps at 320px and 1.6x text', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 700 })
+    await mockNotes(page, { posts: [mk({ message: 'https://example.com/' + 'a'.repeat(300) })] })
+    await page.goto(pagePath('en', 'notes'))
+    await expect(page.locator('.note')).toHaveCount(1)
+    await setTextScale(page, 1.6)
+    await expect
+      .poll(() => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth))
+      .toBe(true)
+  })
+
+  test('a post absent from GET /posts never shows', async ({ page }) => {
+    await mockNotes(page, { posts: [] })
+    await page.goto(pagePath('en', 'notes'))
+    await expect(page.locator('[data-notes-list]')).toContainText('No notes yet')
+    await expect(page.locator('[data-notes-list] article')).toHaveCount(0)
+  })
+
+  test('an invalid or failed refresh leaves the page as built', async ({ page }) => {
+    await mockNotes(page, { posts: [{ id: 'x', photoUrl: 'javascript:alert(1)' }] })
+    await page.goto(pagePath('en', 'notes'))
+    await page.waitForLoadState('networkidle')
+    await expect(page.locator('[data-notes-list]')).toContainText('No notes yet')
+    await page.unroute(`${API}/posts`)
+    await mockNotes(page, { getStatus: 500 })
+    await page.reload()
+    await page.waitForLoadState('networkidle')
+    await expect(page.locator('[data-notes-list]')).toContainText('No notes yet')
+  })
+
+  test('filling the form posts every field and the photo as image/jpeg, then shows the thank-you', async ({ page }) => {
+    const { posted } = await mockNotes(page)
+    await watchPhoto(page)
+    await page.goto(pagePath('en', 'notes'))
+    const png = await pngBuffer(page, 400, 300)
+    await fillForm(page, { name: 'Grace', message: 'Hello Min Mey' })
+    await page.locator('#notes-photo').setInputFiles({ name: 'me.png', mimeType: 'image/png', buffer: png })
+    await send(page).click()
+    await expect.poll(() => posted.length).toBe(1)
+    const body = raw(posted[0]!)
+    expect(posted[0]!.url()).toBe(`${API}/posts`)
+    expect(posted[0]!.headers()['content-type']).toMatch(/^multipart\/form-data/)
+    for (const [k, v] of [
+      ['name', 'Grace'],
+      ['relation', 'Neighbor'],
+      ['message', 'Hello Min Mey'],
+      ['consent', 'yes'],
+      ['website', ''],
+      ['cf-turnstile-response', 'test-token'],
+    ]) {
+      expect(body, k).toMatch(new RegExp(`name="${k}"\\r\\n\\r\\n${v}\\r\\n`))
+    }
+    expect(body).not.toContain('name="removal"')
+    expect(body).toMatch(/name="photo"; filename="photo\.jpg"\r\nContent-Type: image\/jpeg/i)
+    const photo = (await sentPhoto(page))!
+    expect(photo.type).toBe('image/jpeg')
+    expect(photo.size).toBeLessThanOrEqual(2_000_000)
+    expect(photo.head).toEqual([0xff, 0xd8])
+    await expect(page.locator('[data-notes-status]')).toHaveText(tr('en', 'notesThanks'))
+    await expect(page.locator('[data-notes-status]')).toHaveAttribute('role', 'status')
+    await expect(page.locator('#notes-name')).toHaveValue('')
+  })
+
+  test('without a photo the photo field is not sent', async ({ page }) => {
+    const { posted } = await mockNotes(page)
+    await page.goto(pagePath('en', 'notes'))
+    await fillForm(page)
+    await page.locator('#notes-removal').check()
+    await send(page).click()
+    await expect.poll(() => posted.length).toBe(1)
+    expect(raw(posted[0]!)).not.toContain('name="photo"')
+    expect(await sentPhoto(page)).toBeUndefined()
+    expect(raw(posted[0]!)).toMatch(/name="removal"\r\n\r\nyes\r\n/)
+  })
+
+  test('a large PNG becomes a JPEG under 2 MB with longest side 1600', async ({ page }) => {
+    const { posted } = await mockNotes(page)
+    await watchPhoto(page)
+    await page.goto(pagePath('en', 'notes'))
+    const png = await pngBuffer(page, 3200, 2400, true)
+    await fillForm(page)
+    await page.locator('#notes-photo').setInputFiles({ name: 'big.png', mimeType: 'image/png', buffer: png })
+    await send(page).click()
+    await expect.poll(() => posted.length, { timeout: 30_000 }).toBe(1)
+    const photo = (await sentPhoto(page))!
+    expect(photo.type).toBe('image/jpeg')
+    expect(photo.name).toBe('photo.jpg')
+    expect(photo.size).toBeLessThanOrEqual(2_000_000)
+    expect({ w: photo.width, h: photo.height }).toEqual({ w: 1600, h: 1200 })
+  })
+
+  test('missing name, missing note or unticked consent sends nothing and marks the field', async ({ page }) => {
+    const { posted } = await mockNotes(page)
+    await page.goto(pagePath('en', 'notes'))
+    await send(page).click()
+    for (const id of ['notes-name', 'notes-message', 'notes-consent']) {
+      const el = page.locator(`#${id}`)
+      await expect(el).toHaveAttribute('aria-invalid', 'true')
+      const msgId = await el.getAttribute('aria-describedby')
+      expect(msgId, id).toBeTruthy()
+      await expect(page.locator(`[id="${msgId}"]`)).toHaveText(tr('en', 'notesMissing'))
+    }
+    await expect(page.locator('#notes-name')).toBeFocused()
+    // Fixing one clears just that one.
+    await page.locator('#notes-name').fill('Grace')
+    await send(page).click()
+    await expect(page.locator('#notes-name')).not.toHaveAttribute('aria-invalid', 'true')
+    await expect(page.locator('#notes-message')).toBeFocused()
+    expect(posted).toHaveLength(0)
+  })
+
+  test('an undecodable photo is refused and nothing is sent', async ({ page }) => {
+    const { posted } = await mockNotes(page)
+    await page.goto(pagePath('en', 'notes'))
+    await fillForm(page)
+    await page
+      .locator('#notes-photo')
+      .setInputFiles({ name: 'x.heic', mimeType: 'image/heic', buffer: Buffer.from('not an image at all') })
+    await send(page).click()
+    await expect(page.locator('[data-notes-photo-error]')).toHaveText(tr('en', 'notesPhotoRefused'))
+    expect(posted).toHaveLength(0)
+    await expect(send(page)).toBeEnabled()
+  })
+
+  test('double tap sends one post', async ({ page }) => {
+    const { posted } = await mockNotes(page, { postDelayMs: 400 })
+    await page.goto(pagePath('en', 'notes'))
+    await fillForm(page)
+    await send(page).dblclick()
+    await expect(page.locator('[data-notes-status]')).toHaveText(tr('en', 'notesThanks'))
+    expect(posted).toHaveLength(1)
+  })
+
+  test('server error keeps the note and shows the error', async ({ page }) => {
+    const { posted } = await mockNotes(page, { postStatus: 500 })
+    await page.goto(pagePath('en', 'notes'))
+    await fillForm(page, { name: 'Grace', message: 'Do not lose me' })
+    await send(page).click()
+    await expect(page.locator('[data-notes-status]')).toHaveText(tr('en', 'notesError'))
+    await expect(page.locator('#notes-message')).toHaveValue('Do not lose me')
+    await expect(page.locator('#notes-name')).toHaveValue('Grace')
+    await expect(page.locator('#notes-consent')).toBeChecked()
+    await expect(send(page)).toBeEnabled()
+    expect(posted).toHaveLength(1)
+  })
+
+  test('a network failure keeps the note and shows the error', async ({ page }) => {
+    await mockNotes(page)
+    await page.unroute(`${API}/posts`)
+    await page.route(`${API}/posts`, (r) =>
+      r.request().method() === 'POST'
+        ? r.abort()
+        : r.fulfill({ status: 200, headers: CORS, contentType: 'application/json', body: '[]' }),
+    )
+    await page.goto(pagePath('en', 'notes'))
+    await fillForm(page, { message: 'still here' })
+    await send(page).click()
+    await expect(page.locator('[data-notes-status]')).toHaveText(tr('en', 'notesError'))
+    await expect(page.locator('#notes-message')).toHaveValue('still here')
+  })
+
+  test('a 400 for the photo shows the photo message; a 400 for a field marks it', async ({ page }) => {
+    await mockNotes(page, { postStatus: 400, postBody: { ok: false, errors: ['photo'] } })
+    await page.goto(pagePath('en', 'notes'))
+    await fillForm(page)
+    await send(page).click()
+    await expect(page.locator('[data-notes-photo-error]')).toHaveText(tr('en', 'notesPhotoRefused'))
+    await page.unroute(`${API}/posts`)
+    await mockNotes(page, { postStatus: 400, postBody: { ok: false, errors: ['name'] } })
+    await send(page).click()
+    await expect(page.locator('#notes-name')).toHaveAttribute('aria-invalid', 'true')
+  })
+
+  test('Turnstile loads only after the form is focused, and a reset follows a send', async ({ page }) => {
+    const { turnstileHits, posted } = await mockNotes(page)
+    await page.goto(pagePath('en', 'notes'))
+    await page.waitForLoadState('networkidle')
+    expect(turnstileHits).toEqual([])
+    await page.locator('#notes-name').focus()
+    await expect.poll(() => turnstileHits.length).toBe(1)
+    expect(turnstileHits[0]).toContain('/turnstile/v0/api.js')
+    await page.locator('#notes-message').focus()
+    await fillForm(page)
+    await send(page).click()
+    await expect.poll(() => posted.length).toBe(1)
+    await expect(page.locator('[data-notes-status]')).toHaveText(tr('en', 'notesThanks'))
+    expect(turnstileHits).toHaveLength(1)
+    expect(await page.evaluate(() => (window as unknown as { __turnstileResets?: number }).__turnstileResets)).toBe(1)
+  })
+
+  test('nothing typed reaches Google', async ({ page }) => {
+    await mockNotes(page)
+    const toGoogle: string[] = []
+    await page.route(/google-analytics\.com|googletagmanager\.com/, (r) => {
+      toGoogle.push(r.request().url() + (r.request().postData() ?? ''))
+      return r.abort()
+    })
+    await page.goto(pagePath('en', 'notes'))
+    const secret = 'zebra-unique-7731'
+    await fillForm(page, { name: secret, message: secret })
+    await send(page).click()
+    await expect(page.locator('[data-notes-status]')).toHaveText(tr('en', 'notesThanks'))
+    expect(toGoogle.filter((s) => s.includes(secret))).toEqual([])
+  })
+})
+
+test('zh-hant notes: refreshed dates and photo alt are localized, and missing-field text is Chinese', async ({ page }) => {
+  await mockNotes(page, { posts: [mk({ photoUrl: `${API}/photo/a` })] })
+  await page.goto(pagePath('zh-hant', 'notes'))
+  await expect(page.locator('.note time')).toHaveText('2026年12月20日')
+  await expect(page.locator('.note-photo')).toHaveAttribute('alt', `Ada${tr('zh-hant', 'notesPhotoAlt')}`)
+  await page.locator('.notes-send').click()
+  await expect(page.locator('#notes-name')).toHaveAttribute('aria-invalid', 'true')
+  const id = await page.locator('#notes-name').getAttribute('aria-describedby')
+  await expect(page.locator(`[id="${id}"]`)).toHaveText(tr('zh-hant', 'notesMissing'))
 })

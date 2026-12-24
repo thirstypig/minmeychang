@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest'
-import { loadBuiltInPosts, formatNoteDate, isAllowedPhotoUrl, NOTES_API, type PublicPost } from './notes-data'
+import { parsePosts, loadBuiltInPosts, formatNoteDate, isAllowedPhotoUrl, NOTES_API, type PublicPost } from './notes-data'
 
 const post: PublicPost = {
   id: 'p1',
@@ -84,5 +84,18 @@ describe('formatNoteDate', () => {
   it('gives a plain date per locale', () => {
     expect(formatNoteDate('2026-12-24T10:00:00.000Z', 'en')).toBe('December 24, 2026')
     expect(formatNoteDate('2026-12-24T10:00:00.000Z', 'zh-hant')).toBe('2026年12月24日')
+  })
+})
+
+describe('parsePosts', () => {
+  it('returns a valid list, including an empty one', () => {
+    expect(parsePosts([post])).toEqual([post])
+    expect(parsePosts([])).toEqual([])
+  })
+  it('returns null for anything else', () => {
+    expect(parsePosts({ a: 1 })).toBeNull()
+    expect(parsePosts(null)).toBeNull()
+    expect(parsePosts([post, { ...post, photoUrl: 'javascript:alert(1)' }])).toBeNull()
+    expect(parsePosts([{ ...post, lang: 'fr' }])).toBeNull()
   })
 })

@@ -1,6 +1,7 @@
 ---
 // Notes from friends: invitation, the approved notes (built in), and the form.
-// The form is static markup here; the script that sends it comes later.
+// The form is markup here; notes-client.ts (the script below) refreshes the
+// list and sends it. With JavaScript off the built-in notes still show.
 // Visitor text is printed with Astro's default escaping, never set:html.
 import { loadBuiltInPosts, formatNoteDate, type PublicPost } from './notes-data'
 import { getTranslation, type Locale } from '../../i18n/ui'
@@ -14,6 +15,7 @@ const t = (key: Parameters<typeof getTranslation>[1]) => getTranslation(locale, 
 const posts: PublicPost[] = await loadBuiltInPosts()
 ---
 
+<div data-notes-root data-locale={locale}>
 <p class="mt-5 text-lg leading-relaxed" style="color: var(--text-soft)">{t('notesInvite')}</p>
 
 <section class="mt-10" aria-label={t('notesTitle')}>
@@ -47,7 +49,19 @@ const posts: PublicPost[] = await loadBuiltInPosts()
   </div>
 </section>
 
-<form class="notes-form mt-12" data-notes-form method="post" action="#" novalidate>
+<form
+  class="notes-form mt-12"
+  data-notes-form
+  method="post"
+  action="#"
+  novalidate
+  data-empty={t('notesEmpty')}
+  data-thanks={t('notesThanks')}
+  data-error={t('notesError')}
+  data-photo-refused={t('notesPhotoRefused')}
+  data-missing={t('notesMissing')}
+  data-photo-alt={t('notesPhotoAlt')}
+>
   <h2 class="text-2xl" style="color: var(--brand)">{t('notesFormHeading')}</h2>
 
   <p class="notes-field">
@@ -89,3 +103,11 @@ const posts: PublicPost[] = await loadBuiltInPosts()
 
   <p class="notes-privacy">{t('notesPrivacy')}</p>
 </form>
+</div>
+
+<script>
+  import { initNotes } from './notes-client'
+  import type { Locale } from '../../i18n/ui'
+  const root = document.querySelector<HTMLElement>('[data-notes-root]')
+  if (root) initNotes(root, (root.dataset.locale as Locale) ?? 'en')
+</script>

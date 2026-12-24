@@ -49,6 +49,13 @@ function isPost(p: unknown): p is PublicPost {
   )
 }
 
+/** The posts from a `GET /posts` body, or null when the body is not a list of
+ *  well-formed posts (any bad photo URL rejects the whole list). Used at build
+ *  time and by the browser script's refresh. */
+export function parsePosts(json: unknown): PublicPost[] | null {
+  return Array.isArray(json) && json.every(isPost) ? json : null
+}
+
 /** Approved posts, fetched once while the site builds, so the page is complete
  *  without JavaScript and for search engines. Fetches only when the deploy
  *  build asks for it (NOTES_BUILD_FETCH=1): CI and local builds make no
@@ -62,8 +69,8 @@ export async function loadBuiltInPosts(
   try {
     const res = await fetchFn(`${NOTES_API}/posts`, { signal: AbortSignal.timeout(TIMEOUT_MS) })
     if (!res.ok) throw new Error(`HTTP ${res.status}`)
-    const body: unknown = await res.json()
-    if (!Array.isArray(body) || !body.every(isPost)) throw new Error('unexpected response')
+    const body = parsePosts(await res.json())
+    if (!body) throw new Error('unexpected response')
     return body
   } catch (err) {
     const why = err instanceof Error ? err.message : String(err)

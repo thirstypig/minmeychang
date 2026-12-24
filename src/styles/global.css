@@ -1037,3 +1037,5 @@ details[open] > .talk-summary-toggle::before { content: '▾'; }
   border-radius: 4px;
 }
 .notes-privacy { margin-top: 1.5rem; font-size: 0.95rem; color: var(--text-soft); }
+.notes-error { display: block; margin-top: 0.3rem; color: var(--text-strong); font-weight: 600; }
+.notes-form [aria-invalid='true'] { border-color: var(--text-strong); outline: 2px solid var(--text-strong); }
