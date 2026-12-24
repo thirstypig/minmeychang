@@ -1,6 +1,6 @@
 # STATUS — minmeychang
 Last updated: 2026-12-24
-TL;DR: The family's bilingual site for Min Mey Chang is live with ten pages, a one-row phone top bar, her socials in every footer and Google Analytics. New on the Talks page: short bilingual summaries of her seven talks with timestamp links, built and tested but hidden until James approves each one against the video. Waiting on James: that review.
+TL;DR: The family's bilingual site for Min Mey Chang is live with ten pages, a one-row phone top bar, her socials in every footer and Google Analytics. The Talks page now has a short bilingual summary under each of her seven talks, with timestamp links into the video, all approved by James. Nothing waiting on James.
 
 ## What it is
 A static bilingual (English / Traditional Chinese) site honoring Min Mey Chang, an educator, community leader and cultural advocate in Arcadia, California, published by her family.
@@ -19,6 +19,7 @@ A static bilingual (English / Traditional Chinese) site honoring Min Mey Chang, 
 - Repo: https://github.com/thirstypig/minmeychang
 
 ## Shipped recently
+- 2026-12-24: Talk summaries on the Talks page (#106, approved in #107). Each of her seven talks has a gist and 3–5 points in both languages, each linking to the second she says it, under a "Key points / 重點" toggle. Drafted from local transcripts; James approved all seven.
 - 2026-12-24: All eight 2026-12-07 design-review picks: "At a glance" tags a 7, 8 or 9 read as another digit ("7 (as 1)" / 7（同 1）); "first digit" everywhere (no more "first place"); Chinese pairing note 7 視同 1 … 所以每一組共用一張卡片, plate summary 也; footer heading "Her pages" / 她的社群網站 with more room above, and each account label kept on one line; the reader's plate has the example's inner frame; unlocking focuses the first heading instead of leaving "Read your own number" looking pressed; bigger (7) (8) (9) on the hand. Pinned by `tests/e2e/review-picks-1207.spec.ts` and `numerology.test.ts`.
 - 2026-12-23: Google Analytics 4 on every page (#103), with a footer notice in both languages; it loads only on minmeychang.com, so CI and previews never report. The other family sites got the same on 2026-12-23/24 (shengchangmd, the life site, jameschang.co and the three grandsons' sites).
 - 2026-12-07: Numerology reader, James's three picks from the 2026-11-30 review: a line above the digit cards explains why 7, 8 and 9 share cards with 1, 2 and 3 (linking to "As the first digit"); a reading opens with the typed number as a plate and ends with "Read another number", which clears it and puts the cursor back; each worked example ends with a "Read your own number" link (the reader is below them, so not "Back to the reader").
@@ -52,7 +53,6 @@ A static bilingual (English / Traditional Chinese) site honoring Min Mey Chang, 
 - 2026-11-23: Arcadia Chinese School and Hsi Lai Temple & Buddha's Light pages split out of the archive; four more photos moved to the School page; one photo shown on two pages (`alsoShownOn`). Old links redirect.
 
 ## In progress
-- Talk summaries (`src/features/talk-summaries/`): drafted from local transcripts of all seven talks, code shipped, every summary hidden until James sets its `reviewedBy`. Drafts with ⚠ spots to check are in James's local review page, outside the repo.
 - `docs/setup-plan.md`: testing plan and module-isolation pilot done; the rest of the feature-folder migration waits until a page is reworked.
 
 ## Open issues / blockers
@@ -84,4 +84,4 @@ A static bilingual (English / Traditional Chinese) site honoring Min Mey Chang, 
 - 2026-09-12: `PORTS.md` retired; `MASTER-PORTS.md` no longer published. Why: the port registry names private projects, and this repo is public (`.gitignore`).
 
 ## Needs Jimmy
-- Approve, correct or drop each of the seven talk summaries (review page from the 2026-12-24 session). Each approval is a one-line change; nothing shows until then.
+- Nothing waiting.
