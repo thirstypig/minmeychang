@@ -1,6 +1,6 @@
 # STATUS — minmeychang
 Last updated: 2026-12-24
-TL;DR: The family's bilingual site for Min Mey Chang is live with ten pages, a one-row phone top bar, her socials in every footer and Google Analytics, and Talks summaries. A new "Notes from friends" (親友的話) page, where friends and former students leave a line and an optional photo that appear only after James approves them, is built and tested on branch `notes-page` but not live: it waits on the pull request and on deploying its comment server. Two things need James (below).
+TL;DR: The family's bilingual site for Min Mey Chang is live with ten pages, a one-row phone top bar, her socials in every footer and Google Analytics, and Talks summaries. A new "Notes from friends" (親友的話) page, where friends and former students leave a line and an optional photo that appear only after James approves them (the family can reply under a note), is built and tested on branch `notes-page` but not live: it waits on the pull request and on deploying its comment server. Two things need James (below).
 
 ## What it is
 A static bilingual (English / Traditional Chinese) site honoring Min Mey Chang, an educator, community leader and cultural advocate in Arcadia, California, published by her family.
@@ -53,7 +53,7 @@ A static bilingual (English / Traditional Chinese) site honoring Min Mey Chang, 
 - 2026-11-23: Arcadia Chinese School and Hsi Lai Temple & Buddha's Light pages split out of the archive; four more photos moved to the School page; one photo shown on two pages (`alsoShownOn`). Old links redirect.
 
 ## In progress
-- Notes from friends (親友的話) page with moderated comments: built on branch `notes-page`, PR pending; not live until the comment server is deployed. Nothing a visitor sends shows until James approves it.
+- Notes from friends (親友的話) page with moderated comments: built on branch `notes-page`, PR pending; not live until the comment server is deployed. Nothing a visitor sends shows until James approves it. Visitors give a name, no login and no email; the family can post one reply per note ("Reply from the family" / 家人的回覆).
 - `docs/setup-plan.md`: testing plan and module-isolation pilot done; the rest of the feature-folder migration waits until a page is reworked.
 
 ## Open issues / blockers
