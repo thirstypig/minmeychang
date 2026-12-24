@@ -29,6 +29,7 @@ export type TalkSummary = {
 }
 
 const healthTalk2023: TalkSummary = {
+  reviewedBy: 'James Chang, 2026-12-24',
   durationSec: 1528,
   gist: {
     en: 'Principal Chang shows the acupressure and daily habits she uses herself, for sleep, eyes and nasal allergies, and keeping her feet warm.',
@@ -70,6 +71,7 @@ export const summaries: Record<string, TalkSummary> = {
   LsL4MZIKIaw: healthTalk2023,
 
   GgInYwAzOds: {
+    reviewedBy: 'James Chang, 2026-12-24',
     durationSec: 357,
     gist: {
       en: 'Acupressure on the hands you can do while watching TV at home: for the eyes, ears, nose, neck and shoulders, and Shenmen and Neiguan before sleep.',
@@ -105,6 +107,7 @@ export const summaries: Record<string, TalkSummary> = {
   },
 
   QEyl_ccnQ3E: {
+    reviewedBy: 'James Chang, 2026-12-24',
     durationSec: 1338,
     gist: {
       en: "A walk through the Huntington Library with Principal Chang and her Monday-Wednesday-Friday walking group: qigong, acupressure, and the garden's trees and flowers.",
@@ -140,6 +143,7 @@ export const summaries: Record<string, TalkSummary> = {
   },
 
   i9BwmOG7bfM: {
+    reviewedBy: 'James Chang, 2026-12-24',
     durationSec: 212,
     gist: {
       en: 'Nearly 80 and with neither nearsightedness nor reading glasses, Principal Chang shows how she cares for her eyes.',
@@ -170,6 +174,7 @@ export const summaries: Record<string, TalkSummary> = {
   },
 
   IQbWJyh5y_Q: {
+    reviewedBy: 'James Chang, 2026-12-24',
     durationSec: 207,
     gist: {
       en: 'Neck ache from too much TV or computer: three points on the hand, and a pillow of the right height.',
@@ -195,6 +200,7 @@ export const summaries: Record<string, TalkSummary> = {
   },
 
   sL2zaa1Jbgk: {
+    reviewedBy: 'James Chang, 2026-12-24',
     durationSec: 265,
     gist: {
       en: 'Simple self-care for the knees, the whole body and the face: pressing, patting and "tendon plucking", and her motto that health starts with yourself.',
@@ -225,6 +231,7 @@ export const summaries: Record<string, TalkSummary> = {
   },
 
   'C-NEZCsXqxQ': {
+    reviewedBy: 'James Chang, 2026-12-24',
     durationSec: 2068,
     gist: {
       en: 'A 2018 TV interview: coming to America in 1969, hosting talks for new immigrants at home, founding a Chinese school, and how she keeps a positive outlook.',
