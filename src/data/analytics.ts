@@ -18,6 +18,10 @@ export function measurementIdOrNull(id: string): string | null {
   return /^G-[A-Z0-9]{6,12}$/.test(id) ? id : null
 }
 
+/** Only these hosts report to GA, so local dev, `astro preview` and the CI
+ *  browser tests never send visits to the real property. */
+export const PRODUCTION_HOSTS = ['minmeychang.com', 'www.minmeychang.com']
+
 export function gtagScriptSrc(id: string): string {
   return `https://www.googletagmanager.com/gtag/js?id=${id}`
 }

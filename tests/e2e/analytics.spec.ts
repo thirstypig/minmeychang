@@ -15,14 +15,38 @@ const paths = [
   '/zh-hant/numbers/',
 ]
 
+const GOOGLE = /google-analytics\.com|googletagmanager\.com/
+
 for (const path of paths) {
-  test(`${path}: GA4 tag and notice ${id ? 'present once' : 'absent'}`, async ({ page }) => {
-    await page.route(/google-analytics\.com|googletagmanager\.com/, (r) => r.abort())
+  test(`${path}: GA4 ${id ? 'snippet once, silent off the live site' : 'absent'}`, async ({ page }) => {
+    const toGoogle: string[] = []
+    page.on('request', (r) => GOOGLE.test(r.url()) && toGoogle.push(r.url()))
     await page.goto(path)
-    const tags = page.locator('script[src*="googletagmanager.com/gtag/js"]')
-    await expect(tags).toHaveCount(id ? 1 : 0)
-    if (id) await expect(tags).toHaveAttribute('src', new RegExp(`id=${id}$`))
+    await page.waitForLoadState('networkidle')
+    const html = await page.content()
+    expect(html.split('googletagmanager.com/gtag/js?id=').length - 1).toBe(id ? 1 : 0)
+    if (id) expect(html).toContain(`gtag/js?id=${id}`)
+    // localhost is not a production host: nothing may reach Google from tests.
+    expect(toGoogle).toEqual([])
     await expect(page.locator('[data-analytics-note]')).toHaveCount(id ? 1 : 0)
+  })
+}
+
+// The same built page, served as if from the live domain, does load the tag.
+for (const path of ['/', '/zh-hant/']) {
+  test(`${path} on minmeychang.com: loads gtag.js ${id ? 'for the property' : 'never'}`, async ({ page, baseURL }) => {
+    const toGoogle: string[] = []
+    await page.route(GOOGLE, (r) => {
+      toGoogle.push(r.request().url())
+      return r.abort()
+    })
+    await page.route('https://minmeychang.com/**', async (r) => {
+      const local = new URL(new URL(r.request().url()).pathname, baseURL).href
+      return r.fulfill({ response: await page.request.fetch(local) })
+    })
+    await page.goto(`https://minmeychang.com${path}`)
+    if (id) await expect.poll(() => toGoogle.some((u) => u.includes(`gtag/js?id=${id}`))).toBe(true)
+    else expect(toGoogle).toEqual([])
   })
 }
 
