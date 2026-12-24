@@ -1,5 +1,5 @@
 # STATUS — minmeychang
-Last updated: 2026-12-23
+Last updated: 2026-12-24
 TL;DR: The family's bilingual site for Min Mey Chang is live with ten pages. The phone top bar is one row (her seal, which is the link home, Share, text size, language) above nine page buttons in balanced rows that stretch edge to edge (never one button alone), with dark mode in the footer: 159px tall on a typical phone, down from 295px. Every page's footer now links her Facebook, Instagram and both YouTube channels, and the private Numerology reader shows the typed number as a plate with a "read another" button. Waiting on James: picks from the 2026-12-07 design review.
 
 ## What it is
@@ -19,6 +19,7 @@ A static bilingual (English / Traditional Chinese) site honoring Min Mey Chang, 
 - Repo: https://github.com/thirstypig/minmeychang
 
 ## Shipped recently
+- 2026-12-23: Google Analytics 4 on every page (#103), with a footer notice in both languages; it loads only on minmeychang.com, so CI and previews never report. The other family sites got the same on 2026-12-23/24 (shengchangmd, the life site, jameschang.co and the three grandsons' sites).
 - 2026-12-07: Numerology reader, James's three picks from the 2026-11-30 review: a line above the digit cards explains why 7, 8 and 9 share cards with 1, 2 and 3 (linking to "As the first digit"); a reading opens with the typed number as a plate and ends with "Read another number", which clears it and puts the cursor back; each worked example ends with a "Read your own number" link (the reader is below them, so not "Back to the reader").
 - 2026-12-07: Her social accounts in the footer of every page, both languages: Facebook (new), Instagram, YouTube (health talks) and YouTube (family videos), the last linked with James's consent. They used to sit only at the bottom of the Archive. Search-engine data (`sameAs`) names the same four. The family's answers closed every open pending-facts question, and the Numerology combining rules are confirmed as built.
 - 2026-12-07: Design review fixes: 44px phone menu buttons; dark mode button outlines and a paper tile behind her seal; "Switch to dark mode" wording; 字小 / 字大 text-size labels on Chinese pages; desktop top bar lines up with the text; full-width Chinese colons in the footer; 家人製作 instead of 建置.
@@ -50,7 +51,6 @@ A static bilingual (English / Traditional Chinese) site honoring Min Mey Chang, 
 - 2026-11-23: Arcadia Chinese School and Hsi Lai Temple & Buddha's Light pages split out of the archive; four more photos moved to the School page; one photo shown on two pages (`alsoShownOn`). Old links redirect.
 
 ## In progress
-- Google Analytics 4 for the other family sites (shengchangmd, the life site, the three grandsons' sites): being prepared; each waits on its Measurement ID.
 - `docs/setup-plan.md`: testing plan and module-isolation pilot done; the rest of the feature-folder migration waits until a page is reworked.
 
 ## Open issues / blockers
