@@ -1,0 +1,25 @@
+name = "minmeychang-notes"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+
+routes = [{ pattern = "notes-api.alephco.io", custom_domain = true }]
+
+[triggers]
+crons = ["0 9 * * *"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "minmeychang-notes"
+database_id = "REPLACE_WITH_ID_FROM_wrangler_d1_create"
+
+[[r2_buckets]]
+binding = "PHOTOS"
+bucket_name = "minmeychang-notes"
+
+# No destination here: the recipient is the NOTIFY_TO secret.
+[[send_email]]
+name = "EMAIL"
+
+[vars]
+NOTIFY_FROM = "notes@alephco.io"
+PUBLIC_BASE = "https://notes-api.alephco.io"

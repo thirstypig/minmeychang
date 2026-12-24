@@ -6,6 +6,8 @@ export interface PostStore {
   get(id: string): Promise<Post | null>
   /** Approved, non-removal-request posts, newest first. */
   listApproved(): Promise<Post[]>
+  /** Posts with one status (including removal requests), newest first. For the admin page. */
+  listByStatus(s: PostStatus): Promise<Post[]>
   setStatus(id: string, s: PostStatus, at: string): Promise<void>
   deleteRow(id: string): Promise<void>
   /** Rejected/removed posts decided before `iso`. The caller deletes the R2 object first, then the row. */
@@ -59,6 +61,10 @@ export function d1Store(db: D1Like): PostStore {
       const { results } = await db
         .prepare("SELECT * FROM posts WHERE status = 'approved' AND removal_request = 0 ORDER BY created DESC")
         .all<Row>()
+      return results.map(fromRow)
+    },
+    async listByStatus(s) {
+      const { results } = await db.prepare('SELECT * FROM posts WHERE status = ? ORDER BY created DESC').bind(s).all<Row>()
       return results.map(fromRow)
     },
     async setStatus(id, s, at) {

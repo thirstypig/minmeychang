@@ -20,6 +20,9 @@ export function memoryStore(seed: Post[] = []): PostStore & { all(): Post[] } {
         .filter((p) => p.status === 'approved' && !p.removalRequest)
         .sort((a, b) => (a.created < b.created ? 1 : -1))
     },
+    async listByStatus(s) {
+      return [...rows.values()].filter((p) => p.status === s).sort((a, b) => (a.created < b.created ? 1 : -1))
+    },
     async setStatus(id, s, at) {
       const p = rows.get(id)
       if (p) {

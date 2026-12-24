@@ -1,0 +1,32 @@
+# minmeychang-notes Worker
+
+Moderated comments for the family site. Visitors post to `POST /posts`; the owner gets an email with a signed link and approves, rejects or removes each note. Nothing is public until approved.
+
+## Routes
+
+`POST /posts`, `GET /posts`, `GET /photo/:id`, `GET /review/:id?t=`, `GET /review/:id/photo?t=`, `POST /review/:id/:action?t=` (or `?a=` with an admin token), `GET /admin?t=`.
+
+## Secrets (names only; never commit values)
+
+- `NOTIFY_TO`: the owner's address that receives approval emails.
+- `HMAC_KEYS`: JSON object of key version to secret, for example `{"1":"<random>"}`. The highest version signs; every listed version verifies.
+- `TURNSTILE_SECRET`: Cloudflare Turnstile secret key.
+- `GITHUB_TOKEN`: fine-grained token with Actions read and write on the repo, used to run `deploy.yml` after an approve or remove.
+
+Set each with `npx wrangler secret put NAME`.
+
+## First deploy
+
+1. `npx wrangler d1 create minmeychang-notes`, then put the returned id in `wrangler.toml`.
+2. `npx wrangler d1 execute minmeychang-notes --remote --file schema.sql`.
+3. `npx wrangler r2 bucket create minmeychang-notes`.
+4. Onboard `alephco.io` for Email Sending and set the secrets above.
+5. `npx wrangler deploy` from this folder.
+
+## Rotating HMAC keys
+
+Add a new, higher version to `HMAC_KEYS` (`{"1":"old","2":"new"}`): new links are signed with 2, old links still work. To kill all old links, remove the old version. Links expire after 30 days either way.
+
+## Cleanup
+
+A daily cron (09:00 UTC) deletes rejected and removed posts older than 30 days, photo first, then the row. A failed photo delete is logged and retried the next day.

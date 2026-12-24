@@ -46,3 +46,22 @@ export interface R2Like {
 export interface EmailLike {
   send(message: { from: string; to: string; subject: string; text: string; html?: string }): Promise<unknown>
 }
+
+export interface ScheduledLike {
+  scheduledTime: number
+  cron: string
+}
+
+/** Bindings, vars and secrets the Worker receives. Secret names only; values live in Cloudflare. */
+export interface Env {
+  DB: D1Like
+  PHOTOS: R2Like
+  EMAIL: EmailLike
+  NOTIFY_FROM: string
+  PUBLIC_BASE: string
+  NOTIFY_TO: string
+  /** JSON object of key version to secret, e.g. {"1":"..."}. The highest version signs. */
+  HMAC_KEYS: string
+  TURNSTILE_SECRET: string
+  GITHUB_TOKEN: string
+}
