@@ -90,3 +90,12 @@ A page on minmeychang.com where her friends, former Chinese-school students and 
 - Exact copy beyond the strings above (both languages), styling within the site's tokens, the review page's look.
 - Rate-limit numbers, the D1 schema, how the build-time fetch is configured.
 - Whether photos open in the site's existing lightbox or a simpler view.
+
+## Addendum (2026-12-24): family replies
+
+Approved by James on 2026-12-24: the family can reply to a note, and the reply shows under it on the page. Visitors leave no email, so there are no private replies, and visitors cannot reply to one another.
+
+- Each approved note can have one reply, which James can edit or delete. He writes it from the review page or the admin page, using the same signed links as approve and remove.
+- The label is "Reply from the family" in English and 家人的回覆 in Chinese.
+- A reply is plain text up to 1,500 characters, and line breaks are kept. Saving an empty reply deletes it. Saving or deleting a reply rebuilds the site, the same way approving a note does.
+- A note can get a reply only while it is approved and shown on the page. Removing a note removes its reply from the page, and the reply is deleted together with the note.

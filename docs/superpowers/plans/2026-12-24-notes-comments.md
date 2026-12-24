@@ -174,3 +174,31 @@
 - [ ] **Step 3:** Set secrets with `wrangler secret put` (`NOTIFY_TO`, `HMAC_KEYS` as `{"1":"<random 32 bytes>"}`, `TURNSTILE_SECRET`, `GITHUB_TOKEN`), never echoing values. `wrangler deploy`.
 - [ ] **Step 4:** Smoke test against the live Worker: `OPTIONS` and `GET /posts` from origin minmeychang.com return 200 and `[]`; a request from another origin gets no CORS headers. Then James posts one test note from his phone, gets the email, approves it, sees it, removes it.
 - [ ] **Step 5:** Commit the site key, wait for CI, merge with `gh pr merge N --squash --delete-branch`, confirm the deploy and the live page, update STATUS.md and memory.
+
+### Task 8: Family replies (added 2026-12-24, runs before Task 7)
+
+**Files:**
+- Worker: `schema.sql`, `types.ts`, `store.ts`, `test/memory-store.ts`, `review.ts`, `index.ts`, `api.ts`, plus tests.
+- Site: `notes-data.ts`, `NotesPage.astro`, `notes-client.ts`, `ui.ts`, `global.css`, `notes.test.ts`, `notes.spec.ts`.
+
+**Interfaces:**
+- Posts get two nullable columns, `reply TEXT` and `reply_at TEXT` (ISO). The `Post` type gets `reply: string | null` and `replyAt: string | null`.
+- `PostStore.setReply(id, text | null, iso | null)` stores or clears the reply.
+- New route: `POST /review/:id/reply` with a form field `reply`. It needs a review token for that id (`?t`) or an admin token (`?a`). It returns 409 unless the post is approved and is not a removal request. After trimming and normalizing CRLF, empty text deletes the reply. More than 1,500 characters returns 400. A successful save or delete triggers `dispatch`, using the same "did not start rebuilding" handling as approve.
+- On the review and admin pages, each approved post gets a form with a textarea (prefilled with the current reply, escaped) and a "Save reply" button.
+- The public post gets `reply: { message: string, at: string } | null`. `isPost` and `parsePosts` accept null or that shape. Any other shape drops the post.
+- On the page, a reply sits inside the note's `<article>`: `<div class="note-reply" data-note-reply>` with a label (`notesReplyLabel`: 'Reply from the family' / '家人的回覆'), the date and the message. It uses `white-space: pre-line` and `overflow-wrap: anywhere`. `renderPost` builds the same markup using `textContent` only.
+
+**Tests (approved list):**
+1. Saving a reply on an approved note stores it and triggers dispatch.
+2. Saving without a valid token, or with a token for another id, returns 403 and changes nothing.
+3. Pending, rejected and removed notes and removal requests return 409.
+4. Saving an empty reply deletes it.
+5. A reply of 1,501 characters returns 400. Exactly 1,500 characters with CRLF line breaks is accepted.
+6. GET /posts includes the reply. A note without one has `reply: null`.
+7. The page shows the reply under its note with the label, in en and zh. A `<script>` in a reply renders as text.
+8. The browser refresh shows a reply added after the build, and drops one that was deleted.
+9. A removed note's reply is gone from GET /posts and from the page.
+10. Large text at 320px and contrast hold with a reply rendered (add a reply fixture to the specs that render notes).
+
+Also: in `worker/notes/scripts/admin-link.mjs`, detect the entry point with `pathToFileURL(process.argv[1]).href`. Add a line to the README noting that the per-IP rate limit counts only pending posts, because the hash is cleared on decision.
