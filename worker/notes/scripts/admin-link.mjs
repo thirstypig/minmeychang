@@ -7,6 +7,7 @@
 // Same algorithm as src/sign.ts (a test pins that the two agree):
 // token = "<newestVersion>.<expiryEpochSeconds>.<base64url HMAC-SHA256 of "admin:all:<version>:<expiry>">".
 import { createHmac } from 'node:crypto'
+import { pathToFileURL } from 'node:url'
 
 const PUBLIC_BASE = process.env.PUBLIC_BASE ?? 'https://notes-api.alephco.io'
 const DEFAULT_DAYS = 30
@@ -28,7 +29,7 @@ export function mintAdminToken(hmacKeys, nowMs = Date.now(), days = DEFAULT_DAYS
   return `${version}.${expiry}.${sig}`
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   if (!process.env.HMAC_KEYS) {
     console.error('admin-link: set HMAC_KEYS in the environment (JSON, e.g. {"1":"..."}).')
     process.exit(1)

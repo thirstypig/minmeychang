@@ -4,7 +4,7 @@ import type { Post } from '../src/types'
 
 const post = (o: Partial<Post> = {}): Post => ({
   id: 'abc', created: '2026-12-24T00:00:00Z', name: '王小明', relation: 'Former student', message: 'She taught me to read.',
-  lang: 'en', photoKey: null, status: 'pending', removalRequest: false, ipHash: 'h', decidedAt: null, ...o,
+  lang: 'en', photoKey: null, status: 'pending', removalRequest: false, ipHash: 'h', decidedAt: null, reply: null, replyAt: null, ...o,
 })
 
 describe('buildNotification', () => {

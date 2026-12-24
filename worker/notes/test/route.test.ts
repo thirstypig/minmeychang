@@ -22,7 +22,7 @@ function stubDeps() {
 }
 const pending = (id: string): Post => ({
   id, created: 'c', name: 'n', relation: 'r', message: 'm', lang: 'en', photoKey: null, status: 'pending',
-  removalRequest: false, ipHash: 'h', decidedAt: null,
+  removalRequest: false, ipHash: 'h', decidedAt: null, reply: null, replyAt: null,
 })
 const req = (method: string, path: string, headers: Record<string, string> = {}) =>
   new Request(base + path, { method, headers })

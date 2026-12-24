@@ -14,6 +14,7 @@ type Strings = {
   missing: string
   tooLong: string
   photoAlt: string
+  replyLabel: string
 }
 
 declare global {
@@ -27,7 +28,7 @@ declare global {
 
 const TURNSTILE_SRC = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'
 
-export function renderPost(p: PublicPost, locale: Locale, photoAlt: string): HTMLElement {
+export function renderPost(p: PublicPost, locale: Locale, photoAlt: string, replyLabel = ''): HTMLElement {
   const article = document.createElement('article')
   article.className = 'note'
   article.setAttribute('data-note', p.id)
@@ -66,6 +67,23 @@ export function renderPost(p: PublicPost, locale: Locale, photoAlt: string): HTM
     link.append(img)
     article.append(link)
   }
+  if (p.reply) {
+    const box = document.createElement('div')
+    box.className = 'note-reply'
+    box.setAttribute('data-note-reply', '')
+    const label = document.createElement('p')
+    label.className = 'note-reply-label'
+    label.textContent = replyLabel
+    const when = document.createElement('time')
+    when.setAttribute('datetime', p.reply.at)
+    when.textContent = formatNoteDate(p.reply.at, locale)
+    label.append(' · ', when)
+    const text = document.createElement('p')
+    text.className = 'note-reply-message'
+    text.textContent = p.reply.message
+    box.append(label, text)
+    article.append(box)
+  }
   return article
 }
 
@@ -84,7 +102,7 @@ async function refresh(list: HTMLElement, locale: Locale, s: Strings) {
       list.append(p)
       return
     }
-    for (const post of posts) list.append(renderPost(post, locale, s.photoAlt))
+    for (const post of posts) list.append(renderPost(post, locale, s.photoAlt, s.replyLabel))
   } catch (err) {
     console.warn('notes: could not refresh the list; keeping the page as built', err)
   }
@@ -115,6 +133,7 @@ export function initNotes(root: HTMLElement, locale: Locale) {
     missing: d.missing ?? '',
     tooLong: d.tooLong ?? '',
     photoAlt: d.photoAlt ?? '',
+    replyLabel: d.replyLabel ?? '',
   }
   const status = form.querySelector<HTMLElement>('[data-notes-status]')!
   const sendButton = form.querySelector<HTMLButtonElement>('.notes-send')!

@@ -1,5 +1,6 @@
 import type { PostStore } from './store'
 import { verifyLink } from './sign'
+import { LIMITS } from './validate'
 import type { Post, PostStatus, R2Like } from './types'
 
 export type Action = 'approve' | 'reject' | 'remove'
@@ -55,6 +56,10 @@ const LABEL: Record<Action, [string, string]> = {
   remove: ['Remove from the page', '#8a1c1c'],
 }
 
+function replyForm(p: Post, auth: Auth): string {
+  return `<form method="post" action="/review/${esc(p.id)}/reply?${esc(query(auth))}" style="margin-top:.6rem"><label for="reply-${esc(p.id)}"><strong>Reply from the family</strong></label><textarea id="reply-${esc(p.id)}" name="reply" rows="4" maxlength="${LIMITS.message}" style="display:block;width:100%;box-sizing:border-box;font:inherit;margin:.3rem 0">${esc(p.reply ?? '')}</textarea><button type="submit" style="${btn('#1a4f8a')}">Save reply</button></form>`
+}
+
 function postBlock(p: Post, auth: Auth, withPhotoUrl: string | null): string {
   const buttons = actionsFor(p)
     .map((a) => form(p.id, a, p.removalRequest && a === 'reject' ? 'Mark handled' : LABEL[a][0], LABEL[a][1], auth))
@@ -63,7 +68,7 @@ function postBlock(p: Post, auth: Auth, withPhotoUrl: string | null): string {
 <p style="margin:0"><strong>${esc(p.name)}</strong> &middot; ${esc(p.relation)}<br><small>${esc(p.created)} &middot; ${esc(p.status)}${p.removalRequest ? ' &middot; REMOVAL REQUEST' : ''}</small></p>
 <p style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(p.message)}</p>
 ${withPhotoUrl ? `<p><img src="${esc(withPhotoUrl)}" alt="Photo sent with the note" style="max-width:100%;height:auto"></p>` : ''}
-${buttons}</section>`
+${buttons}${p.status === 'approved' && !p.removalRequest ? replyForm(p, auth) : ''}</section>`
 }
 
 export async function handleReviewPage(id: string, auth: Auth, deps: ReviewDeps): Promise<Response> {
@@ -105,14 +110,34 @@ export async function handleAction(id: string, action: Action, auth: Auth, deps:
   } catch (e) {
     console.error(`notes: dispatch threw (${e instanceof Error ? e.message : String(e)})`)
   }
-  const done = action === 'approve' ? 'Approved' : 'Removed'
-  return message(
-    done,
-    started
-      ? 'The page will update in a few minutes.'
-      : 'The site did not start rebuilding; it will catch up at the next update.',
-    200,
-  )
+  return message(action === 'approve' ? 'Approved' : 'Removed', rebuildNote(started), 200)
+}
+
+const rebuildNote = (started: boolean) =>
+  started
+    ? 'The page will update in a few minutes.'
+    : 'The site did not start rebuilding; it will catch up at the next update.'
+
+/** Saves, changes or (with empty text) deletes the family's reply to an approved note, then rebuilds the site. */
+export async function handleReply(id: string, auth: Auth, text: string, deps: ReviewDeps): Promise<Response> {
+  if (!(await authorized(id, auth, deps))) return message('Link not valid', 'This link is invalid or has expired.', 403)
+  const p = await deps.store.get(id)
+  if (!p) return message('Not found', 'That post no longer exists.', 404)
+  if (p.status !== 'approved' || p.removalRequest) {
+    return message('Nothing changed', 'Only an approved note can have a reply.', 409)
+  }
+  // Browsers send a line break as CRLF; count and store it as one character, as validatePost does.
+  const reply = text.replace(/\r\n?/g, '\n').trim()
+  if (reply.length > LIMITS.message) return message('Reply too long', `A reply can be at most ${LIMITS.message} characters.`, 400)
+  await deps.store.setReply(id, reply || null, reply ? deps.now().toISOString() : null)
+  console.log(`notes: ${id} reply ${reply ? 'saved' : 'deleted'}`)
+  let started = false
+  try {
+    started = (await deps.dispatch()).ok
+  } catch (e) {
+    console.error(`notes: dispatch threw (${e instanceof Error ? e.message : String(e)})`)
+  }
+  return message(reply ? 'Reply saved.' : 'Reply deleted.', rebuildNote(started), 200)
 }
 
 export async function handleAdminPage(auth: Auth, deps: ReviewDeps): Promise<Response> {

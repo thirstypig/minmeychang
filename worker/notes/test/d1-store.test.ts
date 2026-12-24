@@ -43,6 +43,8 @@ const post = (o: Partial<Post>): Post => ({
   removalRequest: false,
   ipHash: 'ip1',
   decidedAt: null,
+  reply: null,
+  replyAt: null,
   ...o,
 })
 
@@ -108,5 +110,19 @@ describe('d1Store against schema.sql', () => {
     await store.deleteRow('x-rej-old')
     expect(await store.get('x-rej-old')).toBeNull()
     expect(await store.get('x-rem-old')).not.toBeNull()
+  })
+})
+
+describe('d1Store replies', () => {
+  it('setReply stores and clears; listApproved returns it; removing the note clears it', async () => {
+    await store.insertIfUnderLimit(post({ id: 'rp1', ipHash: 'rp', status: 'approved' }), '0', 100)
+    await store.setReply('rp1', 'Thank you', '2026-12-24T00:00:00.000Z')
+    expect(await store.get('rp1')).toMatchObject({ reply: 'Thank you', replyAt: '2026-12-24T00:00:00.000Z' })
+    expect((await store.listApproved()).find((p) => p.id === 'rp1')).toMatchObject({ reply: 'Thank you' })
+    await store.setReply('rp1', null, null)
+    expect(await store.get('rp1')).toMatchObject({ reply: null, replyAt: null })
+    await store.setReply('rp1', 'Again', '2026-12-24T00:00:00.000Z')
+    await store.setStatus('rp1', 'removed', '2026-12-25T00:00:00.000Z')
+    expect(await store.get('rp1')).toMatchObject({ status: 'removed', reply: null, replyAt: null })
   })
 })

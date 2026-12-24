@@ -92,6 +92,8 @@ export async function handlePost(req: Request, deps: Deps): Promise<Response> {
     removalRequest: result.value.removalRequest,
     ipHash,
     decidedAt: null,
+    reply: null,
+    replyAt: null,
   }
   if (!(await deps.store.insertIfUnderLimit(post, since, RATE_LIMIT.posts))) return fail(['rate'], 429, req)
 
@@ -125,6 +127,7 @@ export async function handleList(req: Request, deps: Deps): Promise<Response> {
       message: p.message,
       lang: p.lang,
       photoUrl: p.photoKey ? `${deps.publicBase}/photo/${p.id}` : null,
+      reply: p.reply && p.replyAt ? { message: p.reply, at: p.replyAt } : null,
     }))
   return json(out, 200, req)
 }

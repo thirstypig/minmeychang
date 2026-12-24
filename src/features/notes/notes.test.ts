@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { describe, it, expect, vi } from 'vitest'
 import { parsePosts, loadBuiltInPosts, formatNoteDate, isAllowedPhotoUrl, NOTES_API, type PublicPost } from './notes-data'
 
@@ -9,6 +10,7 @@ const post: PublicPost = {
   message: 'Thank you.',
   lang: 'en',
   photoUrl: null,
+  reply: null,
 }
 
 const okFetch = () =>
@@ -110,5 +112,30 @@ describe('parsePosts', () => {
     parsePosts([post])
     expect(warn).not.toHaveBeenCalled()
     warn.mockRestore()
+  })
+})
+
+describe('family replies (data)', () => {
+  const reply = { message: 'We are so glad you wrote.', at: '2026-12-25T09:00:00.000Z' }
+  it('7a. parsePosts accepts a reply of the right shape or null, and drops a post with any other shape', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const withReply = { ...post, id: 'r', reply }
+    expect(parsePosts([post, withReply])).toEqual([post, withReply])
+    for (const bad of ['text', 5, [], {}, { message: 'x' }, { at: 'x' }, { message: 1, at: 'x' }, { message: 'x', at: 2 }]) {
+      expect(parsePosts([{ ...post, reply: bad }]), JSON.stringify(bad)).toEqual([])
+    }
+    // an older server that sends no reply field at all is also not accepted: the field is part of the shape
+    const { reply: _omit, ...noField } = post
+    expect(parsePosts([noField])).toEqual([])
+    warn.mockRestore()
+  })
+  it('7b. the built-in page markup puts the reply inside the note, labelled, with pre-line wrapping', () => {
+    const src = readFileSync(new URL('./NotesPage.astro', import.meta.url), 'utf8')
+    expect(src).toContain('data-note-reply')
+    expect(src).toContain("t('notesReplyLabel')")
+    expect(src).toContain('post.reply.message')
+    expect(src).not.toMatch(/<[^>]*set:html/)
+    const css = readFileSync(new URL('../../styles/global.css', import.meta.url), 'utf8')
+    expect(css).toMatch(/\.note-reply-message\s*\{[^}]*white-space:\s*pre-line[^}]*overflow-wrap:\s*anywhere/s)
   })
 })

@@ -44,6 +44,14 @@ const posts: PublicPost[] = await loadBuiltInPosts()
                 />
               </a>
             )}
+            {post.reply && (
+              <div class="note-reply" data-note-reply>
+                <p class="note-reply-label">
+                  {t('notesReplyLabel')} · <time datetime={post.reply.at}>{formatNoteDate(post.reply.at, locale)}</time>
+                </p>
+                <p class="note-reply-message">{post.reply.message}</p>
+              </div>
+            )}
           </article>
         ))
       )
@@ -64,6 +72,7 @@ const posts: PublicPost[] = await loadBuiltInPosts()
   data-missing={t('notesMissing')}
   data-too-long={t('notesTooLong')}
   data-photo-alt={t('notesPhotoAlt')}
+  data-reply-label={t('notesReplyLabel')}
 >
   <h2 class="text-2xl" style="color: var(--brand)">{t('notesFormHeading')}</h2>
 

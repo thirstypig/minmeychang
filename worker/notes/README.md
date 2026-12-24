@@ -41,7 +41,7 @@ It prints `https://notes-api.alephco.io/admin?t=...`. Keep the key out of shell 
 
 ## Privacy
 
-A post's IP hash is kept only while it is pending (it drives the rate limit) and is cleared the moment the post is approved, rejected or removed. Pending posts are never auto-deleted.
+A post's IP hash is kept only while it is pending (it drives the rate limit) and is cleared the moment the post is approved, rejected or removed. Pending posts are never auto-deleted. Because the hash is cleared on decision, the per-IP rate limit counts only pending posts.
 
 ## Cleanup
 

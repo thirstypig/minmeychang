@@ -6,7 +6,7 @@ import { dispatchDeploy } from '../src/rebuild'
 
 const old = (id: string, photoKey: string | null): Post => ({
   id, created: 'x', name: 'n', relation: 'r', message: 'm', lang: 'en', photoKey, status: 'rejected',
-  removalRequest: false, ipHash: 'h', decidedAt: '2026-01-01T00:00:00.000Z',
+  removalRequest: false, ipHash: 'h', decidedAt: '2026-01-01T00:00:00.000Z', reply: null, replyAt: null,
 })
 
 describe('runExpiry', () => {

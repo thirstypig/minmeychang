@@ -1,7 +1,7 @@
 {
   "generated": "run `npm run fonts` to regenerate",
   "source": "Noto Serif TC Regular, SIL OFL 1.1",
-  "glyphCount": 1363,
+  "glyphCount": 1364,
   "codepoints": [
     12288,
     12289,
@@ -1007,6 +1007,7 @@
     35178,
     35199,
     35201,
+    35206,
     35211,
     35215,
     35222,

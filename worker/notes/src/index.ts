@@ -6,6 +6,7 @@ import {
   handleAction,
   handleAdminPage,
   handleReviewPage,
+  handleReply,
   handleReviewPhoto,
   type Action,
   type Auth,
@@ -101,6 +102,13 @@ export async function route(req: Request, deps: Deps & ReviewDeps): Promise<Resp
 
   m = path.match(/^\/review\/([\w-]+)$/)
   if (m && req.method === 'GET') return handleReviewPage(m[1], auth, deps)
+
+  m = path.match(/^\/review\/([\w-]+)\/reply$/)
+  if (m && req.method === 'POST') {
+    const form = await req.formData().catch(() => null)
+    const text = form?.get('reply')
+    return handleReply(m[1], auth, typeof text === 'string' ? text : '', deps)
+  }
 
   m = path.match(/^\/review\/([\w-]+)\/(\w+)$/)
   if (m && req.method === 'POST' && (ACTIONS as string[]).includes(m[2])) {

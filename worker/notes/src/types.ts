@@ -13,6 +13,9 @@ export type Post = {
   /** Cleared (null) once the post is decided; only pending posts need it, for the rate limit. */
   ipHash: string | null
   decidedAt: string | null
+  /** The family's one reply to an approved note, or null. Cleared with the note when it is removed. */
+  reply: string | null
+  replyAt: string | null
 }
 
 export type PublicPost = {
@@ -23,6 +26,7 @@ export type PublicPost = {
   message: string
   lang: 'en' | 'zh-Hant'
   photoUrl: string | null
+  reply: { message: string; at: string } | null
 }
 
 // Minimal hand-written shapes for the Cloudflare bindings we use. The repo's

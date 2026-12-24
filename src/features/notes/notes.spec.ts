@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-import { routes, locales, pagePath, setTextScale } from '../../../tests/e2e/helpers'
+import { routes, locales, pagePath, setTextScale, setTheme, freezeTransitions, lowContrast } from '../../../tests/e2e/helpers'
 // The data module, not ./index: Playwright cannot load the .astro export.
 import { TURNSTILE_SITE_KEY } from './notes-data'
 import { getTranslation } from '../../i18n/ui'
@@ -110,6 +110,7 @@ const mk = (over: Partial<PublicPost> = {}): PublicPost => ({
   message: 'She taught me to read.',
   lang: 'en',
   photoUrl: null,
+  reply: null,
   ...over,
 })
 
@@ -553,4 +554,70 @@ test('zh-hant notes: refreshed dates and photo alt are localized, and missing-fi
   await expect(page.locator('#notes-name')).toHaveAttribute('aria-invalid', 'true')
   const id = await page.locator('#notes-name').getAttribute('aria-describedby')
   await expect(page.locator(`[id="${id}"]`)).toHaveText(tr('zh-hant', 'notesMissing'))
+})
+
+const REPLY = { message: 'Thank you for the kind note.\nCome and visit.', at: '2026-12-23T08:00:00.000Z' }
+
+for (const locale of locales) {
+  test(`${locale} notes: a reply shows inside its note with the label and date; markup in it is text`, async ({ page }) => {
+    const evil = '<script>window.__pwn=1</script><img src=x onerror="window.__pwn=2">'
+    await mockNotes(page, {
+      posts: [mk({ id: 'a', reply: REPLY }), mk({ id: 'b', created: '2026-12-19T10:00:00.000Z', reply: { message: evil, at: REPLY.at } }), mk({ id: 'c', created: '2026-12-18T10:00:00.000Z' })],
+    })
+    await page.goto(pagePath(locale, 'notes'))
+    const notes = page.locator('[data-notes-list] article.note')
+    await expect(notes).toHaveCount(3)
+    const reply = notes.nth(0).locator('[data-note-reply]')
+    await expect(reply).toHaveCount(1)
+    await expect(reply.locator('.note-reply-label')).toContainText(locale === 'en' ? 'Reply from the family' : '家人的回覆')
+    await expect(reply.locator('time')).toHaveText(locale === 'en' ? 'December 23, 2026' : '2026年12月23日')
+    await expect(reply.locator('.note-reply-message')).toHaveText(REPLY.message)
+    await expect(reply.locator('.note-reply-message')).toHaveCSS('white-space', 'pre-line')
+    await expect(notes.nth(1).locator('.note-reply-message')).toHaveText(evil)
+    await expect(page.locator('[data-note-reply] script, [data-note-reply] img')).toHaveCount(0)
+    expect(await page.evaluate(() => (window as unknown as { __pwn?: number }).__pwn)).toBeUndefined()
+    await expect(notes.nth(2).locator('[data-note-reply]')).toHaveCount(0)
+  })
+}
+
+test('8. the browser refresh shows a reply added after the build and drops one that was deleted', async ({ page }) => {
+  let withReply = true
+  await mockNotes(page, { posts: [mk({ id: 'a', reply: REPLY })] })
+  await page.route(`${API}/posts`, (route) => {
+    if (route.request().method() !== 'GET') return route.fallback()
+    return route.fulfill({
+      status: 200, headers: CORS, contentType: 'application/json',
+      body: JSON.stringify([mk({ id: 'a', reply: withReply ? REPLY : null })]),
+    })
+  })
+  await page.goto(pagePath('en', 'notes'))
+  await expect(page.locator('[data-note-reply]')).toHaveCount(1)
+  withReply = false
+  await page.reload()
+  await expect(page.locator('[data-notes-list] article.note')).toHaveCount(1)
+  await expect(page.locator('[data-note-reply]')).toHaveCount(0)
+})
+
+test('9. a removed note, and the reply with it, is not on the page', async ({ page }) => {
+  await mockNotes(page, { posts: [mk({ id: 'kept' })] })
+  await page.goto(pagePath('en', 'notes'))
+  await expect(page.locator('[data-notes-list] article.note')).toHaveCount(1)
+  await expect(page.locator('[data-note-reply]')).toHaveCount(0)
+  await expect(page.getByText(REPLY.message)).toHaveCount(0)
+})
+
+test('10. a reply with an unbroken string wraps at 320px and 1.6x text, and has enough contrast in both themes', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 })
+  await mockNotes(page, { posts: [mk({ reply: { message: 'https://example.com/' + 'b'.repeat(300), at: REPLY.at } })] })
+  for (const theme of ['light', 'dark'] as const) {
+    await setTheme(page, theme)
+    await page.goto(pagePath('en', 'notes'))
+    await expect(page.locator('[data-note-reply]')).toHaveCount(1)
+    await setTextScale(page, 1.6)
+    await expect
+      .poll(() => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth))
+      .toBe(true)
+    await freezeTransitions(page)
+    expect(await lowContrast(page, page.locator('[data-note-reply]')), theme).toEqual([])
+  }
 })

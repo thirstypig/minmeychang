@@ -29,6 +29,17 @@ export function memoryStore(seed: Post[] = []): PostStore & { all(): Post[] } {
         p.status = s
         p.decidedAt = at
         p.ipHash = null
+        if (s === 'removed') {
+          p.reply = null
+          p.replyAt = null
+        }
+      }
+    },
+    async setReply(id, text, iso) {
+      const p = rows.get(id)
+      if (p) {
+        p.reply = text
+        p.replyAt = iso
       }
     },
     async deleteRow(id) {

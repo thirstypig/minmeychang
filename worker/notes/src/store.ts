@@ -10,6 +10,8 @@ export interface PostStore {
   listByStatus(s: PostStatus): Promise<Post[]>
   /** Records the decision and clears the stored IP hash: it is kept only while a post is pending. */
   setStatus(id: string, s: PostStatus, at: string): Promise<void>
+  /** Stores the family's reply and when it was written, or clears both with nulls. */
+  setReply(id: string, text: string | null, iso: string | null): Promise<void>
   deleteRow(id: string): Promise<void>
   /** Rejected/removed posts decided before `iso`. The caller deletes the R2 object first, then the row. */
   listExpired(iso: string): Promise<{ id: string; photoKey: string | null }[]>
@@ -27,6 +29,8 @@ type Row = {
   removal_request: number
   ip_hash: string | null
   decided_at: string | null
+  reply: string | null
+  reply_at: string | null
 }
 
 const fromRow = (r: Row): Post => ({
@@ -41,6 +45,8 @@ const fromRow = (r: Row): Post => ({
   removalRequest: r.removal_request === 1,
   ipHash: r.ip_hash,
   decidedAt: r.decided_at,
+  reply: r.reply,
+  replyAt: r.reply_at,
 })
 
 export function d1Store(db: D1Like): PostStore {
@@ -69,7 +75,12 @@ export function d1Store(db: D1Like): PostStore {
       return results.map(fromRow)
     },
     async setStatus(id, s, at) {
-      await db.prepare('UPDATE posts SET status = ?, decided_at = ?, ip_hash = NULL WHERE id = ?').bind(s, at, id).run()
+      // A removed note takes its reply with it.
+      const clearReply = s === 'removed' ? ', reply = NULL, reply_at = NULL' : ''
+      await db.prepare(`UPDATE posts SET status = ?, decided_at = ?, ip_hash = NULL${clearReply} WHERE id = ?`).bind(s, at, id).run()
+    },
+    async setReply(id, text, iso) {
+      await db.prepare('UPDATE posts SET reply = ?, reply_at = ? WHERE id = ?').bind(text, iso, id).run()
     },
     async deleteRow(id) {
       await db.prepare('DELETE FROM posts WHERE id = ?').bind(id).run()

@@ -69,6 +69,8 @@ const seedPost = (o: Partial<Post>): Post => ({
   removalRequest: false,
   ipHash: 'h:9.9.9.9',
   decidedAt: null,
+  reply: null,
+  replyAt: null,
   ...o,
 })
 
@@ -263,7 +265,7 @@ describe('GET /posts', () => {
     expect(body.map((p) => p.id)).toEqual(['new', 'old'])
     expect(body[0].photoUrl).toBe('https://notes-api.alephco.io/photo/new')
     expect(body[1].photoUrl).toBeNull()
-    for (const p of body) expect(Object.keys(p).sort()).toEqual(['created', 'id', 'lang', 'message', 'name', 'photoUrl', 'relation'])
+    for (const p of body) expect(Object.keys(p).sort()).toEqual(['created', 'id', 'lang', 'message', 'name', 'photoUrl', 'relation', 'reply'])
   })
 
   it('works with no Origin header and sets CORS only for the allowed origin', async () => {

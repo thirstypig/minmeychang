@@ -8,7 +8,7 @@ const NOW = new Date('2026-12-24T12:00:00Z')
 const keys = { '1': 'k-one' }
 const seed = (o: Partial<Post>): Post => ({
   id: 'p1', created: '2026-12-20T00:00:00Z', name: 'Amy', relation: 'Friend', message: 'Hello there', lang: 'en',
-  photoKey: null, status: 'pending', removalRequest: false, ipHash: 'h', decidedAt: null, ...o,
+  photoKey: null, status: 'pending', removalRequest: false, ipHash: 'h', decidedAt: null, reply: null, replyAt: null, ...o,
 })
 
 function setup(posts: Post[], dispatchOk = true, objs: Record<string, Uint8Array> = {}) {

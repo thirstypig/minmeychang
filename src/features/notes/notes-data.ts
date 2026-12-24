@@ -19,6 +19,8 @@ export type PublicPost = {
   message: string
   lang: 'en' | 'zh-Hant'
   photoUrl: string | null
+  /** The family's reply under the note, or null. */
+  reply: { message: string; at: string } | null
 }
 
 const TIMEOUT_MS = 5000
@@ -35,6 +37,13 @@ export function isAllowedPhotoUrl(url: string): boolean {
   }
 }
 
+function isReply(r: unknown): r is PublicPost['reply'] {
+  if (r === null) return true
+  if (!r || typeof r !== 'object') return false
+  const o = r as Record<string, unknown>
+  return typeof o.message === 'string' && typeof o.at === 'string'
+}
+
 function isPost(p: unknown): p is PublicPost {
   if (!p || typeof p !== 'object') return false
   const o = p as Record<string, unknown>
@@ -45,6 +54,7 @@ function isPost(p: unknown): p is PublicPost {
     typeof o.relation === 'string' &&
     typeof o.message === 'string' &&
     (o.lang === 'en' || o.lang === 'zh-Hant') &&
+    isReply(o.reply) &&
     (o.photoUrl === null || (typeof o.photoUrl === 'string' && isAllowedPhotoUrl(o.photoUrl)))
   )
 }
