@@ -70,7 +70,13 @@ const t = (key: Parameters<typeof getTranslation>[1]) => getTranslation(locale, 
           sessionStorage.setItem(KEY, '1')
         } catch {}
         open()
-        content.querySelector<HTMLElement>('h2, a, button')?.focus({ preventScroll: true })
+        // Focus the first heading, not the first link: the "Read your own number"
+        // button comes first and looked pressed when focused (review pick 6, 2026-12-07).
+        const heading = content.querySelector<HTMLElement>('h2')
+        if (heading) {
+          heading.tabIndex = -1
+          heading.focus({ preventScroll: true })
+        }
       } else {
         error.hidden = false
         input.select()

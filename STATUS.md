@@ -19,6 +19,7 @@ A static bilingual (English / Traditional Chinese) site honoring Min Mey Chang, 
 - Repo: https://github.com/thirstypig/minmeychang
 
 ## Shipped recently
+- 2026-12-24: All eight 2026-12-07 design-review picks: "At a glance" tags a 7, 8 or 9 read as another digit ("7 (as 1)" / 7（同 1）); "first digit" everywhere (no more "first place"); Chinese pairing note 7 視同 1 … 所以每一組共用一張卡片, plate summary 也; footer heading "Her pages" / 她的社群網站 with more room above, and each account label kept on one line; the reader's plate has the example's inner frame; unlocking focuses the first heading instead of leaving "Read your own number" looking pressed; bigger (7) (8) (9) on the hand. Pinned by `tests/e2e/review-picks-1207.spec.ts` and `numerology.test.ts`.
 - 2026-12-23: Google Analytics 4 on every page (#103), with a footer notice in both languages; it loads only on minmeychang.com, so CI and previews never report. The other family sites got the same on 2026-12-23/24 (shengchangmd, the life site, jameschang.co and the three grandsons' sites).
 - 2026-12-07: Numerology reader, James's three picks from the 2026-11-30 review: a line above the digit cards explains why 7, 8 and 9 share cards with 1, 2 and 3 (linking to "As the first digit"); a reading opens with the typed number as a plate and ends with "Read another number", which clears it and puts the cursor back; each worked example ends with a "Read your own number" link (the reader is below them, so not "Back to the reader").
 - 2026-12-07: Her social accounts in the footer of every page, both languages: Facebook (new), Instagram, YouTube (health talks) and YouTube (family videos), the last linked with James's consent. They used to sit only at the bottom of the Archive. Search-engine data (`sameAs`) names the same four. The family's answers closed every open pending-facts question, and the Numerology combining rules are confirmed as built.
@@ -58,8 +59,11 @@ A static bilingual (English / Traditional Chinese) site honoring Min Mey Chang, 
 - She is hard to find in web search. The Arcadia Public Library's newspaper index is the richest remaining source, and only a real browser can read it.
 
 ## Next up
-1. Nothing queued. The other four numerology review items (arrows in At a glance, a tappable fold row, an "Ask the family" line on the passphrase screen, grouped Further reading) were not picked.
-2. A native speaker's read of the Chinese copy (declined for now by James, 2026-11-23).
+1. Talk summaries: a short bilingual summary for each YouTube health talk, so the talks are searchable in Chinese and readable without watching (James picked 2026-12-24; plan first).
+2. A memories page: friends and former students send a line and a photo, the family approves each before it appears. Needs a form service and James's privacy call.
+3. Google Search Console (which searches find her) and a printable one-page version of her story for gatherings.
+4. Check how shared links look in LINE and WeChat (title, photo), since most real visitors so far arrive from messaging apps.
+5. A native speaker's read of the Chinese copy (declined for now by James, 2026-11-23).
 
 ## Recent decisions
 - 2026-12-07: Her socials go in the footer of every page, and the family YouTube channel (@minmeychang9273) is linked. Why: James's call; he consented to the family channel knowing the link makes it far more discoverable.
@@ -80,12 +84,4 @@ A static bilingual (English / Traditional Chinese) site honoring Min Mey Chang, 
 - 2026-09-12: `PORTS.md` retired; `MASTER-PORTS.md` no longer published. Why: the port registry names private projects, and this repo is public (`.gitignore`).
 
 ## Needs Jimmy
-- Pick from the 2026-12-07 design review of the footer socials and the Numerology reader changes (none applied):
-  1. "At a glance" rows give an 8 or 9 the meaning of 2 or 3 without saying so, and the plate example's summary says its 7 "reads as 1" while the list beside it says "A starting point". Tag those rows "8 (as 2)" / 8（同 2）. This is item (2) from the November review, raised again with that contradiction.
-  2. Pairing note wording: use one phrase for "first place" everywhere; Chinese 7 視同 1 and 所以每一組共用一張卡片 read more naturally.
-  3. Footer at 390px: "YouTube (health talks)" breaks inside the link (Chinese leaves （養生講座） alone on the next line); keep each label on one line and add a little line spacing.
-  4. Footer label: "Elsewhere" / 其他平台 reads as part of the family list; "Her pages" / 她的社群網站, with more space above.
-  5. The reader's plate lacks the example plate's inner frame; use the same style.
-  6. Check whether unlocking the page leaves the top "Read your own number" button looking pressed (seen in English screenshots only; may be how they were taken).
-  7. The small (7) (8) (9) under 1, 2, 3 on the hand are tiny; enlarge them, or have the pairing note point to them.
-  8. Plate example summary (Chinese): 沒有大好亦沒有大壞 → 也.
+- Nothing waiting.

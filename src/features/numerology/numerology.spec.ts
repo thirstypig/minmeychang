@@ -96,7 +96,7 @@ test('the hidden page still shows how her reading compares with each custom', as
 //     examples, so it reuses "Read your own number" rather than "Back to").
 const PICKS = [
   { tag: 'en', path: '/numbers/', pairing: '7 reads as 1, 8 as 2 and 9 as 3', another: 'Read another number', jump: 'Read your own number' },
-  { tag: 'zh', path: '/zh-hant/numbers/', pairing: '7 同 1，8 同 2，9 同 3', another: '解讀另一個號碼', jump: '解讀您自己的號碼' },
+  { tag: 'zh', path: '/zh-hant/numbers/', pairing: '7 視同 1，8 視同 2，9 視同 3', another: '解讀另一個號碼', jump: '解讀您自己的號碼' },
 ] as const
 
 for (const { tag, path, pairing, another, jump } of PICKS) {
