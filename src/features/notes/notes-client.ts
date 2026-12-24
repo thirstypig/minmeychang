@@ -74,6 +74,8 @@ export function renderPost(p: PublicPost, locale: Locale, photoAlt: string, repl
     const label = document.createElement('p')
     label.className = 'note-reply-label'
     label.textContent = replyLabel
+    // The label and date are the page's own text, so they carry the page language, not the note's.
+    label.setAttribute('lang', locale === 'en' ? 'en' : 'zh-Hant')
     const when = document.createElement('time')
     when.setAttribute('datetime', p.reply.at)
     when.textContent = formatNoteDate(p.reply.at, locale)
@@ -81,6 +83,7 @@ export function renderPost(p: PublicPost, locale: Locale, photoAlt: string, repl
     const text = document.createElement('p')
     text.className = 'note-reply-message'
     text.textContent = p.reply.message
+    text.setAttribute('lang', p.reply.lang)
     box.append(label, text)
     article.append(box)
   }

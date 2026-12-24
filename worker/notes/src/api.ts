@@ -127,7 +127,7 @@ export async function handleList(req: Request, deps: Deps): Promise<Response> {
       message: p.message,
       lang: p.lang,
       photoUrl: p.photoKey ? `${deps.publicBase}/photo/${p.id}` : null,
-      reply: p.reply && p.replyAt ? { message: p.reply, at: p.replyAt } : null,
+      reply: p.reply && p.replyAt ? { message: p.reply, at: p.replyAt, lang: detectLang(p.reply) } : null,
     }))
   return json(out, 200, req)
 }

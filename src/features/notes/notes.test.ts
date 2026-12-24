@@ -116,12 +116,12 @@ describe('parsePosts', () => {
 })
 
 describe('family replies (data)', () => {
-  const reply = { message: 'We are so glad you wrote.', at: '2026-12-25T09:00:00.000Z' }
+  const reply = { message: 'We are so glad you wrote.', at: '2026-12-25T09:00:00.000Z', lang: 'en' as const }
   it('7a. parsePosts accepts a reply of the right shape or null, and drops a post with any other shape', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
     const withReply = { ...post, id: 'r', reply }
     expect(parsePosts([post, withReply])).toEqual([post, withReply])
-    for (const bad of ['text', 5, [], {}, { message: 'x' }, { at: 'x' }, { message: 1, at: 'x' }, { message: 'x', at: 2 }]) {
+    for (const bad of ['text', 5, [], {}, { message: 'x' }, { at: 'x' }, { message: 1, at: 'x' }, { message: 'x', at: 2 }, { message: 'x', at: 'y' }, { message: 'x', at: 'y', lang: 'fr' }]) {
       expect(parsePosts([{ ...post, reply: bad }]), JSON.stringify(bad)).toEqual([])
     }
     // an older server that sends no reply field at all is also not accepted: the field is part of the shape
@@ -134,6 +134,7 @@ describe('family replies (data)', () => {
     expect(src).toContain('data-note-reply')
     expect(src).toContain("t('notesReplyLabel')")
     expect(src).toContain('post.reply.message')
+    expect(src).toContain('lang={post.reply.lang}')
     expect(src).not.toMatch(/<[^>]*set:html/)
     const css = readFileSync(new URL('../../styles/global.css', import.meta.url), 'utf8')
     expect(css).toMatch(/\.note-reply-message\s*\{[^}]*white-space:\s*pre-line[^}]*overflow-wrap:\s*anywhere/s)

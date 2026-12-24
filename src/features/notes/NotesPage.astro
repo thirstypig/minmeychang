@@ -46,10 +46,10 @@ const posts: PublicPost[] = await loadBuiltInPosts()
             )}
             {post.reply && (
               <div class="note-reply" data-note-reply>
-                <p class="note-reply-label">
+                <p class="note-reply-label" lang={locale === 'en' ? 'en' : 'zh-Hant'}>
                   {t('notesReplyLabel')} · <time datetime={post.reply.at}>{formatNoteDate(post.reply.at, locale)}</time>
                 </p>
-                <p class="note-reply-message">{post.reply.message}</p>
+                <p class="note-reply-message" lang={post.reply.lang}>{post.reply.message}</p>
               </div>
             )}
           </article>

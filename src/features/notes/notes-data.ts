@@ -20,7 +20,7 @@ export type PublicPost = {
   lang: 'en' | 'zh-Hant'
   photoUrl: string | null
   /** The family's reply under the note, or null. */
-  reply: { message: string; at: string } | null
+  reply: { message: string; at: string; lang: 'en' | 'zh-Hant' } | null
 }
 
 const TIMEOUT_MS = 5000
@@ -41,7 +41,7 @@ function isReply(r: unknown): r is PublicPost['reply'] {
   if (r === null) return true
   if (!r || typeof r !== 'object') return false
   const o = r as Record<string, unknown>
-  return typeof o.message === 'string' && typeof o.at === 'string'
+  return typeof o.message === 'string' && typeof o.at === 'string' && (o.lang === 'en' || o.lang === 'zh-Hant')
 }
 
 function isPost(p: unknown): p is PublicPost {

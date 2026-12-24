@@ -556,13 +556,13 @@ test('zh-hant notes: refreshed dates and photo alt are localized, and missing-fi
   await expect(page.locator(`[id="${id}"]`)).toHaveText(tr('zh-hant', 'notesMissing'))
 })
 
-const REPLY = { message: 'Thank you for the kind note.\nCome and visit.', at: '2026-12-23T08:00:00.000Z' }
+const REPLY = { message: 'Thank you for the kind note.\nCome and visit.', at: '2026-12-23T08:00:00.000Z', lang: 'en' as const }
 
 for (const locale of locales) {
   test(`${locale} notes: a reply shows inside its note with the label and date; markup in it is text`, async ({ page }) => {
     const evil = '<script>window.__pwn=1</script><img src=x onerror="window.__pwn=2">'
     await mockNotes(page, {
-      posts: [mk({ id: 'a', reply: REPLY }), mk({ id: 'b', created: '2026-12-19T10:00:00.000Z', reply: { message: evil, at: REPLY.at } }), mk({ id: 'c', created: '2026-12-18T10:00:00.000Z' })],
+      posts: [mk({ id: 'a', reply: REPLY }), mk({ id: 'b', created: '2026-12-19T10:00:00.000Z', reply: { message: evil, at: REPLY.at, lang: 'en' } }), mk({ id: 'c', created: '2026-12-18T10:00:00.000Z' })],
     })
     await page.goto(pagePath(locale, 'notes'))
     const notes = page.locator('[data-notes-list] article.note')
@@ -598,17 +598,25 @@ test('8. the browser refresh shows a reply added after the build and drops one t
   await expect(page.locator('[data-note-reply]')).toHaveCount(0)
 })
 
-test('9. a removed note, and the reply with it, is not on the page', async ({ page }) => {
-  await mockNotes(page, { posts: [mk({ id: 'kept' })] })
-  await page.goto(pagePath('en', 'notes'))
-  await expect(page.locator('[data-notes-list] article.note')).toHaveCount(1)
-  await expect(page.locator('[data-note-reply]')).toHaveCount(0)
-  await expect(page.getByText(REPLY.message)).toHaveCount(0)
-})
+for (const [locale, noteLang, replyLang, replyText, labelLang] of [
+  ['en', 'en', 'zh-Hant', '謝謝您，歡迎再來。', 'en'],
+  ['zh-hant', 'zh-Hant', 'en', 'Thank you, come again.', 'zh-Hant'],
+] as const) {
+  test(`${locale} notes: the reply's language follows its own text, its label follows the page`, async ({ page }) => {
+    await mockNotes(page, {
+      posts: [mk({ lang: noteLang, reply: { message: replyText, at: REPLY.at, lang: replyLang } })],
+    })
+    await page.goto(pagePath(locale, 'notes'))
+    const note = page.locator('[data-notes-list] article.note')
+    await expect(note).toHaveAttribute('lang', noteLang)
+    await expect(note.locator('.note-reply-message')).toHaveAttribute('lang', replyLang)
+    await expect(note.locator('.note-reply-label')).toHaveAttribute('lang', labelLang)
+  })
+}
 
 test('10. a reply with an unbroken string wraps at 320px and 1.6x text, and has enough contrast in both themes', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 700 })
-  await mockNotes(page, { posts: [mk({ reply: { message: 'https://example.com/' + 'b'.repeat(300), at: REPLY.at } })] })
+  await mockNotes(page, { posts: [mk({ reply: { message: 'https://example.com/' + 'b'.repeat(300), at: REPLY.at, lang: 'en' } })] })
   for (const theme of ['light', 'dark'] as const) {
     await setTheme(page, theme)
     await page.goto(pagePath('en', 'notes'))

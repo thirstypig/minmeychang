@@ -70,30 +70,44 @@ describe('family replies (worker)', () => {
     expect(dispatch).toHaveBeenCalledTimes(1)
   })
 
-  it('5. 1,501 characters is 400; exactly 1,500 with CRLF line breaks is accepted and stored with LF', async () => {
+  it('5. 1,501 characters is 400; exactly 1,500 after CRLF normalization is accepted even when the raw text is longer', async () => {
     const t = await review('p1')
-    const over = setup([seed({})])
-    expect((await handleReply('p1', { t }, 'a'.repeat(1501), over.deps)).status).toBe(400)
-    expect((await over.store.get('p1'))!.reply).toBeNull()
+    const store1 = async (text: string) => {
+      const s = setup([seed({})])
+      const res = await handleReply('p1', { t }, text, s.deps)
+      return { res, post: (await s.store.get('p1'))!, dispatch: s.dispatch }
+    }
+    const over = await store1('a'.repeat(1501))
+    expect(over.res.status).toBe(400)
+    expect(over.post.reply).toBeNull()
     expect(over.dispatch).not.toHaveBeenCalled()
-    const crlf = 'ab\r\n'.repeat(375) // 375 * 4 = 1,500 as typed in a browser form (CRLF on the wire)
-    const ok = setup([seed({})])
-    expect((await handleReply('p1', { t }, crlf, ok.deps)).status).toBe(200)
-    const stored = (await ok.store.get('p1'))!.reply!
-    expect(stored).not.toContain('\r')
-    expect(stored.length).toBeLessThanOrEqual(1500)
-    expect(stored.startsWith('ab\nab')).toBe(true)
+    // 1,501 once CRLF counts as one character, though 1,551 raw
+    expect((await store1('a'.repeat(1450) + '\r\nb'.repeat(51))).res.status).toBe(400)
+    // exactly 1,500 after normalization, 1,550 raw
+    const crlf = 'a'.repeat(1400) + '\r\nb'.repeat(50)
+    expect(crlf.length).toBe(1550)
+    const ok = await store1(crlf)
+    expect(ok.res.status).toBe(200)
+    expect(ok.post.reply).not.toContain('\r')
+    expect(ok.post.reply!.length).toBe(1500)
+    // a plain 1,500
+    const plain = await store1('a'.repeat(1500))
+    expect(plain.res.status).toBe(200)
+    expect(plain.post.reply!.length).toBe(1500)
   })
 
   it('6. GET /posts includes the reply; a note without one has reply null', async () => {
     const { deps } = setup([
       seed({ id: 'with', created: '2026-12-22T00:00:00Z', reply: 'We are glad.', replyAt: '2026-12-23T08:00:00Z' }),
       seed({ id: 'without', created: '2026-12-21T00:00:00Z' }),
+      seed({ id: 'zh', created: '2026-12-20T00:00:00Z', reply: '謝謝您的來信', replyAt: '2026-12-23T08:00:00Z' }),
     ])
     const res = await handleList(new Request('https://x/posts'), { ...deps, publicBase: 'https://notes-api.alephco.io' } as never)
     const body = (await res.json()) as Record<string, unknown>[]
-    expect(body[0].reply).toEqual({ message: 'We are glad.', at: '2026-12-23T08:00:00Z' })
+    expect(body[0].reply).toEqual({ message: 'We are glad.', at: '2026-12-23T08:00:00Z', lang: 'en' })
+    expect(body[2].reply).toEqual({ message: '謝謝您的來信', at: '2026-12-23T08:00:00Z', lang: 'zh-Hant' })
     expect(body[1].reply).toBeNull()
+    expect(body[2].id).toBe('zh')
     expect(Object.keys(body[0]).sort()).toEqual(['created', 'id', 'lang', 'message', 'name', 'photoUrl', 'relation', 'reply'])
   })
 
@@ -136,5 +150,25 @@ describe('family replies (worker)', () => {
     expect((await store.get('p1'))!.reply).toBe('Line one\nLine two')
     const get = await route(new Request(`https://notes-api.alephco.io/review/p1/reply?t=${t}`), { ...deps, publicBase: 'x' } as never)
     expect(get.status).toBe(404)
+  })
+
+  it('a request without a reply field, or with an unreadable body, is 400 and never deletes the reply', async () => {
+    const { deps, store, dispatch } = setup([seed({ reply: 'Keep me', replyAt: '2026-12-22T00:00:00Z' })])
+    const t = await review('p1')
+    const url = `https://notes-api.alephco.io/review/p1/reply?t=${t}`
+    const full = { ...deps, publicBase: 'x' } as never
+    for (const init of [
+      { method: 'POST', body: new URLSearchParams({ other: 'x' }) },
+      { method: 'POST' },
+      { method: 'POST', body: '{"reply":""}', headers: { 'Content-Type': 'application/json' } },
+    ]) {
+      expect((await route(new Request(url, init), full)).status).toBe(400)
+    }
+    expect((await store.get('p1'))!.reply).toBe('Keep me')
+    expect(dispatch).not.toHaveBeenCalled()
+    // an explicitly present empty field does delete
+    const res = await route(new Request(url, { method: 'POST', body: new URLSearchParams({ reply: '' }) }), full)
+    expect(res.status).toBe(200)
+    expect((await store.get('p1'))!.reply).toBeNull()
   })
 })

@@ -21,7 +21,7 @@ Set each with `npx wrangler secret put NAME`.
 2. `npx wrangler d1 execute minmeychang-notes --remote --file schema.sql`.
 3. `npx wrangler r2 bucket create minmeychang-notes`.
 4. Onboard `alephco.io` for Email Sending and set the secrets above.
-5. `npx wrangler deploy` from this folder.
+5. `npx wrangler deploy` from this folder. Deploy the Worker before any site build that expects `reply` in `GET /posts`: an old Worker sends posts without it, and the site would drop every post.
 
 ## Rotating HMAC keys
 

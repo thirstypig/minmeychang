@@ -26,7 +26,7 @@ export type PublicPost = {
   message: string
   lang: 'en' | 'zh-Hant'
   photoUrl: string | null
-  reply: { message: string; at: string } | null
+  reply: { message: string; at: string; lang: 'en' | 'zh-Hant' } | null
 }
 
 // Minimal hand-written shapes for the Cloudflare bindings we use. The repo's

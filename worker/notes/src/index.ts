@@ -107,7 +107,9 @@ export async function route(req: Request, deps: Deps & ReviewDeps): Promise<Resp
   if (m && req.method === 'POST') {
     const form = await req.formData().catch(() => null)
     const text = form?.get('reply')
-    return handleReply(m[1], auth, typeof text === 'string' ? text : '', deps)
+    // Only an explicitly present (possibly empty) field may delete a reply.
+    if (typeof text !== 'string') return new Response('Missing reply field', { status: 400 })
+    return handleReply(m[1], auth, text, deps)
   }
 
   m = path.match(/^\/review\/([\w-]+)\/(\w+)$/)
