@@ -12,6 +12,8 @@ import {
 import { type RouteId } from '../i18n/routes'
 import { spouse, children, grandchildren } from '../data/family'
 import NameSeal from '../components/NameSeal.astro'
+import Analytics from '../components/Analytics.astro'
+import { analyticsId } from '../data/analytics'
 import { linkableAccounts } from '../data/media'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -95,6 +97,7 @@ const indexable = allowIndexing && reviewed[locale] && !hidden
       )
     }
     <StructuredData locale={locale} canonical={canonical.href} />
+    <Analytics />
 
     {/* Her actual chop, not a typeset placeholder — see scripts/build-favicon.mjs. */}
     <link rel="icon" href={`/favicon.png?v=${faviconHash}`} type="image/png" />
@@ -272,6 +275,17 @@ const indexable = allowIndexing && reviewed[locale] && !hidden
         <p class="mt-4 no-print" style="color: var(--text-soft)">
           {t('publishedBy')}
         </p>
+
+        {/* Shown only while GA4 is on (src/data/analytics.ts). Google signals
+            is on for this property, and Google's policy then expects the site
+            to say it uses Google Analytics (James, 2026-12-23). */}
+        {
+          analyticsId && (
+            <p class="mt-2 text-sm" style="color: var(--text-soft)" data-analytics-note>
+              {t('analyticsNote')}
+            </p>
+          )
+        }
 
         {/* Dark mode moved here from the top bar on 2026-12-06: her readers
             rarely change it, and the top bar needed the room. Labeled in words,

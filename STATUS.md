@@ -1,5 +1,5 @@
 # STATUS — minmeychang
-Last updated: 2026-12-07
+Last updated: 2026-12-23
 TL;DR: The family's bilingual site for Min Mey Chang is live with ten pages. The phone top bar is one row (her seal, which is the link home, Share, text size, language) above nine page buttons in balanced rows that stretch edge to edge (never one button alone), with dark mode in the footer: 159px tall on a typical phone, down from 295px. Every page's footer now links her Facebook, Instagram and both YouTube channels, and the private Numerology reader shows the typed number as a plate with a "read another" button. Waiting on James: picks from the 2026-12-07 design review.
 
 ## What it is
@@ -50,7 +50,7 @@ A static bilingual (English / Traditional Chinese) site honoring Min Mey Chang, 
 - 2026-11-23: Arcadia Chinese School and Hsi Lai Temple & Buddha's Light pages split out of the archive; four more photos moved to the School page; one photo shown on two pages (`alsoShownOn`). Old links redirect.
 
 ## In progress
-- Nothing open.
+- Google Analytics 4 (branch `feat/ga4-tag`): tag and footer notice built and tested, off until the real Measurement ID replaces the placeholder in `src/data/analytics.ts`. The same work is being prepared for the other family sites.
 - `docs/setup-plan.md`: testing plan and module-isolation pilot done; the rest of the feature-folder migration waits until a page is reworked.
 
 ## Open issues / blockers
@@ -80,6 +80,7 @@ A static bilingual (English / Traditional Chinese) site honoring Min Mey Chang, 
 - 2026-09-12: `PORTS.md` retired; `MASTER-PORTS.md` no longer published. Why: the port registry names private projects, and this repo is public (`.gitignore`).
 
 ## Needs Jimmy
+- Create the GA4 property and web stream for minmeychang.com and send the Measurement ID (G-…), so the tag can go live.
 - Pick from the 2026-12-07 design review of the footer socials and the Numerology reader changes (none applied):
   1. "At a glance" rows give an 8 or 9 the meaning of 2 or 3 without saying so, and the plate example's summary says its 7 "reads as 1" while the list beside it says "A starting point". Tag those rows "8 (as 2)" / 8（同 2）. This is item (2) from the November review, raised again with that contradiction.
   2. Pairing note wording: use one phrase for "first place" everywhere; Chinese 7 視同 1 and 所以每一組共用一張卡片 read more naturally.
