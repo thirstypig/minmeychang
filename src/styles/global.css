@@ -959,3 +959,25 @@ html {
     display: inline-block;
   }
 }
+
+/* Talk summaries under each card on the Talks page (features/talk-summaries).
+   The toggle and timestamps use the brand color like the card title; the
+   toggle keeps a 44px-tall tap target for her friends on phones. */
+.talk-summary-toggle {
+  color: var(--brand);
+  cursor: pointer;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+}
+.talk-summary-toggle::-webkit-details-marker { display: none; }
+.talk-summary-toggle { list-style: none; }
+.talk-summary-toggle::before { content: '▸'; }
+details[open] > .talk-summary-toggle::before { content: '▾'; }
+.talk-summary-at {
+  color: var(--brand);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-weight: 600;
+}

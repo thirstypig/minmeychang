@@ -198,6 +198,8 @@ export const ui = {
       'She still teaches. Her talks on health and wellbeing have reached hundreds of thousands of viewers.',
     viewsLabel: 'views',
     onChannelOf: 'on the channel of',
+    talkKeyPoints: 'Key points',
+    talkWatchFrom: 'Watch from',
   },
   'zh-hant': {
     siteName: '張馬敏妹',
@@ -343,6 +345,8 @@ export const ui = {
     talksIntro: '她至今仍在授課。她的養生講座已累積數十萬次觀看。',
     viewsLabel: '次觀看',
     onChannelOf: '影片發布於',
+    talkKeyPoints: '重點',
+    talkWatchFrom: '從此處開始觀看',
   },
 } as const
 

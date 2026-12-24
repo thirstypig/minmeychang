@@ -1,6 +1,6 @@
 # STATUS — minmeychang
 Last updated: 2026-12-24
-TL;DR: The family's bilingual site for Min Mey Chang is live with ten pages. The phone top bar is one row (her seal, which is the link home, Share, text size, language) above nine page buttons in balanced rows that stretch edge to edge (never one button alone), with dark mode in the footer: 159px tall on a typical phone, down from 295px. Every page's footer now links her Facebook, Instagram and both YouTube channels, and the private Numerology reader shows the typed number as a plate with a "read another" button. Waiting on James: picks from the 2026-12-07 design review.
+TL;DR: The family's bilingual site for Min Mey Chang is live with ten pages, a one-row phone top bar, her socials in every footer and Google Analytics. New on the Talks page: short bilingual summaries of her seven talks with timestamp links, built and tested but hidden until James approves each one against the video. Waiting on James: that review.
 
 ## What it is
 A static bilingual (English / Traditional Chinese) site honoring Min Mey Chang, an educator, community leader and cultural advocate in Arcadia, California, published by her family.
@@ -52,6 +52,7 @@ A static bilingual (English / Traditional Chinese) site honoring Min Mey Chang, 
 - 2026-11-23: Arcadia Chinese School and Hsi Lai Temple & Buddha's Light pages split out of the archive; four more photos moved to the School page; one photo shown on two pages (`alsoShownOn`). Old links redirect.
 
 ## In progress
+- Talk summaries (`src/features/talk-summaries/`): drafted from local transcripts of all seven talks, code shipped, every summary hidden until James sets its `reviewedBy`. Drafts with ⚠ spots to check are in James's local review page, outside the repo.
 - `docs/setup-plan.md`: testing plan and module-isolation pilot done; the rest of the feature-folder migration waits until a page is reworked.
 
 ## Open issues / blockers
@@ -59,11 +60,10 @@ A static bilingual (English / Traditional Chinese) site honoring Min Mey Chang, 
 - She is hard to find in web search. The Arcadia Public Library's newspaper index is the richest remaining source, and only a real browser can read it.
 
 ## Next up
-1. Talk summaries: a short bilingual summary for each YouTube health talk, so the talks are searchable in Chinese and readable without watching (James picked 2026-12-24; plan first).
-2. A memories page: friends and former students send a line and a photo, the family approves each before it appears. Needs a form service and James's privacy call.
-3. Google Search Console (which searches find her) and a printable one-page version of her story for gatherings.
-4. Check how shared links look in LINE and WeChat (title, photo), since most real visitors so far arrive from messaging apps.
-5. A native speaker's read of the Chinese copy (declined for now by James, 2026-11-23).
+1. A memories page: friends and former students send a line and a photo, the family approves each before it appears. Needs a form service and James's privacy call.
+2. Google Search Console (which searches find her) and a printable one-page version of her story for gatherings.
+3. Check how shared links look in LINE and WeChat (title, photo), since most real visitors so far arrive from messaging apps.
+4. A native speaker's read of the Chinese copy (declined for now by James, 2026-11-23).
 
 ## Recent decisions
 - 2026-12-07: Her socials go in the footer of every page, and the family YouTube channel (@minmeychang9273) is linked. Why: James's call; he consented to the family channel knowing the link makes it far more discoverable.
@@ -84,4 +84,4 @@ A static bilingual (English / Traditional Chinese) site honoring Min Mey Chang, 
 - 2026-09-12: `PORTS.md` retired; `MASTER-PORTS.md` no longer published. Why: the port registry names private projects, and this repo is public (`.gitignore`).
 
 ## Needs Jimmy
-- Nothing waiting.
+- Approve, correct or drop each of the seven talk summaries (review page from the 2026-12-24 session). Each approval is a one-line change; nothing shows until then.

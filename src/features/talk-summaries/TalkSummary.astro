@@ -1,0 +1,43 @@
+---
+// One talk's summary: the gist, then its points behind a <details> toggle, so
+// the Talks page stays a scannable grid and the page still ships no JS.
+// Renders nothing while the summary is a draft (see publishedSummary).
+import { publishedSummary, timestampUrl, formatAt } from './talk-summaries'
+import { getTranslation, type Locale } from '../../i18n/ui'
+
+interface Props {
+  youtubeId: string
+  locale: Locale
+}
+
+const { youtubeId, locale } = Astro.props
+const summary = publishedSummary(youtubeId)
+const t = (key: Parameters<typeof getTranslation>[1]) => getTranslation(locale, key)
+const pick = (b: { en: string; zhHant: string }) => (locale === 'en' ? b.en : b.zhHant)
+---
+
+{
+  summary && (
+    <div class="talk-summary mt-3" data-talk-summary>
+      <p class="text-sm">{pick(summary.gist)}</p>
+      <details class="mt-2">
+        <summary class="talk-summary-toggle text-sm">{t('talkKeyPoints')}</summary>
+        <ol class="talk-summary-points mt-2 list-none p-0">
+          {summary.points.map((p) => (
+            <li class="mt-2 text-sm">
+              <a
+                href={timestampUrl(youtubeId, p.at)}
+                rel="noopener"
+                class="talk-summary-at tabular-nums"
+                aria-label={`${t('talkWatchFrom')} ${formatAt(p.at)}`}
+              >
+                {formatAt(p.at)}
+              </a>{' '}
+              <span>{pick(p)}</span>
+            </li>
+          ))}
+        </ol>
+      </details>
+    </div>
+  )
+}
