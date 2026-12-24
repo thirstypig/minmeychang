@@ -5,8 +5,11 @@ export function memoryStore(seed: Post[] = []): PostStore & { all(): Post[] } {
   const rows = new Map<string, Post>(seed.map((p) => [p.id, { ...p }]))
   return {
     all: () => [...rows.values()],
-    async insert(p) {
+    async insertIfUnderLimit(p, sinceIso, limit) {
+      const n = [...rows.values()].filter((r) => r.ipHash === p.ipHash && r.created >= sinceIso).length
+      if (n >= limit) return false
       rows.set(p.id, { ...p })
+      return true
     },
     async get(id) {
       const p = rows.get(id)
@@ -24,18 +27,13 @@ export function memoryStore(seed: Post[] = []): PostStore & { all(): Post[] } {
         p.decidedAt = at
       }
     },
-    async countSince(ipHash, sinceIso) {
-      return [...rows.values()].filter((p) => p.ipHash === ipHash && p.created >= sinceIso).length
+    async deleteRow(id) {
+      rows.delete(id)
     },
-    async purgeDecidedBefore(iso) {
-      const keys: string[] = []
-      for (const p of [...rows.values()]) {
-        if ((p.status === 'rejected' || p.status === 'removed') && p.decidedAt && p.decidedAt < iso) {
-          if (p.photoKey) keys.push(p.photoKey)
-          rows.delete(p.id)
-        }
-      }
-      return keys
+    async listExpired(iso) {
+      return [...rows.values()]
+        .filter((p) => (p.status === 'rejected' || p.status === 'removed') && p.decidedAt && p.decidedAt < iso)
+        .map((p) => ({ id: p.id, photoKey: p.photoKey }))
     },
   }
 }

@@ -43,14 +43,18 @@ function makeDeps(over: Partial<Deps> = {}, seed: Post[] = []) {
   return { deps, store, objects }
 }
 
-function postReq(fields: Record<string, string>, opts: { photo?: Uint8Array; origin?: string | null; ip?: string } = {}) {
+async function postReq(fields: Record<string, string>, opts: { photo?: Uint8Array; origin?: string | null; ip?: string; length?: number | null } = {}) {
   const fd = new FormData()
   const base = { name: 'Amy', relation: 'Friend', message: 'Hello', consent: 'yes', website: '', 'cf-turnstile-response': 'tok' }
   for (const [k, v] of Object.entries({ ...base, ...fields })) fd.set(k, v)
   if (opts.photo) fd.set('photo', new File([opts.photo.slice().buffer as ArrayBuffer], 'p.jpg', { type: 'image/jpeg' }))
   const headers: Record<string, string> = { 'CF-Connecting-IP': opts.ip ?? '1.2.3.4' }
   if (opts.origin !== null) headers.Origin = opts.origin ?? ORIGIN
-  return new Request('https://notes-api.alephco.io/posts', { method: 'POST', body: fd, headers })
+  const raw = new Request('https://notes-api.alephco.io/posts', { method: 'POST', body: fd })
+  const body = await raw.arrayBuffer()
+  headers['Content-Type'] = raw.headers.get('Content-Type')!
+  if (opts.length !== null) headers['Content-Length'] = String(opts.length ?? body.byteLength)
+  return new Request('https://notes-api.alephco.io/posts', { method: 'POST', body, headers })
 }
 
 const seedPost = (o: Partial<Post>): Post => ({
@@ -71,7 +75,7 @@ const seedPost = (o: Partial<Post>): Post => ({
 describe('POST /posts', () => {
   it('valid post is stored pending and notify is called once', async () => {
     const { deps, store } = makeDeps()
-    const res = await handlePost(postReq({ message: 'Thank you, Mrs. Chang' }), deps)
+    const res = await handlePost(await postReq({ message: 'Thank you, Mrs. Chang' }), deps)
     expect(res.status).toBe(201)
     expect(await res.json()).toEqual({ ok: true })
     const all = store.all()
@@ -84,13 +88,13 @@ describe('POST /posts', () => {
 
   it('detects Chinese notes', async () => {
     const { deps, store } = makeDeps()
-    await handlePost(postReq({ message: '謝謝您' }), deps)
+    await handlePost(await postReq({ message: '謝謝您' }), deps)
     expect(store.all()[0].lang).toBe('zh-Hant')
   })
 
   it('failed Turnstile → 400, nothing stored', async () => {
     const { deps, store } = makeDeps({ verifyTurnstile: vi.fn(async () => false) })
-    const res = await handlePost(postReq({}), deps)
+    const res = await handlePost(await postReq({}), deps)
     expect(res.status).toBe(400)
     expect(await res.json()).toEqual({ ok: false, errors: ['turnstile'] })
     expect(store.all()).toHaveLength(0)
@@ -99,7 +103,7 @@ describe('POST /posts', () => {
 
   it('validation errors → 400 with codes', async () => {
     const { deps, store } = makeDeps()
-    const res = await handlePost(postReq({ consent: 'no', message: '' }), deps)
+    const res = await handlePost(await postReq({ consent: 'no', message: '' }), deps)
     expect(res.status).toBe(400)
     expect(await res.json()).toEqual({ ok: false, errors: ['message', 'consent'] })
     expect(store.all()).toHaveLength(0)
@@ -107,32 +111,32 @@ describe('POST /posts', () => {
 
   it('a filled honeypot is refused', async () => {
     const { deps, store } = makeDeps()
-    const res = await handlePost(postReq({ website: 'http://spam' }), deps)
+    const res = await handlePost(await postReq({ website: 'http://spam' }), deps)
     expect(res.status).toBe(400)
     expect(store.all()).toHaveLength(0)
   })
 
   it('sixth post from one ipHash within 60 minutes → 429', async () => {
     const { deps, store } = makeDeps()
-    for (let i = 0; i < 5; i++) expect((await handlePost(postReq({}), deps)).status).toBe(201)
-    const res = await handlePost(postReq({}), deps)
+    for (let i = 0; i < 5; i++) expect((await handlePost(await postReq({}), deps)).status).toBe(201)
+    const res = await handlePost(await postReq({}), deps)
     expect(res.status).toBe(429)
     expect(await res.json()).toEqual({ ok: false, errors: ['rate'] })
     expect(store.all()).toHaveLength(5)
     // another visitor is unaffected
-    expect((await handlePost(postReq({}, { ip: '5.6.7.8' }), deps)).status).toBe(201)
+    expect((await handlePost(await postReq({}, { ip: '5.6.7.8' }), deps)).status).toBe(201)
   })
 
   it('posts older than 60 minutes do not count toward the limit', async () => {
     const old = Array.from({ length: 5 }, (_, i) => seedPost({ id: `o${i}`, created: '2026-12-24T10:00:00Z', ipHash: 'h:1.2.3.4' }))
     const { deps } = makeDeps({}, old)
-    expect((await handlePost(postReq({}), deps)).status).toBe(201)
+    expect((await handlePost(await postReq({}), deps)).status).toBe(201)
   })
 
   it('a photo is stored with metadata stripped', async () => {
     const { deps, store, objects } = makeDeps()
     expect(has(fixture, 'GPS')).toBe(true)
-    const res = await handlePost(postReq({}, { photo: fixture }), deps)
+    const res = await handlePost(await postReq({}, { photo: fixture }), deps)
     expect(res.status).toBe(201)
     const post = store.all()[0]
     expect(post.photoKey).toBe(`photos/${post.id}.jpg`)
@@ -145,7 +149,7 @@ describe('POST /posts', () => {
   it('a photo that is not a JPEG → 400 photo', async () => {
     const { deps, store } = makeDeps()
     const png = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0, 0, 0, 0])
-    const res = await handlePost(postReq({}, { photo: png }), deps)
+    const res = await handlePost(await postReq({}, { photo: png }), deps)
     expect(res.status).toBe(400)
     expect(await res.json()).toEqual({ ok: false, errors: ['photo'] })
     expect(store.all()).toHaveLength(0)
@@ -153,7 +157,7 @@ describe('POST /posts', () => {
 
   it('a removal request is stored with removalRequest=true and never listed', async () => {
     const { deps, store } = makeDeps()
-    const res = await handlePost(postReq({ removal: 'yes' }), deps)
+    const res = await handlePost(await postReq({ removal: 'yes' }), deps)
     expect(res.status).toBe(201)
     const post = store.all()[0]
     expect(post.removalRequest).toBe(true)
@@ -165,26 +169,63 @@ describe('POST /posts', () => {
   it('a notify failure does not lose the post', async () => {
     const err = vi.spyOn(console, 'error').mockImplementation(() => {})
     const { deps, store } = makeDeps({ notify: vi.fn(async () => { throw new Error('mail down') }) })
-    const res = await handlePost(postReq({}), deps)
+    const res = await handlePost(await postReq({}), deps)
     expect(res.status).toBe(201)
     expect(store.all()).toHaveLength(1)
     expect(err).toHaveBeenCalledWith('notes: notify failed (mail down)')
     err.mockRestore()
   })
 
+  it('an empty photo file input is treated as no photo', async () => {
+    const { deps, store } = makeDeps()
+    const res = await handlePost(await postReq({}, { photo: new Uint8Array(0) }), deps)
+    expect(res.status).toBe(201)
+    expect(store.all()[0].photoKey).toBeNull()
+  })
+
+  it('rejects a missing or oversized Content-Length with 413 before parsing', async () => {
+    const { deps, store } = makeDeps()
+    const big = await handlePost(await postReq({}, { length: 2_500_001 }), deps)
+    expect(big.status).toBe(413)
+    expect(await big.json()).toEqual({ ok: false, errors: ['size'] })
+    const none = await handlePost(await postReq({}, { length: null }), deps)
+    expect(none.status).toBe(413)
+    expect(store.all()).toHaveLength(0)
+  })
+
+  it('a failed photo upload removes the row and returns 500', async () => {
+    const err = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const { deps, store } = makeDeps()
+    deps.photos = { ...deps.photos, put: async () => { throw new Error('r2 down') } }
+    const res = await handlePost(await postReq({}, { photo: fixture }), deps)
+    expect(res.status).toBe(500)
+    expect(await res.json()).toEqual({ ok: false, errors: ['server'] })
+    expect(store.all()).toHaveLength(0)
+    expect(deps.notify).not.toHaveBeenCalled()
+    err.mockRestore()
+  })
+
+  it('concurrent posts from one IP cannot exceed the limit', async () => {
+    const { deps, store } = makeDeps()
+    const reqs = await Promise.all(Array.from({ length: 8 }, () => postReq({})))
+    const res = await Promise.all(reqs.map((r) => handlePost(r, deps)))
+    expect(res.filter((r) => r.status === 201)).toHaveLength(5)
+    expect(store.all()).toHaveLength(5)
+  })
+
   it('a request from https://evil.example gets no CORS headers and POST is refused (403)', async () => {
     const { deps, store } = makeDeps()
-    const res = await handlePost(postReq({}, { origin: 'https://evil.example' }), deps)
+    const res = await handlePost(await postReq({}, { origin: 'https://evil.example' }), deps)
     expect(res.status).toBe(403)
     expect(res.headers.get('Access-Control-Allow-Origin')).toBeNull()
     expect(store.all()).toHaveLength(0)
-    const missing = await handlePost(postReq({}, { origin: null }), deps)
+    const missing = await handlePost(await postReq({}, { origin: null }), deps)
     expect(missing.status).toBe(403)
   })
 
   it('an allowed origin gets CORS headers on the response', async () => {
     const { deps } = makeDeps()
-    const res = await handlePost(postReq({}), deps)
+    const res = await handlePost(await postReq({}), deps)
     expect(res.headers.get('Access-Control-Allow-Origin')).toBe(ORIGIN)
   })
 })
@@ -253,5 +294,6 @@ describe('GET /photo/:id', () => {
     const ok = await handlePhoto('a', deps)
     expect(ok.status).toBe(200)
     expect(ok.headers.get('Content-Type')).toBe('image/jpeg')
+    expect(ok.headers.get('Cache-Control')).toBe('public, max-age=60')
   })
 })

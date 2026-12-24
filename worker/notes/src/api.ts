@@ -16,6 +16,7 @@ export type Deps = {
 }
 
 export const RATE_LIMIT = { posts: 5, windowMinutes: 60 }
+export const MAX_BODY_BYTES = 2_500_000
 
 function json(body: unknown, status: number, req: Request): Response {
   const headers = new Headers({ 'Content-Type': 'application/json' })
@@ -34,6 +35,11 @@ export function handleOptions(req: Request): Response {
 
 export async function handlePost(req: Request, deps: Deps): Promise<Response> {
   if (!corsHeaders(req.headers.get('Origin'))) return new Response('Forbidden', { status: 403 })
+
+  const len = Number(req.headers.get('Content-Length'))
+  if (!req.headers.get('Content-Length') || !Number.isFinite(len) || len > MAX_BODY_BYTES) {
+    return fail(['size'], 413, req)
+  }
 
   let form: FormData
   try {
@@ -62,20 +68,17 @@ export async function handlePost(req: Request, deps: Deps): Promise<Response> {
   const now = deps.now()
   const ipHash = await deps.hashIp(ip)
   const since = new Date(now.getTime() - RATE_LIMIT.windowMinutes * 60_000).toISOString()
-  if ((await deps.store.countSince(ipHash, since)) >= RATE_LIMIT.posts) return fail(['rate'], 429, req)
 
   const id = crypto.randomUUID()
-  let photoKey: string | null = null
+  let clean: Uint8Array | null = null
   if (file) {
-    let clean: Uint8Array
     try {
       clean = stripJpegMetadata(new Uint8Array(await file.arrayBuffer()))
     } catch {
       return fail(['photo'], 400, req)
     }
-    photoKey = `photos/${id}.jpg`
-    await deps.photos.put(photoKey, clean, { httpMetadata: { contentType: 'image/jpeg' } })
   }
+  const photoKey = clean ? `photos/${id}.jpg` : null
 
   const post: Post = {
     id,
@@ -90,7 +93,17 @@ export async function handlePost(req: Request, deps: Deps): Promise<Response> {
     ipHash,
     decidedAt: null,
   }
-  await deps.store.insert(post)
+  if (!(await deps.store.insertIfUnderLimit(post, since, RATE_LIMIT.posts))) return fail(['rate'], 429, req)
+
+  if (clean && photoKey) {
+    try {
+      await deps.photos.put(photoKey, clean, { httpMetadata: { contentType: 'image/jpeg' } })
+    } catch (e) {
+      console.error(`notes: photo put failed (${e instanceof Error ? e.message : String(e)})`)
+      await deps.store.deleteRow(id)
+      return fail(['server'], 500, req)
+    }
+  }
 
   try {
     await deps.notify(post)
@@ -125,6 +138,6 @@ export async function handlePhoto(id: string, deps: Deps): Promise<Response> {
   if (!obj) return new Response('Not found', { status: 404 })
   return new Response(obj.body, {
     status: 200,
-    headers: { 'Content-Type': 'image/jpeg', 'Cache-Control': 'public, max-age=3600' },
+    headers: { 'Content-Type': 'image/jpeg', 'Cache-Control': 'public, max-age=60' },
   })
 }

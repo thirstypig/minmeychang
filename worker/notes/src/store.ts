@@ -1,14 +1,15 @@
 import type { D1Like, Post, PostStatus } from './types'
 
 export interface PostStore {
-  insert(p: Post): Promise<void>
+  /** Atomically inserts unless `ipHash` already has `limit` posts created since `sinceIso`. False when over the limit. */
+  insertIfUnderLimit(p: Post, sinceIso: string, limit: number): Promise<boolean>
   get(id: string): Promise<Post | null>
   /** Approved, non-removal-request posts, newest first. */
   listApproved(): Promise<Post[]>
   setStatus(id: string, s: PostStatus, at: string): Promise<void>
-  countSince(ipHash: string, sinceIso: string): Promise<number>
-  /** Deletes rejected/removed posts decided before `iso`; returns their photo keys. */
-  purgeDecidedBefore(iso: string): Promise<string[]>
+  deleteRow(id: string): Promise<void>
+  /** Rejected/removed posts decided before `iso`. The caller deletes the R2 object first, then the row. */
+  listExpired(iso: string): Promise<{ id: string; photoKey: string | null }[]>
 }
 
 type Row = {
@@ -41,13 +42,14 @@ const fromRow = (r: Row): Post => ({
 
 export function d1Store(db: D1Like): PostStore {
   return {
-    async insert(p) {
-      await db
+    async insertIfUnderLimit(p, sinceIso, limit) {
+      const r = await db
         .prepare(
-          'INSERT INTO posts (id, created, name, relation, message, lang, photo_key, status, removal_request, ip_hash, decided_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+          'INSERT INTO posts (id, created, name, relation, message, lang, photo_key, status, removal_request, ip_hash, decided_at) SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE (SELECT COUNT(*) FROM posts WHERE ip_hash = ? AND created >= ?) < ?',
         )
-        .bind(p.id, p.created, p.name, p.relation, p.message, p.lang, p.photoKey, p.status, p.removalRequest ? 1 : 0, p.ipHash, p.decidedAt)
+        .bind(p.id, p.created, p.name, p.relation, p.message, p.lang, p.photoKey, p.status, p.removalRequest ? 1 : 0, p.ipHash, p.decidedAt, p.ipHash, sinceIso, limit)
         .run()
+      return (r.meta?.changes ?? 0) > 0
     },
     async get(id) {
       const r = await db.prepare('SELECT * FROM posts WHERE id = ?').bind(id).first<Row>()
@@ -62,23 +64,15 @@ export function d1Store(db: D1Like): PostStore {
     async setStatus(id, s, at) {
       await db.prepare('UPDATE posts SET status = ?, decided_at = ? WHERE id = ?').bind(s, at, id).run()
     },
-    async countSince(ipHash, sinceIso) {
-      const r = await db
-        .prepare('SELECT COUNT(*) AS n FROM posts WHERE ip_hash = ? AND created >= ?')
-        .bind(ipHash, sinceIso)
-        .first<{ n: number }>()
-      return r?.n ?? 0
+    async deleteRow(id) {
+      await db.prepare('DELETE FROM posts WHERE id = ?').bind(id).run()
     },
-    async purgeDecidedBefore(iso) {
+    async listExpired(iso) {
       const { results } = await db
-        .prepare("SELECT photo_key FROM posts WHERE status IN ('rejected', 'removed') AND decided_at < ? AND photo_key IS NOT NULL")
+        .prepare("SELECT id, photo_key FROM posts WHERE status IN ('rejected', 'removed') AND decided_at < ?")
         .bind(iso)
-        .all<{ photo_key: string }>()
-      await db
-        .prepare("DELETE FROM posts WHERE status IN ('rejected', 'removed') AND decided_at < ?")
-        .bind(iso)
-        .run()
-      return results.map((r) => r.photo_key)
+        .all<{ id: string; photo_key: string | null }>()
+      return results.map((r) => ({ id: r.id, photoKey: r.photo_key }))
     },
   }
 }
