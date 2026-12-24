@@ -12,6 +12,6 @@ import { getViteConfig } from 'astro/config'
 export default getViteConfig({
   test: {
     // Feature folders keep their own tests (docs/decisions.md, 2026-11-30).
-    include: ['tests/**/*.test.ts', 'src/features/**/*.test.ts'],
+    include: ['tests/**/*.test.ts', 'src/features/**/*.test.ts', 'worker/**/*.test.ts'],
   },
 })

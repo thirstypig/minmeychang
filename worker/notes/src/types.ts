@@ -1,0 +1,48 @@
+export type PostStatus = 'pending' | 'approved' | 'rejected' | 'removed'
+
+export type Post = {
+  id: string
+  created: string
+  name: string
+  relation: string
+  message: string
+  lang: 'en' | 'zh-Hant'
+  photoKey: string | null
+  status: PostStatus
+  removalRequest: boolean
+  ipHash: string
+  decidedAt: string | null
+}
+
+export type PublicPost = {
+  id: string
+  created: string
+  name: string
+  relation: string
+  message: string
+  lang: 'en' | 'zh-Hant'
+  photoUrl: string | null
+}
+
+// Minimal hand-written shapes for the Cloudflare bindings we use. The repo's
+// tsconfig typechecks everything, and we avoid @cloudflare/workers-types.
+export interface D1Like {
+  prepare(sql: string): D1StatementLike
+}
+
+export interface D1StatementLike {
+  bind(...values: unknown[]): D1StatementLike
+  run(): Promise<{ success: boolean; meta?: { changes?: number } }>
+  first<T = Record<string, unknown>>(): Promise<T | null>
+  all<T = Record<string, unknown>>(): Promise<{ results: T[] }>
+}
+
+export interface R2Like {
+  put(key: string, value: ArrayBuffer | Uint8Array, options?: { httpMetadata?: { contentType?: string } }): Promise<unknown>
+  get(key: string): Promise<{ body: ReadableStream; httpMetadata?: { contentType?: string } } | null>
+  delete(key: string): Promise<void>
+}
+
+export interface EmailLike {
+  send(message: { from: string; to: string; subject: string; text: string; html?: string }): Promise<unknown>
+}
