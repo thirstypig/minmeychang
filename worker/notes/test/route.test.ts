@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { makeDeps, route } from '../src/index'
+import { makeDeps, parseKeys, route } from '../src/index'
 import { signLink, verifyLink } from '../src/sign'
 import type { D1Like, Env, Post } from '../src/types'
 
@@ -93,5 +93,35 @@ describe('notify wiring', () => {
     const admin = msg.text.match(/\/admin\?t=(\S+)/)!
     expect(await verifyLink(admin[1], 'admin', 'all', keys, new Date())).toBe(true)
     expect(msg.text.startsWith('A new note')).toBe(true)
+  })
+})
+
+describe('parseKeys', () => {
+  const messageOf = (value: string) => {
+    try {
+      parseKeys({ HMAC_KEYS: value })
+    } catch (e) {
+      return (e as Error).message
+    }
+    return null
+  }
+  it('accepts a valid object', () => {
+    expect(parseKeys({ HMAC_KEYS: '{"1":"a","12":"b"}' })).toEqual({ '1': 'a', '12': 'b' })
+  })
+  it('a malformed value throws a fixed message that quotes none of the input', () => {
+    const secret = 'sUpErSeCrEt-key-material'
+    for (const bad of [`{"1":"${secret}`, `${secret}{`, `'${secret}'`]) {
+      const m = messageOf(bad)
+      expect(m).toBe('HMAC_KEYS is not valid JSON')
+      expect(m).not.toContain(secret)
+      expect(m).not.toContain(secret.slice(0, 5))
+    }
+  })
+  it('rejects non-objects, empty objects, non-numeric versions and non-string secrets, without quoting them', () => {
+    for (const bad of ['[]', 'null', '"x"', '{}', '{"a":"s3cretvalue"}', '{"1":5}', '{"1":""}']) {
+      const m = messageOf(bad)
+      expect(m).toMatch(/^HMAC_KEYS /)
+      expect(m).not.toContain('s3cretvalue')
+    }
   })
 })

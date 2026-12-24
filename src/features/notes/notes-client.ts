@@ -12,6 +12,7 @@ type Strings = {
   error: string
   photoRefused: string
   missing: string
+  tooLong: string
   photoAlt: string
 }
 
@@ -56,7 +57,14 @@ export function renderPost(p: PublicPost, locale: Locale, photoAlt: string): HTM
     img.setAttribute('alt', `${p.name}${photoAlt}`)
     img.setAttribute('loading', 'lazy')
     img.setAttribute('referrerpolicy', 'no-referrer')
-    article.append(img)
+    // Tap to view larger: the photo opens on its own in a new tab.
+    const link = document.createElement('a')
+    link.className = 'note-photo-link'
+    link.setAttribute('href', p.photoUrl)
+    link.setAttribute('target', '_blank')
+    link.setAttribute('rel', 'noopener noreferrer')
+    link.append(img)
+    article.append(link)
   }
   return article
 }
@@ -105,6 +113,7 @@ export function initNotes(root: HTMLElement, locale: Locale) {
     error: d.error ?? '',
     photoRefused: d.photoRefused ?? '',
     missing: d.missing ?? '',
+    tooLong: d.tooLong ?? '',
     photoAlt: d.photoAlt ?? '',
   }
   const status = form.querySelector<HTMLElement>('[data-notes-status]')!
@@ -203,10 +212,12 @@ export function initNotes(root: HTMLElement, locale: Locale) {
     const message = form.querySelector<HTMLTextAreaElement>('#notes-message')!
     const consent = form.querySelector<HTMLInputElement>('#notes-consent')!
     const photo = form.querySelector<HTMLInputElement>('#notes-photo')!
+    const removal = form.querySelector<HTMLInputElement>('#notes-removal')
+    // A removal request is about an earlier note, so it needs no consent to show anything.
     const missing = [
       name.value.trim() === '' ? name : null,
       message.value.trim() === '' ? message : null,
-      consent.checked ? null : consent,
+      consent.checked || removal?.checked ? null : consent,
     ].filter((el): el is HTMLInputElement | HTMLTextAreaElement => el !== null)
     if (missing.length) {
       for (const el of missing) mark(el, s.missing)
@@ -262,11 +273,16 @@ export function initNotes(root: HTMLElement, locale: Locale) {
         return
       }
       if (res.status === 400) {
-        const byCode: Record<string, HTMLElement> = { name, message, consent }
-        const fields = errors.map((c) => byCode[c]).filter((el): el is HTMLElement => !!el)
+        const byCode: Record<string, [HTMLElement, string]> = {
+          name: [name, s.missing],
+          message: [message, s.missing],
+          'message-long': [message, s.tooLong],
+          consent: [consent, s.missing],
+        }
+        const fields = errors.map((c) => byCode[c]).filter((x): x is [HTMLElement, string] => !!x)
         if (fields.length) {
-          for (const el of fields) mark(el, s.missing)
-          fields[0]!.focus()
+          for (const [el, text] of fields) mark(el, text)
+          fields[0]![0].focus()
           return
         }
       }

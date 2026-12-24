@@ -68,11 +68,12 @@ describe('photo URLs', () => {
     }
   })
 
-  it('a post with a disallowed photo makes the whole list fall back to none', async () => {
+  // Deliberate change (final review, finding 4): a bad post is dropped alone, not the whole list.
+  it('a post with a disallowed photo is dropped and the others are kept', async () => {
     const log = vi.spyOn(console, 'warn').mockImplementation(() => {})
     const bad = { ...post, photoUrl: 'javascript:alert(1)' }
     const f = vi.fn(async () => new Response(JSON.stringify([post, bad]), { status: 200 })) as unknown as typeof fetch
-    expect(await loadBuiltInPosts(f, { NOTES_BUILD_FETCH: '1' })).toEqual([])
+    expect(await loadBuiltInPosts(f, { NOTES_BUILD_FETCH: '1' })).toEqual([post])
     const good = { ...post, photoUrl: `${NOTES_API}/photo/abc` }
     const g = vi.fn(async () => new Response(JSON.stringify([good]), { status: 200 })) as unknown as typeof fetch
     expect(await loadBuiltInPosts(g, { NOTES_BUILD_FETCH: '1' })).toEqual([good])
@@ -92,10 +93,22 @@ describe('parsePosts', () => {
     expect(parsePosts([post])).toEqual([post])
     expect(parsePosts([])).toEqual([])
   })
-  it('returns null for anything else', () => {
+  it('returns null when the top level is not a list', () => {
     expect(parsePosts({ a: 1 })).toBeNull()
     expect(parsePosts(null)).toBeNull()
-    expect(parsePosts([post, { ...post, photoUrl: 'javascript:alert(1)' }])).toBeNull()
-    expect(parsePosts([{ ...post, lang: 'fr' }])).toBeNull()
+  })
+  // Deliberate change (final review, finding 4): this used to be all-or-nothing.
+  it('drops a malformed post on its own, keeps the rest, and warns with the count', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const other = { ...post, id: 'other' }
+    expect(parsePosts([post, { ...post, photoUrl: 'javascript:alert(1)' }, other])).toEqual([post, other])
+    expect(warn).toHaveBeenCalledWith('notes: dropped 1 malformed post from the list')
+    warn.mockClear()
+    expect(parsePosts([{ ...post, lang: 'fr' }, 5, null])).toEqual([])
+    expect(warn).toHaveBeenCalledWith('notes: dropped 3 malformed posts from the list')
+    warn.mockClear()
+    parsePosts([post])
+    expect(warn).not.toHaveBeenCalled()
+    warn.mockRestore()
   })
 })

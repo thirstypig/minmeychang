@@ -11,13 +11,26 @@ import {
   type Auth,
   type ReviewDeps,
 } from './review'
-import { signLink } from './sign'
+import { ADMIN_TTL_DAYS, signLink } from './sign'
 import { d1Store } from './store'
 import type { Env, Post, ScheduledLike } from './types'
 
-function parseKeys(env: Env): Record<string, string> {
-  const parsed: unknown = JSON.parse(env.HMAC_KEYS)
+/** Parses the HMAC_KEYS secret. Every error message is fixed text: V8's JSON.parse error quotes the start
+ *  of its input, and the catch-all below logs messages, so the secret must never reach one. */
+export function parseKeys(env: Pick<Env, 'HMAC_KEYS'>): Record<string, string> {
+  let parsed: unknown
+  try {
+    parsed = JSON.parse(env.HMAC_KEYS)
+  } catch {
+    throw new Error('HMAC_KEYS is not valid JSON')
+  }
   if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('HMAC_KEYS must be a JSON object')
+  const entries = Object.entries(parsed as Record<string, unknown>)
+  if (entries.length === 0) throw new Error('HMAC_KEYS must not be empty')
+  for (const [version, secret] of entries) {
+    if (!/^\d+$/.test(version)) throw new Error('HMAC_KEYS versions must be whole numbers')
+    if (typeof secret !== 'string' || secret === '') throw new Error('HMAC_KEYS secrets must be non-empty strings')
+  }
   return parsed as Record<string, string>
 }
 
@@ -55,7 +68,7 @@ export function makeDeps(env: Env, keys: Record<string, string>): Deps & ReviewD
       const t = await signLink('review', post.id, keys, now())
       const reviewUrl = `${base}/review/${post.id}?t=${t}`
       const photoUrl = post.photoKey ? `${base}/review/${post.id}/photo?t=${t}` : null
-      const adminUrl = `${base}/admin?t=${await signLink('admin', 'all', keys, now())}`
+      const adminUrl = `${base}/admin?t=${await signLink('admin', 'all', keys, now(), ADMIN_TTL_DAYS)}`
       const { subject, text } = buildNotification(post, reviewUrl, photoUrl, adminUrl)
       await env.EMAIL.send({
         from: env.NOTIFY_FROM,

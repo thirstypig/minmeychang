@@ -26,6 +26,9 @@ function newestVersion(keys: Record<string, string>): string {
   return versions.sort((a, b) => Number(b) - Number(a))[0]
 }
 
+/** Admin links ride in new-post emails only, so they must outlast a quiet stretch with no posts. */
+export const ADMIN_TTL_DAYS = 365
+
 export async function signLink(
   action: 'review' | 'admin',
   id: string,

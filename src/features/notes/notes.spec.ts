@@ -247,6 +247,29 @@ test.describe('the page script (English)', () => {
     await expect(page.locator('[data-notes-empty]')).toHaveCount(0)
   })
 
+  test('a refreshed photo opens larger in a new tab through a link around the image', async ({ page }) => {
+    await mockNotes(page, { posts: [mk({ id: 'b', name: 'Bao', photoUrl: `${API}/photo/b` })] })
+    await page.goto(pagePath('en', 'notes'))
+    const link = page.locator('[data-notes-list] a.note-photo-link')
+    await expect(link).toHaveAttribute('href', `${API}/photo/b`)
+    await expect(link).toHaveAttribute('target', '_blank')
+    await expect(link).toHaveAttribute('rel', 'noopener noreferrer')
+    await expect(link.locator('img.note-photo')).toHaveAttribute('alt', "Bao's photo")
+    await expect(link.getByRole('img', { name: "Bao's photo" })).toBeVisible()
+  })
+
+  test('one malformed post is dropped and the others still show', async ({ page }) => {
+    const warnings: string[] = []
+    page.on('console', (m) => m.type() === 'warning' && warnings.push(m.text()))
+    await mockNotes(page, {
+      posts: [mk({ id: 'good', name: 'Good' }), { id: 'bad', photoUrl: 'javascript:alert(1)' }],
+    })
+    await page.goto(pagePath('en', 'notes'))
+    await expect(page.locator('[data-notes-list] article')).toHaveCount(1)
+    await expect(page.locator('[data-notes-list] article')).toHaveAttribute('data-note', 'good')
+    await expect.poll(() => warnings.some((w) => /dropped 1 malformed post/.test(w))).toBe(true)
+  })
+
   test('refreshed posts render markup as text', async ({ page }) => {
     const evil = '<script>window.__pwn=1</script><img src=x onerror="window.__pwn=2">'
     await mockNotes(page, { posts: [mk({ name: '<b>Eve</b>', relation: '<i>x</i>', message: evil })] })
@@ -376,6 +399,33 @@ test.describe('the page script (English)', () => {
     expect(posted).toHaveLength(0)
   })
 
+  test('a removal request needs no consent box, and a normal note still does', async ({ page }) => {
+    const { posted } = await mockNotes(page)
+    await page.goto(pagePath('en', 'notes'))
+    await fillForm(page, { consent: false })
+    await send(page).click()
+    await expect(page.locator('#notes-consent')).toHaveAttribute('aria-invalid', 'true')
+    expect(posted).toHaveLength(0)
+    await page.locator('#notes-removal').check()
+    await send(page).click()
+    await expect.poll(() => posted.length).toBe(1)
+    expect(raw(posted[0]!)).toMatch(/name="removal"\r\n\r\nyes\r\n/)
+    expect(raw(posted[0]!)).not.toContain('name="consent"')
+    await expect(page.locator('[data-notes-status]')).toHaveText(tr('en', 'notesThanks'))
+  })
+
+  test('a too-long note from the server shows the too-long message, not the generic one', async ({ page }) => {
+    await mockNotes(page, { postStatus: 400, postBody: { ok: false, errors: ['message-long'] } })
+    await page.goto(pagePath('en', 'notes'))
+    await fillForm(page)
+    await send(page).click()
+    const message = page.locator('#notes-message')
+    await expect(message).toHaveAttribute('aria-invalid', 'true')
+    const msgId = await message.getAttribute('aria-describedby')
+    await expect(page.locator(`[id="${msgId}"]`)).toHaveText(tr('en', 'notesTooLong'))
+    await expect(message).toBeFocused()
+  })
+
   test('an undecodable photo is refused and nothing is sent', async ({ page }) => {
     const { posted } = await mockNotes(page)
     await page.goto(pagePath('en', 'notes'))
@@ -481,6 +531,17 @@ test.describe('the page script (English)', () => {
     await page.waitForLoadState('networkidle')
     expect(toGoogle.filter((s) => s.includes(secret))).toEqual([])
   })
+})
+
+test('zh-hant notes: the too-long message is Chinese', async ({ page }) => {
+  await mockNotes(page, { postStatus: 400, postBody: { ok: false, errors: ['message-long'] } })
+  await page.goto(pagePath('zh-hant', 'notes'))
+  await page.locator('#notes-name').fill('小明')
+  await page.locator('#notes-message').fill('謝謝')
+  await page.locator('#notes-consent').check()
+  await expect(page.locator('input[name="cf-turnstile-response"]')).toHaveCount(1)
+  await page.locator('.notes-send').click()
+  await expect(page.locator('[data-error-for="notes-message"]')).toHaveText(tr('zh-hant', 'notesTooLong'))
 })
 
 test('zh-hant notes: refreshed dates and photo alt are localized, and missing-field text is Chinese', async ({ page }) => {

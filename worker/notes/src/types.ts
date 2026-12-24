@@ -10,7 +10,8 @@ export type Post = {
   photoKey: string | null
   status: PostStatus
   removalRequest: boolean
-  ipHash: string
+  /** Cleared (null) once the post is decided; only pending posts need it, for the rate limit. */
+  ipHash: string | null
   decidedAt: string | null
 }
 

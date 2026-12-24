@@ -28,6 +28,7 @@ export function memoryStore(seed: Post[] = []): PostStore & { all(): Post[] } {
       if (p) {
         p.status = s
         p.decidedAt = at
+        p.ipHash = null
       }
     },
     async deleteRow(id) {

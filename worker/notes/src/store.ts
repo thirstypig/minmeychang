@@ -8,6 +8,7 @@ export interface PostStore {
   listApproved(): Promise<Post[]>
   /** Posts with one status (including removal requests), newest first. For the admin page. */
   listByStatus(s: PostStatus): Promise<Post[]>
+  /** Records the decision and clears the stored IP hash: it is kept only while a post is pending. */
   setStatus(id: string, s: PostStatus, at: string): Promise<void>
   deleteRow(id: string): Promise<void>
   /** Rejected/removed posts decided before `iso`. The caller deletes the R2 object first, then the row. */
@@ -24,7 +25,7 @@ type Row = {
   photo_key: string | null
   status: PostStatus
   removal_request: number
-  ip_hash: string
+  ip_hash: string | null
   decided_at: string | null
 }
 
@@ -68,7 +69,7 @@ export function d1Store(db: D1Like): PostStore {
       return results.map(fromRow)
     },
     async setStatus(id, s, at) {
-      await db.prepare('UPDATE posts SET status = ?, decided_at = ? WHERE id = ?').bind(s, at, id).run()
+      await db.prepare('UPDATE posts SET status = ?, decided_at = ?, ip_hash = NULL WHERE id = ?').bind(s, at, id).run()
     },
     async deleteRow(id) {
       await db.prepare('DELETE FROM posts WHERE id = ?').bind(id).run()

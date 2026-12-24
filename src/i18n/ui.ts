@@ -96,6 +96,7 @@ export const ui = {
     notesError: 'Your note could not be sent. Please try again in a moment.',
     notesPhotoRefused: "This photo can't be used. Please choose another one.",
     notesMissing: 'Please fill in this part.',
+    notesTooLong: 'Your note is too long. Please shorten it.',
     notesPrivacy:
       "We keep your name, note and photo only to show them here. Only the family sees them before they're posted. To remove a note, send one with the removal box ticked.",
     notesHomeLink: 'Notes from friends: write a note to Min Mey',
@@ -279,6 +280,7 @@ export const ui = {
     notesError: '留言未能送出，請稍後再試。',
     notesPhotoRefused: '照片無法使用，請改選另一張。',
     notesMissing: '請填寫這一欄。',
+    notesTooLong: '留言太長了，請刪減一些。',
     notesPrivacy:
       '您的名字、留言與照片只用於刊登在本網站，刊登前只有家人會看到。若要刪除留言，請勾選刪除選項後送出。',
     notesHomeLink: '親友的話：寫幾句話給張校長',

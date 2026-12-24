@@ -8,7 +8,7 @@ CREATE TABLE IF NOT EXISTS posts (
   photo_key TEXT,
   status TEXT NOT NULL DEFAULT 'pending',
   removal_request INTEGER NOT NULL DEFAULT 0,
-  ip_hash TEXT NOT NULL,
+  ip_hash TEXT,
   decided_at TEXT
 );
 CREATE INDEX IF NOT EXISTS posts_status_created ON posts (status, created);

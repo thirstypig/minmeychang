@@ -25,7 +25,21 @@ Set each with `npx wrangler secret put NAME`.
 
 ## Rotating HMAC keys
 
-Add a new, higher version to `HMAC_KEYS` (`{"1":"old","2":"new"}`): new links are signed with 2, old links still work. To kill all old links, remove the old version. Links expire after 30 days either way.
+Add a new, higher version to `HMAC_KEYS` (`{"1":"old","2":"new"}`): new links are signed with 2, old links still work. To kill all old links, remove the old version. Review links expire after 30 days and admin links after 365, either way.
+
+## Getting a fresh admin link
+
+Admin links arrive only in new-post emails and last 365 days. If yours has lapsed and no post has arrived, mint one locally from the key, which is read from the environment and never written anywhere:
+
+```
+HMAC_KEYS='{"1":"<your key>"}' node worker/notes/scripts/admin-link.mjs
+```
+
+It prints `https://notes-api.alephco.io/admin?t=...`. Keep the key out of shell history if you can (for example `read -s HMAC_KEYS; export HMAC_KEYS`).
+
+## Privacy
+
+A post's IP hash is kept only while it is pending (it drives the rate limit) and is cleared the moment the post is approved, rejected or removed. Pending posts are never auto-deleted.
 
 ## Cleanup
 

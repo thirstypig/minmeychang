@@ -49,11 +49,16 @@ function isPost(p: unknown): p is PublicPost {
   )
 }
 
-/** The posts from a `GET /posts` body, or null when the body is not a list of
- *  well-formed posts (any bad photo URL rejects the whole list). Used at build
- *  time and by the browser script's refresh. */
+/** The well-formed posts from a `GET /posts` body, or null when the body is not
+ *  a list at all. A malformed post is dropped on its own (and counted in a
+ *  warning), so one bad post never hides the others. Used at build time and by
+ *  the browser script's refresh. */
 export function parsePosts(json: unknown): PublicPost[] | null {
-  return Array.isArray(json) && json.every(isPost) ? json : null
+  if (!Array.isArray(json)) return null
+  const posts = json.filter(isPost)
+  const dropped = json.length - posts.length
+  if (dropped > 0) console.warn(`notes: dropped ${dropped} malformed post${dropped === 1 ? '' : 's'} from the list`)
+  return posts
 }
 
 /** Approved posts, fetched once while the site builds, so the page is complete

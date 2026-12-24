@@ -39,3 +39,11 @@ describe('dispatchDeploy', () => {
     expect(await dispatchDeploy((async () => { throw new Error('net') }) as typeof fetch, 't')).toEqual({ ok: false, status: 0 })
   })
 })
+
+describe('memory store setStatus', () => {
+  it('clears ipHash like the D1 store does', async () => {
+    const store = memoryStore([{ ...old('a', null), status: 'pending', decidedAt: null }])
+    await store.setStatus('a', 'approved', '2026-12-24T00:00:00.000Z')
+    expect((await store.get('a'))?.ipHash).toBeNull()
+  })
+})

@@ -34,13 +34,15 @@ const posts: PublicPost[] = await loadBuiltInPosts()
             </p>
             <p class="note-message">{post.message}</p>
             {post.photoUrl && (
-              <img
-                class="note-photo"
-                src={post.photoUrl}
-                alt={`${post.name}${t('notesPhotoAlt')}`}
-                loading="lazy"
-                referrerpolicy="no-referrer"
-              />
+              <a class="note-photo-link" href={post.photoUrl} target="_blank" rel="noopener noreferrer">
+                <img
+                  class="note-photo"
+                  src={post.photoUrl}
+                  alt={`${post.name}${t('notesPhotoAlt')}`}
+                  loading="lazy"
+                  referrerpolicy="no-referrer"
+                />
+              </a>
             )}
           </article>
         ))
@@ -60,6 +62,7 @@ const posts: PublicPost[] = await loadBuiltInPosts()
   data-error={t('notesError')}
   data-photo-refused={t('notesPhotoRefused')}
   data-missing={t('notesMissing')}
+  data-too-long={t('notesTooLong')}
   data-photo-alt={t('notesPhotoAlt')}
 >
   <h2 class="text-2xl" style="color: var(--brand)">{t('notesFormHeading')}</h2>

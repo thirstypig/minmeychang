@@ -13,6 +13,9 @@
 // URL sources are exempt: a press article cited as a source may legitimately be
 // linked from the Press page, and a public URL publishes nothing new.
 //
+// The content of `[data-notes-list]` (approved visitor notes, built in at deploy) is skipped: a visitor
+// may quote a sentence that is also a note, and that is not a leak. Only that element, never a whole page.
+//
 // Matching is by sentence, not by the whole note, so a note that escapes only in
 // part (a truncated tooltip, one line in JSON-LD) is still caught. The built HTML
 // is entity-decoded and whitespace-collapsed first; without that, an apostrophe
@@ -25,6 +28,7 @@ import { existsSync, readdirSync, readFileSync, statSync, writeFileSync, rmSync 
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { pathToFileURL } from 'node:url'
+import { stripNotesList } from './strip-notes-list.mjs'
 
 const DIST = 'dist'
 const DATA_FILES = [
@@ -113,7 +117,7 @@ for (const file of DATA_FILES) {
   if (file === 'src/data/facts.ts') facts = mod.confirmedFacts ?? []
 }
 
-const pages = findHtml(DIST).map((path) => ({ path, text: normalize(decode(readFileSync(path, 'utf8'))) }))
+const pages = findHtml(DIST).map((path) => ({ path, text: normalize(decode(stripNotesList(readFileSync(path, 'utf8')))) }))
 
 // Positive control: a fact's rendered English must be found by this same reader.
 const control = facts.find((f) => f.id === 'sheng-chang-mayor')

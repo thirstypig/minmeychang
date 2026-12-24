@@ -80,6 +80,13 @@ describe('d1Store against schema.sql', () => {
     expect(ids).toEqual(['l-new', 'l-old'])
   })
 
+  it('setStatus clears the stored IP hash', async () => {
+    await store.insertIfUnderLimit(post({ id: 'ip-clear', ipHash: 'to-clear' }), '0', 100)
+    expect((await store.get('ip-clear'))?.ipHash).toBe('to-clear')
+    await store.setStatus('ip-clear', 'rejected', '2026-12-10T00:00:00.000Z')
+    expect((await store.get('ip-clear'))?.ipHash).toBeNull()
+  })
+
   it('setStatus updates status and decidedAt', async () => {
     await store.insertIfUnderLimit(post({ id: 's1', ipHash: 'st' }), '0', 100)
     await store.setStatus('s1', 'approved', '2026-12-10T00:00:00.000Z')

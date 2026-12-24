@@ -996,7 +996,8 @@ details[open] > .talk-summary-toggle::before { content: '▾'; }
   overflow-wrap: anywhere;
   line-height: 1.7;
 }
-.note-photo { margin-top: 0.75rem; max-width: 100%; height: auto; border-radius: 4px; }
+.note-photo-link { display: inline-block; max-width: 100%; margin-top: 0.75rem; }
+.note-photo { display: block; margin-top: 0; max-width: 100%; height: auto; border-radius: 4px; }
 .notes-empty { color: var(--text-soft); }
 .notes-field { margin-top: 1.25rem; }
 .notes-field label,

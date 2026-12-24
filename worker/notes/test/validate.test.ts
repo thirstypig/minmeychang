@@ -17,7 +17,26 @@ describe('validatePost', () => {
     expect(errorsOf({ ...good, relation: 'a'.repeat(81) })).toContain('relation')
   })
   it('rejects a 1,501-character note', () => {
-    expect(errorsOf({ ...good, message: 'a'.repeat(1501) })).toContain('message')
+    expect(errorsOf({ ...good, message: 'a'.repeat(1501) })).toContain('message-long')
+  })
+  it('counts a CRLF line break as one character, as the browser does', () => {
+    const fits = 'a\r\n'.repeat(700) + 'b'.repeat(100) // 1,500 characters in the browser, 2,200 raw
+    const ok = validatePost({ ...good, message: fits }, null)
+    expect(ok.ok).toBe(true)
+    expect(ok.ok && ok.value.message).toHaveLength(1500)
+    expect(ok.ok && ok.value.message).not.toContain('\r')
+    expect(errorsOf({ ...good, message: 'a\r\n'.repeat(700) + 'b'.repeat(101) })).toContain('message-long')
+  })
+  it('turns a lone CR into a newline and normalizes name and relation too', () => {
+    const r = validatePost({ ...good, name: 'A\rB', relation: 'x\r\ny', message: 'm\rn' }, null)
+    expect(r.ok && [r.value.name, r.value.relation, r.value.message]).toEqual(['A\nB', 'x\ny', 'm\nn'])
+  })
+  it('an empty message is message, not message-long', () => {
+    expect(errorsOf({ ...good, message: '  ' })).toEqual(['message'])
+  })
+  it('a removal request needs no consent; a normal note still does', () => {
+    expect(errorsOf({ ...good, consent: '', removal: 'yes' })).toEqual([])
+    expect(errorsOf({ ...good, consent: '' })).toContain('consent')
   })
   it('accepts exactly the limits', () => {
     const r = validatePost(
