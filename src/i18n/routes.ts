@@ -37,8 +37,8 @@ export type Route = {
   descKey: UiKey
   /** Home is the hub; it is not part of the previous/next reading order. */
   inReadingOrder: boolean
-  /** Absent means shown. False keeps the page out of the phone menu, which is
-   *  pinned at nine buttons; it is linked from home and the footer instead. */
+  /** Absent means shown. False keeps the page out of the phone menu (ten
+   *  buttons in two rows on a 375px phone, pinned by top-nav.spec.ts). */
   inMenu?: boolean
 }
 
@@ -130,7 +130,6 @@ export const routes: Route[] = [
     labelKey: 'notesTitle',
     navLabelKey: 'navNotes',
     inReadingOrder: false,
-    inMenu: false,
   },
 ]
 

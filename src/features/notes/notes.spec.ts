@@ -58,10 +58,14 @@ for (const locale of locales) {
     }
   })
 
-  test(`${locale}: the top menu still has nine page buttons`, async ({ page }) => {
+  // James, 2026-12-26: Notes joined the top menu (ten buttons), labeled with the short nav label.
+  test(`${locale}: the top menu has ten page buttons, one of them Notes`, async ({ page }) => {
     await page.goto(pagePath(locale, 'notes'))
-    await expect(page.locator('.nav-grid [data-nav-page]')).toHaveCount(9)
-    await expect(page.locator('.nav-grid a[href*="notes"]')).toHaveCount(0)
+    await expect(page.locator('.nav-grid [data-nav-page]')).toHaveCount(10)
+    const btn = page.locator('.nav-grid a[href*="notes"]')
+    await expect(btn).toHaveCount(1)
+    await expect(btn).toHaveText(tr(locale, 'navNotes'))
+    await expect(btn).toHaveAttribute('aria-current', 'page')
   })
 }
 
