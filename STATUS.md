@@ -1,6 +1,6 @@
 # STATUS — minmeychang
 Last updated: 2026-12-24
-TL;DR: The family's bilingual site for Min Mey Chang is live with ten pages, a one-row phone top bar, her socials in every footer and Google Analytics. The Talks page now has a short bilingual summary under each of her seven talks, with timestamp links into the video, all approved by James. Nothing waiting on James.
+TL;DR: The family's bilingual site for Min Mey Chang is live with ten pages, a one-row phone top bar, her socials in every footer and Google Analytics, and Talks summaries. A new "Notes from friends" (親友的話) page, where friends and former students leave a line and an optional photo that appear only after James approves them (the family can reply under a note), is built and tested on branch `notes-page` but not live: it waits on the pull request and on deploying its comment server. Two things need James (below).
 
 ## What it is
 A static bilingual (English / Traditional Chinese) site honoring Min Mey Chang, an educator, community leader and cultural advocate in Arcadia, California, published by her family.
@@ -53,6 +53,7 @@ A static bilingual (English / Traditional Chinese) site honoring Min Mey Chang, 
 - 2026-11-23: Arcadia Chinese School and Hsi Lai Temple & Buddha's Light pages split out of the archive; four more photos moved to the School page; one photo shown on two pages (`alsoShownOn`). Old links redirect.
 
 ## In progress
+- Notes from friends (親友的話) page with moderated comments: built on branch `notes-page`, PR pending; not live until the comment server is deployed. Nothing a visitor sends shows until James approves it. Visitors give a name, no login and no email; the family can post one reply per note ("Reply from the family" / 家人的回覆).
 - `docs/setup-plan.md`: testing plan and module-isolation pilot done; the rest of the feature-folder migration waits until a page is reworked.
 
 ## Open issues / blockers
@@ -60,7 +61,7 @@ A static bilingual (English / Traditional Chinese) site honoring Min Mey Chang, 
 - She is hard to find in web search. The Arcadia Public Library's newspaper index is the richest remaining source, and only a real browser can read it.
 
 ## Next up
-1. A memories page: friends and former students send a line and a photo, the family approves each before it appears. Needs a form service and James's privacy call.
+1. Ship the Notes page (built; see In progress). Then check how it reads once real notes arrive.
 2. Google Search Console (which searches find her) and a printable one-page version of her story for gatherings.
 3. Check how shared links look in LINE and WeChat (title, photo), since most real visitors so far arrive from messaging apps.
 4. A native speaker's read of the Chinese copy (declined for now by James, 2026-11-23).
@@ -84,4 +85,5 @@ A static bilingual (English / Traditional Chinese) site honoring Min Mey Chang, 
 - 2026-09-12: `PORTS.md` retired; `MASTER-PORTS.md` no longer published. Why: the port registry names private projects, and this repo is public (`.gitignore`).
 
 ## Needs Jimmy
-- Nothing waiting.
+- OK to deploy the comment server for the Notes page (a Cloudflare Worker at notes-api.alephco.io). The Notes page must not go live before it, or visitors would see a form that fails.
+- Create a fine-grained GitHub token for this repo with Actions read/write. It is used only as a Worker secret, to rebuild the site when a note is approved or removed.

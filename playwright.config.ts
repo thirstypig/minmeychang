@@ -17,6 +17,10 @@ export default defineConfig({
   use: {
     baseURL: `http://localhost:${PORT}`,
     trace: 'retain-on-failure',
+    // No test may reach the real internet (the notes API, Turnstile, Google): everything except the local
+    // preview goes to a dead proxy and fails fast. A test that needs an outside host mocks it with
+    // page.route(), which is answered before the proxy is consulted. See tests/e2e/no-external-network.spec.ts.
+    proxy: { server: 'http://127.0.0.1:9', bypass: 'localhost,127.0.0.1' },
   },
   // WebKit is Safari's engine: many of her readers use iPhones and iPads.
   projects: [

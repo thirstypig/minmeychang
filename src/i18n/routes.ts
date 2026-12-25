@@ -22,6 +22,7 @@ export type RouteId =
   | 'temple'
   | 'calligraphy'
   | 'numerology'
+  | 'notes'
 
 export type Route = {
   id: RouteId
@@ -36,6 +37,9 @@ export type Route = {
   descKey: UiKey
   /** Home is the hub; it is not part of the previous/next reading order. */
   inReadingOrder: boolean
+  /** Absent means shown. False keeps the page out of the phone menu, which is
+   *  pinned at nine buttons; it is linked from home and the footer instead. */
+  inMenu?: boolean
 }
 
 export const routes: Route[] = [
@@ -118,6 +122,15 @@ export const routes: Route[] = [
     labelKey: 'archiveTitle',
     navLabelKey: 'navArchive',
     inReadingOrder: true,
+  },
+  {
+    id: 'notes',
+    descKey: 'descNotes',
+    segment: '/notes',
+    labelKey: 'notesTitle',
+    navLabelKey: 'navNotes',
+    inReadingOrder: false,
+    inMenu: false,
   },
 ]
 

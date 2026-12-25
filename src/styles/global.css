@@ -981,3 +981,74 @@ details[open] > .talk-summary-toggle::before { content: '▾'; }
   text-underline-offset: 3px;
   font-weight: 600;
 }
+
+/* Notes from friends (features/notes). Visitor text keeps its line breaks
+   and wraps anywhere, so one long pasted link cannot widen the page at 320px. */
+.note {
+  padding: 1.25rem 0;
+  border-top: 1px solid var(--rule);
+}
+.note-name { font-size: 1.25rem; color: var(--text-strong); overflow-wrap: anywhere; }
+.note-meta { margin-top: 0.15rem; color: var(--text-soft); overflow-wrap: anywhere; }
+.note-message {
+  margin-top: 0.75rem;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  line-height: 1.7;
+}
+.note-reply {
+  margin-top: 0.9rem;
+  padding: 0.6rem 0.9rem;
+  border-inline-start: 3px solid var(--rule);
+}
+.note-reply-label { color: var(--text-soft); overflow-wrap: anywhere; }
+.note-reply-message {
+  margin-top: 0.3rem;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  line-height: 1.7;
+}
+.note-photo-link { display: inline-block; max-width: 100%; margin-top: 0.75rem; }
+.note-photo { display: block; margin-top: 0; max-width: 100%; height: auto; border-radius: 4px; }
+.notes-empty { color: var(--text-soft); }
+.notes-field { margin-top: 1.25rem; }
+.notes-field label,
+.notes-check label { display: block; margin-bottom: 0.35rem; color: var(--text-strong); }
+.notes-field input[type='text'],
+.notes-field textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.5rem 0.65rem;
+  font: inherit;
+  color: var(--text-strong);
+  background: var(--surface);
+  border: 1px solid var(--control-rule);
+  border-radius: 4px;
+}
+.notes-field input[type='file'] { max-width: 100%; font: inherit; }
+.notes-check { display: flex; align-items: flex-start; gap: 0.6rem; margin-top: 1rem; }
+.notes-check input { flex: none; width: 1.4rem; height: 1.4rem; margin-top: 0.2rem; }
+.notes-check label { margin-bottom: 0; }
+/* Visually hidden, still in the page for bots. */
+.notes-trap {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.notes-status { margin-top: 1rem; min-height: 1.5em; color: var(--text-strong); }
+.notes-send {
+  margin-top: 0.5rem;
+  min-height: 44px;
+  padding: 0.5rem 1.75rem;
+  font: inherit;
+  cursor: pointer;
+  color: var(--brand);
+  background: transparent;
+  border: 1px solid var(--control-rule);
+  border-radius: 4px;
+}
+.notes-privacy { margin-top: 1.5rem; font-size: 0.95rem; color: var(--text-soft); }
+.notes-error { display: block; margin-top: 0.3rem; color: var(--text-strong); font-weight: 600; }
+.notes-form [aria-invalid='true'] { border-color: var(--text-strong); outline: 2px solid var(--text-strong); }

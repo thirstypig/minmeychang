@@ -9,7 +9,7 @@ import {
   alternatePath,
   reviewed,
 } from '../i18n/ui'
-import { type RouteId } from '../i18n/routes'
+import { type RouteId, routePath } from '../i18n/routes'
 import { spouse, children, grandchildren } from '../data/family'
 import NameSeal from '../components/NameSeal.astro'
 import Analytics from '../components/Analytics.astro'
@@ -247,6 +247,19 @@ const indexable = allowIndexing && reviewed[locale] && !hidden
             </p>
           )
         }
+
+        {/* Notes from friends (2026-12-24): off the nine-button phone menu, so
+            every page reaches it from here and from the home page. */}
+        <p class="mt-4 no-print">
+          <a
+            href={routePath(locale, 'notes')}
+            data-notes-link
+            class="tap-target underline underline-offset-4"
+            style="color: var(--brand)"
+          >
+            {t('notesTitle')}
+          </a>
+        </p>
 
         {/* Her own accounts (James, 2026-12-07), moved here from the bottom
             of the Archive so every page carries them. rel="me" tells search

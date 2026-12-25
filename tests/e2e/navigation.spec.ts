@@ -11,10 +11,12 @@ for (const locale of locales) {
       await page.goto(pagePath(locale, route.id))
       // The top bar's page links: her name (home, since 2026-12-07) plus the grid.
       const links = page.locator('[data-nav-page]')
-      await expect(links).toHaveCount(routes.length)
+      // Pages with inMenu: false (notes) are off the menu: no button, none current.
+      const inMenu = route.inMenu !== false
+      await expect(links).toHaveCount(routes.filter((r) => r.inMenu !== false).length)
       const current = page.locator('[data-nav-page][aria-current="page"]')
-      await expect(current).toHaveCount(1)
-      expect(norm((await current.getAttribute('href'))!)).toBe(norm(pagePath(locale, route.id)))
+      await expect(current).toHaveCount(inMenu ? 1 : 0)
+      if (inMenu) expect(norm((await current.getAttribute('href'))!)).toBe(norm(pagePath(locale, route.id)))
     }
   })
 

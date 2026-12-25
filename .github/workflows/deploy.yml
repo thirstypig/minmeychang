@@ -56,6 +56,9 @@ jobs:
           # Opened to search engines 2026-08-05 at the owner's direction.
           # Set to 'false' to pull the site back out of the index.
           ALLOW_INDEXING: 'true'
+          # No NOTES_BUILD_FETCH here on purpose: the e2e suite below tests this
+          # build, and its notes specs, large-text and contrast runs expect the
+          # empty notes page. Live visitor posts would fail them at random.
         run: npm run build
 
       # Browser tests (tests/e2e) against the built dist/, as ci.yml runs them on
@@ -75,6 +78,16 @@ jobs:
           name: playwright-report
           path: playwright-report/
           retention-days: 7
+
+      # The build that ships: the same site, rebuilt with the approved notes
+      # fetched once (feature: notes). A failed fetch builds with none and logs
+      # why; it never fails the deploy. Overwrites dist/ just before the upload.
+      - name: Production build (with approved notes)
+        env:
+          SITE_URL: https://minmeychang.com
+          ALLOW_INDEXING: 'true'
+          NOTES_BUILD_FETCH: '1'
+        run: npm run build
 
       - uses: actions/upload-pages-artifact@v3
         with:

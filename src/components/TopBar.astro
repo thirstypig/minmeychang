@@ -112,7 +112,7 @@ const sealLabel =
 
     <ul class="nav-grid list-none p-0">
       {
-        routes.filter((route) => route.id !== 'home').map((route) => (
+        routes.filter((route) => route.id !== 'home' && route.inMenu !== false).map((route) => (
           <li>
             <a
               href={routePath(locale, route.id)}
