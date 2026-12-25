@@ -13,14 +13,14 @@ import { setTextScale } from './helpers'
 
 const LOCALES = [
   // dark / light: the footer toggle names what tapping does (James, 2026-12-07).
-  { tag: 'en', P: '', home: 'Home', homeName: 'Min Mey Chang: Home', share: 'Share', dark: 'Switch to dark mode', light: 'Switch to light mode', smaller: 'A−', larger: 'A+', husband: 'Her husband: ' },
-  { tag: 'zh', P: '/zh-hant', home: '首頁', homeName: '張馬敏妹：首頁', share: '分享', dark: '切換為深色模式', light: '切換為淺色模式', smaller: '字小', larger: '字大', husband: '夫婿：' },
+  { tag: 'en', P: '', home: 'Home', homeName: 'Min Mey Chang: Home', share: 'Share', dark: 'Switch to dark mode', light: 'Switch to light mode', smaller: 'A−', larger: 'A+', husband: 'Her husband: ', notes: 'Notes' },
+  { tag: 'zh', P: '/zh-hant', home: '首頁', homeName: '張馬敏妹：首頁', share: '分享', dark: '切換為深色模式', light: '切換為淺色模式', smaller: '字小', larger: '字大', husband: '夫婿：', notes: '留言' },
 ] as const
 
 const navHeight = (page: import('@playwright/test').Page) =>
   page.locator('nav').first().evaluate((n) => Math.round(n.getBoundingClientRect().height))
 
-for (const { tag, P, home, homeName, share, dark, light, smaller, larger, husband } of LOCALES) {
+for (const { tag, P, home, homeName, share, dark, light, smaller, larger, husband, notes } of LOCALES) {
   test.describe(tag, () => {
     test('the top bar is short enough to show the page title on the first screen', async ({ page }) => {
       await page.setViewportSize({ width: 375, height: 700 })
@@ -68,7 +68,7 @@ for (const { tag, P, home, homeName, share, dark, light, smaller, larger, husban
       await page.goto(P + '/story/')
       await setTextScale(page, 1.6)
       const links = page.locator('[data-nav-page]')
-      await expect(links).toHaveCount(10)
+      await expect(links).toHaveCount(11)
       for (const box of await links.evaluateAll((as) => as.map((a) => a.getBoundingClientRect().toJSON()))) {
         expect(box.width).toBeGreaterThan(0)
         expect(box.left).toBeGreaterThanOrEqual(0)
@@ -90,11 +90,21 @@ for (const { tag, P, home, homeName, share, dark, light, smaller, larger, husban
       expect(box.height).toBeGreaterThanOrEqual(44)
       await expect(seal).not.toHaveAttribute('aria-current', 'page')
 
-      await expect(page.locator('.nav-grid a')).toHaveCount(9)
+      await expect(page.locator('.nav-grid a')).toHaveCount(10)
       await expect(page.locator('.nav-grid a', { hasText: new RegExp(`^${home}$`) })).toHaveCount(0)
 
       await page.goto(P ? P + '/' : '/')
       await expect(page.locator('nav a.top-bar-seal')).toHaveAttribute('aria-current', 'page')
+    })
+
+    // James, 2026-12-26: Notes from friends gets its own button, labeled Notes / 留言.
+    test('the Notes button is in the menu, labeled in this language, and marked current on the notes page', async ({ page }) => {
+      await page.goto(P + '/story/')
+      const btn = page.locator('.nav-grid a', { hasText: new RegExp(`^${notes}$`) })
+      await expect(btn).toHaveCount(1)
+      expect(new URL(await btn.evaluate((a) => (a as HTMLAnchorElement).href)).pathname.replace(/\/$/, '')).toBe(P + '/notes')
+      await btn.click()
+      await expect(page.locator('.nav-grid a[aria-current="page"]')).toHaveText(notes)
     })
 
     test('the page buttons fit two rows on common phones', async ({ page }) => {
