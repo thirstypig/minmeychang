@@ -10,7 +10,7 @@ crons = ["0 9 * * *"]
 [[d1_databases]]
 binding = "DB"
 database_name = "minmeychang-notes"
-database_id = "REPLACE_WITH_ID_FROM_wrangler_d1_create"
+database_id = "168d9c54-a120-4440-b9a0-779b1ddddf7d"
 
 [[r2_buckets]]
 binding = "PHOTOS"

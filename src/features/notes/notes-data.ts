@@ -9,7 +9,7 @@ export const NOTES_API = 'https://notes-api.alephco.io'
 
 /** Cloudflare Turnstile's public site key. A placeholder until the widget is
  *  wired to the real one (a site key is public by design). */
-export const TURNSTILE_SITE_KEY = 'PLACEHOLDER'
+export const TURNSTILE_SITE_KEY = '0x4AAAAAAHBBX8mSzwTyvmlT'
 
 export type PublicPost = {
   id: string
