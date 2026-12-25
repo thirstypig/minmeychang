@@ -1029,6 +1029,9 @@ details[open] > .talk-summary-toggle::before { content: '▾'; }
 .notes-check { display: flex; align-items: flex-start; gap: 0.6rem; margin-top: 1rem; }
 .notes-check input { flex: none; width: 1.4rem; height: 1.4rem; margin-top: 0.2rem; }
 .notes-check label { margin-bottom: 0; }
+.notes-removal { margin-top: 1.25rem; }
+.notes-removal summary { cursor: pointer; min-height: 44px; display: list-item; padding-top: 0.6rem; }
+.notes-removal .notes-check { margin-top: 0.5rem; }
 /* Visually hidden, still in the page for bots. */
 .notes-trap {
   position: absolute;

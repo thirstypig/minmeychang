@@ -97,10 +97,14 @@ const posts: PublicPost[] = await loadBuiltInPosts()
     <input id="notes-consent" name="consent" type="checkbox" value="yes" required />
     <label for="notes-consent">{t('notesConsent')}</label>
   </p>
-  <p class="notes-check">
-    <input id="notes-removal" name="removal" type="checkbox" value="yes" />
-    <label for="notes-removal">{t('notesRemoval')}</label>
-  </p>
+  {/* Tucked away so nobody ticks it by mistake right after the consent box (it happened in the launch test). */}
+  <details class="notes-removal" data-notes-removal>
+    <summary>{t('notesRemovalToggle')}</summary>
+    <p class="notes-check">
+      <input id="notes-removal" name="removal" type="checkbox" value="yes" />
+      <label for="notes-removal">{t('notesRemoval')}</label>
+    </p>
+  </details>
 
   {/* Honeypot: people never see or fill this; bots do. */}
   <p class="notes-trap">

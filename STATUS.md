@@ -1,6 +1,6 @@
 # STATUS — minmeychang
-Last updated: 2026-12-24
-TL;DR: The family's bilingual site for Min Mey Chang is live with ten pages, a one-row phone top bar, her socials in every footer and Google Analytics, and Talks summaries. A new "Notes from friends" (親友的話) page, where friends and former students leave a line and an optional photo that appear only after James approves them (the family can reply under a note), is built and tested on branch `notes-page` but not live: it waits on the pull request and on deploying its comment server. Two things need James (below).
+Last updated: 2026-12-25
+TL;DR: The family's bilingual site for Min Mey Chang is live with eleven pages, a one-row phone top bar, her socials in every footer, Google Analytics and Talks summaries. The new "Notes from friends" (親友的話) page is live (2026-12-25): friends and former students leave a line and an optional photo, nothing shows until James approves it, and the family can reply under a note. Nothing needs James right now.
 
 ## What it is
 A static bilingual (English / Traditional Chinese) site honoring Min Mey Chang, an educator, community leader and cultural advocate in Arcadia, California, published by her family.
@@ -19,6 +19,7 @@ A static bilingual (English / Traditional Chinese) site honoring Min Mey Chang, 
 - Repo: https://github.com/thirstypig/minmeychang
 
 ## Shipped recently
+- 2026-12-25: Notes from friends (親友的話) at /notes (#108), with its comment server deployed at notes-api.alephco.io (a Cloudflare Worker with its own database and photo storage). Visitors give a name only (no login, no email) and an optional photo, which is shrunk and stripped of location data; a spam check runs on every post. James gets an email for each note and approves, rejects, replies ("Reply from the family" / 家人的回覆) or removes it; each change rebuilds the site. Launch test on the live site passed: email arrives, an iPhone photo posts with no location data, and approving rebuilds the page. The test turned up two small fixes (removal box ticked by mistake, a double-tapped Approve showing an error); both are in a follow-up PR.
 - 2026-12-24: Talk summaries on the Talks page (#106, approved in #107). Each of her seven talks has a gist and 3–5 points in both languages, each linking to the second she says it, under a "Key points / 重點" toggle. Drafted from local transcripts; James approved all seven.
 - 2026-12-24: All eight 2026-12-07 design-review picks: "At a glance" tags a 7, 8 or 9 read as another digit ("7 (as 1)" / 7（同 1）); "first digit" everywhere (no more "first place"); Chinese pairing note 7 視同 1 … 所以每一組共用一張卡片, plate summary 也; footer heading "Her pages" / 她的社群網站 with more room above, and each account label kept on one line; the reader's plate has the example's inner frame; unlocking focuses the first heading instead of leaving "Read your own number" looking pressed; bigger (7) (8) (9) on the hand. Pinned by `tests/e2e/review-picks-1207.spec.ts` and `numerology.test.ts`.
 - 2026-12-23: Google Analytics 4 on every page (#103), with a footer notice in both languages; it loads only on minmeychang.com, so CI and previews never report. The other family sites got the same on 2026-12-23/24 (shengchangmd, the life site, jameschang.co and the three grandsons' sites).
@@ -53,7 +54,7 @@ A static bilingual (English / Traditional Chinese) site honoring Min Mey Chang, 
 - 2026-11-23: Arcadia Chinese School and Hsi Lai Temple & Buddha's Light pages split out of the archive; four more photos moved to the School page; one photo shown on two pages (`alsoShownOn`). Old links redirect.
 
 ## In progress
-- Notes from friends (親友的話) page with moderated comments: built on branch `notes-page`, PR pending; not live until the comment server is deployed. Nothing a visitor sends shows until James approves it. Visitors give a name, no login and no email; the family can post one reply per note ("Reply from the family" / 家人的回覆).
+- Notes page follow-up (branch `notes-smoke-fixes`): the "remove an earlier note" box is tucked under "Need a note you wrote taken down?" so nobody ticks it by mistake, and a second tap on Approve/Reject/Remove says "Already approved" instead of an error.
 - `docs/setup-plan.md`: testing plan and module-isolation pilot done; the rest of the feature-folder migration waits until a page is reworked.
 
 ## Open issues / blockers
@@ -61,12 +62,13 @@ A static bilingual (English / Traditional Chinese) site honoring Min Mey Chang, 
 - She is hard to find in web search. The Arcadia Public Library's newspaper index is the richest remaining source, and only a real browser can read it.
 
 ## Next up
-1. Ship the Notes page (built; see In progress). Then check how it reads once real notes arrive.
+1. Check how the Notes page reads once real notes arrive.
 2. Google Search Console (which searches find her) and a printable one-page version of her story for gatherings.
 3. Check how shared links look in LINE and WeChat (title, photo), since most real visitors so far arrive from messaging apps.
 4. A native speaker's read of the Chinese copy (declined for now by James, 2026-11-23).
 
 ## Recent decisions
+- 2026-12-25: Notes emails need no separate Email Sending setup: alephco.io already uses Cloudflare Email Routing, and James's address is a verified destination. Why: fewer moving parts, no DNS changes.
 - 2026-12-07: Her socials go in the footer of every page, and the family YouTube channel (@minmeychang9273) is linked. Why: James's call; he consented to the family channel knowing the link makes it far more discoverable.
 - 2026-12-07: Numerology combining rules confirmed by the family as built. The 1995 school board line stays as is (the run, not the result). Missing years, the school's transfer and closing, and her arrival details stay as published; those questions are closed. Why: James's answers.
 - 2026-12-07: Archive photos re-checked for privacy (142 added since August, one at a time; no location data in any image). James keeps every flagged item, including recent family photos with grandchildren. Why: the family's decision to make.
@@ -85,5 +87,4 @@ A static bilingual (English / Traditional Chinese) site honoring Min Mey Chang, 
 - 2026-09-12: `PORTS.md` retired; `MASTER-PORTS.md` no longer published. Why: the port registry names private projects, and this repo is public (`.gitignore`).
 
 ## Needs Jimmy
-- OK to deploy the comment server for the Notes page (a Cloudflare Worker at notes-api.alephco.io). The Notes page must not go live before it, or visitors would see a form that fails.
-- Create a fine-grained GitHub token for this repo with Actions read/write. It is used only as a Worker secret, to rebuild the site when a note is approved or removed.
+- Nothing right now.

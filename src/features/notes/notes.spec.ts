@@ -212,6 +212,10 @@ async function watchPhoto(page: Page) {
 type SentPhoto = { type: string; size: number; name: string; head: number[]; width: number; height: number }
 const sentPhoto = (page: Page) => page.evaluate(() => (window as unknown as { __photo?: SentPhoto }).__photo)
 
+async function openRemoval(page: Page) {
+  await page.locator('[data-notes-removal] > summary').click()
+}
+
 async function fillForm(page: Page, o: { name?: string; message?: string; consent?: boolean } = {}) {
   await page.locator('#notes-name').fill(o.name ?? 'Grace')
   await page.locator('#notes-relation').fill('Neighbor')
@@ -356,6 +360,7 @@ test.describe('the page script (English)', () => {
     const { posted } = await mockNotes(page)
     await page.goto(pagePath('en', 'notes'))
     await fillForm(page)
+    await openRemoval(page)
     await page.locator('#notes-removal').check()
     await send(page).click()
     await expect.poll(() => posted.length).toBe(1)
@@ -400,6 +405,26 @@ test.describe('the page script (English)', () => {
     expect(posted).toHaveLength(0)
   })
 
+  test('the removal box stays tucked away until the visitor opens it, and closes again after sending', async ({ page }) => {
+    const { posted } = await mockNotes(page)
+    await page.goto(pagePath('en', 'notes'))
+    const toggle = page.locator('[data-notes-removal] > summary')
+    await expect(toggle).toBeVisible()
+    await expect(toggle).toHaveText(tr('en', 'notesRemovalToggle'))
+    await expect(page.locator('#notes-removal')).toBeHidden()
+    // The consent box is no longer directly followed by another tick box.
+    const next = await page.locator('#notes-consent').evaluate((el) => el.closest('p')!.nextElementSibling?.tagName)
+    expect(next).toBe('DETAILS')
+    await toggle.click()
+    await expect(page.locator('#notes-removal')).toBeVisible()
+    await fillForm(page)
+    await page.locator('#notes-removal').check()
+    await send(page).click()
+    await expect.poll(() => posted.length).toBe(1)
+    await expect(page.locator('#notes-removal')).toBeHidden()
+    await expect(page.locator('#notes-removal')).not.toBeChecked()
+  })
+
   test('a removal request needs no consent box, and a normal note still does', async ({ page }) => {
     const { posted } = await mockNotes(page)
     await page.goto(pagePath('en', 'notes'))
@@ -407,6 +432,7 @@ test.describe('the page script (English)', () => {
     await send(page).click()
     await expect(page.locator('#notes-consent')).toHaveAttribute('aria-invalid', 'true')
     expect(posted).toHaveLength(0)
+    await openRemoval(page)
     await page.locator('#notes-removal').check()
     await send(page).click()
     await expect.poll(() => posted.length).toBe(1)
