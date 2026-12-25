@@ -280,6 +280,7 @@ export function initNotes(root: HTMLElement, locale: Locale) {
       }
       if (res.status === 201) {
         form.reset()
+        form.querySelector<HTMLDetailsElement>('[data-notes-removal]')?.removeAttribute('open')
         done(s.thanks)
         return
       }

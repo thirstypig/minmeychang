@@ -20,8 +20,12 @@ Set each with `npx wrangler secret put NAME`.
 1. `npx wrangler d1 create minmeychang-notes`, then put the returned id in `wrangler.toml`.
 2. `npx wrangler d1 execute minmeychang-notes --remote --file schema.sql`.
 3. `npx wrangler r2 bucket create minmeychang-notes`.
-4. Onboard `alephco.io` for Email Sending and set the secrets above.
-5. `npx wrangler deploy` from this folder. Deploy the Worker before any site build that expects `reply` in `GET /posts`: an old Worker sends posts without it, and the site would drop every post.
+4. `npx wrangler deploy` from this folder. Deploy the Worker before any site build that expects `reply` in `GET /posts`: an old Worker sends posts without it, and the site would drop every post.
+5. Set the secrets above. Pipe each value in (`... | npx wrangler secret put NAME`): the prompt does not work from a non-interactive shell, and wrangler then stores an empty string. For a token on the clipboard: `pbpaste | tr -d '\n' | npx wrangler secret put GITHUB_TOKEN && pbcopy </dev/null`.
+
+Email needs no Email Sending onboarding: `alephco.io` already uses Cloudflare Email Routing, and a Worker's `send_email` binding may always send to a verified Email Routing destination address. `NOTIFY_TO` must be one (it is, as of 2026-12-25).
+
+The Turnstile widget ("minmeychang notes", domain `minmeychang.com`) only works on that domain, so a real post can only be tested on the live site. A copy of `HMAC_KEYS` is in the macOS Keychain: `security find-generic-password -s minmeychang-notes-HMAC_KEYS -w`.
 
 ## Rotating HMAC keys
 

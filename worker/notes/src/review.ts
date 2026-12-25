@@ -96,6 +96,11 @@ export async function handleAction(id: string, action: Action, auth: Auth, deps:
   if (!(await authorized(id, auth, deps))) return message('Link not valid', 'This link is invalid or has expired.', 403)
   const p = await deps.store.get(id)
   if (!p) return message('Not found', 'That post no longer exists.', 404)
+  // A second tap on the same button cancels the first request and arrives once the first has landed: say so kindly.
+  if (p.status === NEXT[action]) {
+    const done = action === 'reject' && p.removalRequest ? 'handled' : NEXT[action]
+    return message(`Already ${done}`, 'Nothing more to do.', 200)
+  }
   if (!actionsFor(p).includes(action)) {
     return message('Nothing changed', `This post is already ${p.status}, so that action does not apply.`, 409)
   }
