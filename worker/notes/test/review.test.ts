@@ -117,12 +117,30 @@ describe('actions', () => {
     const t = await review('p1')
     for (const [status, action, removalRequest] of [
       ['rejected', 'approve', false], ['removed', 'approve', false], ['pending', 'approve', true],
-      ['pending', 'remove', false], ['rejected', 'reject', false], ['approved', 'reject', false],
+      ['pending', 'remove', false], ['approved', 'reject', false],
     ] as const) {
       const { deps, store, dispatch } = setup([seed({ status, removalRequest })])
       const res = await handleAction('p1', action, { t }, deps)
       expect(res.status, `${status} ${action}`).toBe(409)
       expect((await store.get('p1'))!.status).toBe(status)
+      expect(dispatch).not.toHaveBeenCalled()
+    }
+  })
+  it('repeating the action a post is already in (a double tap) says so with 200 and does not rebuild again', async () => {
+    const t = await review('p1')
+    for (const [status, action, removalRequest, title] of [
+      ['approved', 'approve', false, 'Already approved'],
+      ['rejected', 'reject', false, 'Already rejected'],
+      ['rejected', 'reject', true, 'Already handled'],
+      ['removed', 'remove', false, 'Already removed'],
+    ] as const) {
+      const { deps, store, dispatch } = setup([seed({ status, removalRequest, decidedAt: '2026-12-21T00:00:00Z' })])
+      const res = await handleAction('p1', action, { t }, deps)
+      expect(res.status, `${status} ${action}`).toBe(200)
+      expect(await res.text()).toContain(title)
+      const after = (await store.get('p1'))!
+      expect(after.status).toBe(status)
+      expect(after.decidedAt).toBe('2026-12-21T00:00:00Z')
       expect(dispatch).not.toHaveBeenCalled()
     }
   })
