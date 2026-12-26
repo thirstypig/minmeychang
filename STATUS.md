@@ -63,7 +63,7 @@ A static bilingual (English / Traditional Chinese) site honoring Min Mey Chang, 
 - She is hard to find in web search. The Arcadia Public Library's newspaper index is the richest remaining source, and only a real browser can read it.
 
 ## Next up
-1. Check how the Notes page reads once real notes arrive.
+1. Check how the Notes page reads once real notes arrive. A design review (2026-12-26) suggested polish for the form, waiting on James's picks: a solid full-width Send button, errors in red under each field with a summary at the top, a styled photo picker, "(optional)" on How you know her, and a taller note box.
 2. Read the first Search Console data (which searches find her, which pages Google has indexed) once it arrives, and act on it. A printable one-page version of her story for gatherings.
 3. Check how shared links look in LINE and WeChat (title, photo), since most real visitors so far arrive from messaging apps.
 4. A native speaker's read of the Chinese copy (declined for now by James, 2026-11-23).
