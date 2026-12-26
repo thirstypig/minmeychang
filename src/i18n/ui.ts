@@ -99,7 +99,7 @@ export const ui = {
     notesMissing: 'Please fill in this part.',
     notesTooLong: 'Your note is too long. Please shorten it.',
     notesPrivacy:
-      "We keep your name, note and photo only to show them here. Only the family sees them before they're posted. To remove a note, send one with the removal box ticked.",
+      "We keep your name, note and photo only to show them here. Only the family sees them before they're posted. To ask for a note to be removed, open “Need a note you wrote taken down?” above the Send button.",
     notesHomeLink: 'Notes from friends: write a note to Min Mey',
     notesHoneypot: 'Leave this empty',
     notesPhotoAlt: "'s photo",
@@ -285,7 +285,7 @@ export const ui = {
     notesMissing: '請填寫這一欄。',
     notesTooLong: '留言太長了，請刪減一些。',
     notesPrivacy:
-      '您的名字、留言與照片只用於刊登在本網站，刊登前只有家人會看到。若要刪除留言，請勾選刪除選項後送出。',
+      '您的名字、留言與照片只用於刊登在本網站，刊登前只有家人會看到。若要請求刪除留言，請點選「送出」上方的「需要刪除您先前寫的留言嗎？」。',
     notesHomeLink: '親友的話：寫幾句話給張校長',
     notesHoneypot: '請留空',
     notesPhotoAlt: '的照片',
