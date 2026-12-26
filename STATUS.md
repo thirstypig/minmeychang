@@ -19,6 +19,7 @@ A static bilingual (English / Traditional Chinese) site honoring Min Mey Chang, 
 - Repo: https://github.com/thirstypig/minmeychang
 
 ## Shipped recently
+- 2026-12-26: Google Search Console set up for the whole domain (verified with a DNS record at Squarespace). The sitemap (22 pages, both languages) was read with no errors; search data starts in 2–3 days. A read-only account can pull the reports, so which searches find her can now be measured.
 - 2026-12-26: Notes from friends has its own button in the top menu, labeled "Notes" / 留言 (ten buttons, still two rows on a 375px phone, balanced, within the height limits at large text).
 - 2026-12-25: Notes from friends (親友的話) at /notes (#108), with its comment server deployed at notes-api.alephco.io (a Cloudflare Worker with its own database and photo storage). Visitors give a name only (no login, no email) and an optional photo, which is shrunk and stripped of location data; a spam check runs on every post. James gets an email for each note and approves, rejects, replies ("Reply from the family" / 家人的回覆) or removes it; each change rebuilds the site. Launch test on the live site passed: email arrives, an iPhone photo posts with no location data, and approving rebuilds the page. The test turned up two small fixes, both shipped in #109: the removal box now sits under "Need a note you wrote taken down?" so nobody ticks it by mistake, and a double-tapped Approve or Remove says "Already approved" instead of an error.
 - 2026-12-24: Talk summaries on the Talks page (#106, approved in #107). Each of her seven talks has a gist and 3–5 points in both languages, each linking to the second she says it, under a "Key points / 重點" toggle. Drafted from local transcripts; James approved all seven.
@@ -63,7 +64,7 @@ A static bilingual (English / Traditional Chinese) site honoring Min Mey Chang, 
 
 ## Next up
 1. Check how the Notes page reads once real notes arrive.
-2. Google Search Console (which searches find her) and a printable one-page version of her story for gatherings.
+2. Read the first Search Console data (which searches find her, which pages Google has indexed) once it arrives, and act on it. A printable one-page version of her story for gatherings.
 3. Check how shared links look in LINE and WeChat (title, photo), since most real visitors so far arrive from messaging apps.
 4. A native speaker's read of the Chinese copy (declined for now by James, 2026-11-23).
 
