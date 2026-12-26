@@ -140,3 +140,13 @@ describe('family replies (data)', () => {
     expect(css).toMatch(/\.note-reply-message\s*\{[^}]*white-space:\s*pre-line[^}]*overflow-wrap:\s*anywhere/s)
   })
 })
+
+describe('privacy note', () => {
+  it('tells people where the removal option is, naming the disclosure exactly as labeled', async () => {
+    const { ui } = await import('../../i18n/ui')
+    for (const l of Object.keys(ui) as (keyof typeof ui)[]) {
+      expect(ui[l].notesPrivacy, l).toContain(ui[l].notesRemovalToggle)
+      expect(ui[l].notesPrivacy, l).not.toMatch(/removal box|勾選刪除選項/)
+    }
+  })
+})
